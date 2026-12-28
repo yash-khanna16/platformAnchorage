@@ -1259,52 +1259,6 @@ export async function fetchAuditLogs(token: string) {
   }
 }
 
-export async function fetchAllOrders(token: string) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/fetchAllOrders`, {
-      method: "GET",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-      },
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
-export async function deleteOrder(token: string, orderId: string, reason: string, reject: boolean) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/deleteOrder`, {
-      method: "GET",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-        orderId: orderId,
-        reason: reason,
-        reject: reject.toString(),
-      },
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      throw new Error("Error deleting, " + data);
-    }
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
 export async function fetchAllItems(token: string, bookingId: string | null = null) {
   try {
     const secret = await loadConfig();
@@ -1422,56 +1376,6 @@ export async function updateItem(
     const data = await response.json(); // Parse the JSON response
     if (!response.ok) {
       throw new Error("Error updating item " + data);
-    }
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
-export async function updateOrderStatus(token: string, orderId: string, status: string) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/updateOrderStatus`, {
-      method: "GET",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-        orderid: orderId,
-        status: status,
-      },
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      throw new Error("Error updating status" + data);
-    }
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
-export async function updateDelay(token: string, orderId: string, delay: string) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/updateDelay`, {
-      method: "GET",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-        orderid: orderId,
-        delay: delay,
-      },
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      throw new Error("Error updating delay" + data);
     }
     return data;
   } catch (error) {
@@ -1823,7 +1727,7 @@ export async function AddOrderAdmin(
       item_id: string;
       qty: number;
     }[];
-    remark: string;
+    remarks: string;
     created_at: string;
     status: string;
     order_id: string;

@@ -1,0 +1,209 @@
+"use client";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Close, Info, WarningRounded } from "@mui/icons-material";
+import { Button, DialogActions, DialogContent, DialogTitle, Divider, Modal, ModalClose, ModalDialog, Snackbar } from "@mui/joy";
+import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules";
+import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
+import { DelayForm, ReasonForm } from "./OrderForms";
+import OrderItems from "./OrderItems";
+
+// Closing a popup hides it on this screen for a while. The order still waits.
+const HIDE_FOR = 5 * 60 * 1000;
+
+// After a day, an order nobody marked as delivered stays on the Orders page but stops popping up.
+const ASK_ABOUT_LATE_FOR = 24 * 60 * 60 * 1000;
+
+// The popup can appear just as someone clicks on the page behind it. Clicks in its first
+// moments are ignored, so nobody accepts an order by accident.
+const IGNORE_CLICKS_FOR = 700;
+
+// Pops up on every staff page for a new order, and again when an accepted order should
+// have been delivered.
+export default function OrderAlerts() {
+  const { orders, changedHere } = useLiveOrders();
+  const time = useServerTime();
+  const page = usePathname();
+  const [hiddenUntil, setHiddenUntil] = useState<Record<string, number>>({});
+  const [formOpenFor, setFormOpenFor] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [messageOpen, setMessageOpen] = useState(false);
+
+  const waiting = orders.filter((order) => stageOf(order, time) === "waiting");
+  const late = orders.filter((order) => stageOf(order, time) === "late" && time < dueAt(order) + ASK_ABOUT_LATE_FOR);
+  const queue = [...waiting, ...late].filter((order) => (hiddenUntil[order.order_id] ?? 0) <= time);
+  // Stay with an order while someone is typing about it. Otherwise new orders come first.
+  const order = queue.find((one) => one.order_id === formOpenFor) ?? queue[0];
+  const stage = order && stageOf(order, time);
+
+  const say = (text: string) => {
+    setFormOpenFor(null);
+    setMessage(text);
+    setMessageOpen(true);
+  };
+
+  // The name of the browser tab, for when the front desk is looking at another tab.
+  useEffect(() => {
+    if (waiting.length === 0) return;
+    const usual = document.title;
+    document.title = `(${waiting.length}) New Order`;
+    return () => {
+      document.title = usual;
+    };
+  }, [waiting.length, page]);
+
+  // When a colleague deals with a new order on another screen, say so as the popup closes.
+  const shownBefore = useRef<{ id: string; stage: string } | null>(null);
+  useEffect(() => {
+    const before = shownBefore.current;
+    shownBefore.current = order ? { id: order.order_id, stage: stageOf(order, time) } : null;
+    if (before?.stage !== "waiting" || changedHere(before.id)) return;
+    const now = orders.find((one) => one.order_id === before.id);
+    if (now && stageOf(now, time) === "waiting") return;
+    say(`Order ${before.id} ${now ? "accepted" : "closed"}`);
+  }, [order, orders, time, changedHere]);
+
+  return (
+    <>
+      {order && (
+        <Modal
+          open
+          onClose={(_, reason) => {
+            if (reason === "backdropClick" || formOpenFor) return;
+            setHiddenUntil((all) => ({ ...all, [order.order_id]: time + HIDE_FOR }));
+          }}
+        >
+          <ModalDialog size="lg" sx={{ width: 650, maxWidth: "calc(100vw - 24px)" }}>
+            <OrderPopup
+              key={order.order_id + stage}
+              order={order}
+              isNew={stage === "waiting"}
+              count={waiting.length}
+              onForm={(open) => setFormOpenFor(open ? order.order_id : null)}
+              onDone={say}
+            />
+          </ModalDialog>
+        </Modal>
+      )}
+      <Snackbar key={message} open={messageOpen} autoHideDuration={5000} onClose={(_, reason) => reason !== "clickaway" && setMessageOpen(false)}>
+        <div className="flex justify-between w-full">
+          <div>
+            <Info /> {message}
+          </div>
+          <div onClick={() => setMessageOpen(false)} className="cursor-pointer hover:bg-[#f3eded]">
+            <Close />
+          </div>
+        </div>
+      </Snackbar>
+    </>
+  );
+}
+
+type PopupProps = {
+  order: OrderType;
+  isNew: boolean;
+  count: number;
+  onForm: (open: boolean) => void;
+  onDone: (message: string) => void;
+};
+
+function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
+  const { mealIds, takeStep } = useLiveOrders();
+  const [form, setForm] = useState<"reason" | "delay" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  const ready = useRef(false);
+  useEffect(() => {
+    const timer = setTimeout(() => (ready.current = true), IGNORE_CLICKS_FOR);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const open = (which: "reason" | "delay" | null) => {
+    if (!ready.current) return;
+    setForm(which);
+    onForm(which !== null);
+  };
+
+  const run = async (step: "accept" | "deliver", done: string) => {
+    if (!ready.current || busy) return;
+    setBusy(true);
+    setProblem("");
+    const result = await takeStep(step, order);
+    setBusy(false);
+    if (result.ok) onDone(done);
+    else setProblem(result.message);
+  };
+
+  if (form !== null) {
+    const Form = form === "reason" ? ReasonForm : DelayForm;
+    return (
+      <>
+        <DialogTitle>
+          <WarningRounded />
+          {form === "reason" ? "Confirmation" : "Set Delay"}
+        </DialogTitle>
+        <Divider />
+        <Form order={order} onCancel={() => open(null)} onDone={onDone} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ModalClose />
+      <DialogTitle>
+        {isNew ? (
+          `${count} New Order${count === 1 ? "" : "s"}`
+        ) : (
+          <div>
+            <div>Order Expired</div>
+            <div className="text-lg text-slate-500">This order has passed its preparation time. How would you like to proceed?</div>
+          </div>
+        )}
+      </DialogTitle>
+      <DialogContent>
+        <div className="p-2 px-6 max-sm:px-3 border rounded-md text-[#7a7a7a]">
+          <div className="w-full items-center my-2 font-medium justify-between text-md flex flex-wrap gap-2">
+            <div className="flex items-center gap-x-2">
+              <div>Order No: {order.order_id}</div>
+              <div className="text-green-600 border w-fit px-2 py-1 rounded-xl">{order.room}</div>
+            </div>
+            {order.guest_name && <div>Order by {order.guest_name}</div>}
+          </div>
+          <div className="w-full text-[#636363] border-t py-2 my-2">
+            <OrderItems order={order} scroll />
+          </div>
+          {isMealOrder(order, mealIds) && order.delay > 0 && <div className="my-2 px-2 font-medium">Meal Scheduled for {dayAndTime(dueAt(order))}</div>}
+          {order.remarks && <div className="my-3 border w-fit text-sm px-2 py-1 bg-slate-100 rounded-md">Instructions: {order.remarks}</div>}
+        </div>
+      </DialogContent>
+      {problem && (
+        <div role="alert" className="text-sm text-red-700">
+          {problem}
+        </div>
+      )}
+      <DialogActions>
+        {isNew ? (
+          <>
+            <Button size="lg" color="success" loading={busy} onClick={() => run("accept", `Order ${order.order_id} accepted`)}>
+              Accept
+            </Button>
+            <Button size="lg" variant="plain" color="danger" disabled={busy} onClick={() => open("reason")}>
+              Reject
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button size="lg" color="success" loading={busy} onClick={() => run("deliver", `Order ${order.order_id} delivered`)}>
+              Set as Delivered
+            </Button>
+            <Button size="lg" variant="outlined" color="danger" disabled={busy} onClick={() => open("delay")}>
+              Delay
+            </Button>
+          </>
+        )}
+      </DialogActions>
+    </>
+  );
+}

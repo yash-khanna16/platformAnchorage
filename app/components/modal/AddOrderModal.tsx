@@ -1,7 +1,7 @@
 import React, { Dispatch, FormEvent, FormEventHandler, SetStateAction, useEffect, useState } from 'react'
-import { Modal } from "@mui/material";
 import {
     Button,
+    Modal,
     DialogTitle,
     Divider,
     ModalDialog,
@@ -17,8 +17,7 @@ interface AddOrderModalProps {
     open: boolean
     setAddOrderModal: Dispatch<SetStateAction<boolean>>
     token: string;
-    setMessage: Dispatch<SetStateAction<string>>
-    setAlert: Dispatch<SetStateAction<boolean>>
+    onAdded: (message: string) => void
 }
 
 type RoomType = {
@@ -39,7 +38,7 @@ type SelectedItemsType = {
     qty: number;
 }
 
-function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: AddOrderModalProps) {
+function AddOrderModal({ open, setAddOrderModal, token, onAdded }: AddOrderModalProps) {
 
     const [submitLoading, setSubmitLoading] = useState<boolean>(false);
     const [roomsLoading, setRoomsLoading] = useState<boolean>(false);
@@ -51,6 +50,7 @@ function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: 
     const [selectedBooking, setSelectedBooking] = useState<BookingType | null>(null)
     const [selectedItems, setSelectedItems] = useState<SelectedItemsType[]>([])
     const [maxTime, setMaxTime] = useState<number>(0)
+    const [problem, setProblem] = useState<string>("")
 
 
     const handleSelectChange = (selectType: string, val: string | BookingType | undefined) => {
@@ -102,15 +102,16 @@ function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: 
     }, [selectedRoom])
 
     const handleOrderSubmit = async (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
         setSubmitLoading(true)
+        setProblem("")
         try {
-            e.preventDefault();
-            const body: { booking_id: string, room: string, email: string, items: SelectedItemsType[], remark: string, created_at: string, status: string, order_id: string, time_to_prepare: number, coupon_id: null, delay: number } = {
+            const body: { booking_id: string, room: string, email: string, items: SelectedItemsType[], remarks: string, created_at: string, status: string, order_id: string, time_to_prepare: number, coupon_id: null, delay: number } = {
                 booking_id: selectedBooking!.booking_id,
                 room: selectedRoom,
                 email: selectedBooking!.email,
                 items: selectedItems,
-                remark: remark,
+                remarks: remark,
                 created_at: "",
                 status: "Placed",
                 order_id: "",
@@ -119,17 +120,25 @@ function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: 
                 delay: 0
             }
             const result = await AddOrderAdmin(token, body)
+            if (!result.details) {
+                // Refused. Keep the form open and say why, or it looks as if the order went through.
+                if (result.notAvailable) setProblem(`Not available right now: ${result.notAvailable.map((item: { name: string }) => item.name).join(", ")}.`)
+                else if (result.booking_expired) setProblem("This guest is not checked in at the moment.")
+                else setProblem(result.message ?? result.mealsRedeemed ?? "The order was not placed. Please try again.")
+                return
+            }
             setAddOrderModal(false);
             setSelectedRoom("")
             setSelectedBooking(null)
             setSelectedItems([]);
-            setMessage(result.message)
-            setAlert(true)
+            setRemark("");
+            onAdded(result.message)
 
 
 
         } catch (error) {
             console.log(error)
+            setProblem("The server did not answer. Check the Orders page before trying again.")
         }
         finally {
             setSubmitLoading(false)
@@ -275,6 +284,8 @@ function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: 
                         </div>
                     )}
 
+                    {problem && <div role="alert" className="mt-4 text-sm text-red-700 text-right">{problem}</div>}
+
                     {/* Action Buttons */}
                     <div className="flex gap-3 justify-end mt-6 pt-4 border-t">
                         <Button
@@ -311,4 +322,4 @@ function AddOrderModal({ open, setAddOrderModal, token, setMessage, setAlert }: 
     )
 }
 
-export default AddOrderModal
+export default AddOrderModal

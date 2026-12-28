@@ -1,0 +1,138 @@
+"use client";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { Link, Snapshot, startOrderFeed } from "@/app/lib/orders/feed";
+import { MealIds, NO_MEAL_IDS, oldestFirst } from "@/app/lib/orders/rules";
+
+export type Step = "accept" | "deliver" | "delay" | "reject" | "remove";
+export type StepResult = { ok: boolean; message: string };
+
+type LiveOrders = {
+  orders: OrderType[]; // everything still open, oldest first
+  loaded: boolean;
+  link: Link;
+  mealIds: MealIds;
+  closed: number; // goes up whenever an open order is finished or removed
+  now: () => number; // the server's clock, in case this computer's is wrong
+  refresh: () => void;
+  changedHere: (order_id: string) => boolean; // did this screen just change it?
+  takeStep: (step: Step, order: OrderType, details?: { delay?: number; reason?: string }) => Promise<StepResult>;
+};
+
+const LiveOrdersContext = createContext<LiveOrders | null>(null);
+
+export function useLiveOrders() {
+  const value = useContext(LiveOrdersContext);
+  if (!value) throw new Error("useLiveOrders needs a LiveOrdersProvider above it");
+  return value;
+}
+
+// The server's time, refreshed as often as asked.
+export function useServerTime(every = 1000) {
+  const { now } = useLiveOrders();
+  const [time, setTime] = useState(now);
+  useEffect(() => {
+    setTime(now());
+    const timer = setInterval(() => setTime(now()), every);
+    return () => clearInterval(timer);
+  }, [now, every]);
+  return time;
+}
+
+// A list that was already on its way when this screen changed an order does not know
+// about the change yet. For these few seconds, what was done here wins.
+const TRUST_THIS_SCREEN_FOR = 10 * 1000;
+type Change = { until: number; apply: (order: OrderType) => OrderType | null };
+
+const effectOf: Record<Step, (delay?: number) => Change["apply"]> = {
+  accept: () => (order) => (order.status === "Placed" ? { ...order, status: "Accepted" } : order),
+  delay: (delay) => (order) => ({ ...order, delay: delay ?? order.delay }),
+  deliver: () => () => null,
+  reject: () => () => null,
+  remove: () => () => null,
+};
+
+export function LiveOrdersProvider({ children }: { children: React.ReactNode }) {
+  const [orders, setOrders] = useState<OrderType[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [link, setLink] = useState<Link>("connecting");
+  const [mealIds, setMealIds] = useState(NO_MEAL_IDS);
+  const [closed, setClosed] = useState(0);
+  const feed = useRef<ReturnType<typeof startOrderFeed> | null>(null);
+  const clockOffset = useRef(0);
+  const changes = useRef(new Map<string, Change>());
+  const known = useRef<OrderType[]>([]);
+
+  const show = useCallback((list: OrderType[]) => {
+    const next = list
+      .map((order) => {
+        const change = changes.current.get(order.order_id);
+        return change && change.until > Date.now() ? change.apply(order) : order;
+      })
+      .filter((order): order is OrderType => order !== null)
+      .sort(oldestFirst);
+    if (known.current.some((before) => !next.some((order) => order.order_id === before.order_id))) {
+      setClosed((count) => count + 1);
+    }
+    known.current = next;
+    setOrders(next);
+  }, []);
+
+  useEffect(() => {
+    const running = startOrderFeed({
+      link: (next) => {
+        setLink(next);
+        if (next !== "signed-out") return;
+        // Nobody is signed in any more, so no guest's order may stay on the screen.
+        known.current = [];
+        setOrders([]);
+        setLoaded(false);
+      },
+      orders: (snapshot: Snapshot) => {
+        clockOffset.current = snapshot.now - Date.now();
+        setMealIds(snapshot.mealIds);
+        setLoaded(true);
+        show(snapshot.orders);
+      },
+    });
+    feed.current = running;
+    return running.stop;
+  }, [show]);
+
+  const now = useCallback(() => Date.now() + clockOffset.current, []);
+  const refresh = useCallback(() => void feed.current?.ask(), []);
+  const changedHere = useCallback((id: string) => (changes.current.get(id)?.until ?? 0) > Date.now(), []);
+
+  const takeStep = useCallback<LiveOrders["takeStep"]>(
+    async (step, order, details = {}) => {
+      let result: StepResult;
+      try {
+        const response = await fetch("/admin/live-orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ step, order_id: order.order_id, ...details }),
+        });
+        const answer = await response.json().catch(() => ({}));
+        result = { ok: response.ok, message: answer.message ?? "Something went wrong. Please try again." };
+        if (response.ok) {
+          changes.current.set(order.order_id, {
+            until: Date.now() + TRUST_THIS_SCREEN_FOR,
+            apply: effectOf[step](details.delay),
+          });
+          show(known.current);
+        }
+      } catch {
+        result = { ok: false, message: "No connection. Please try again." };
+      }
+      feed.current?.ask();
+      return result;
+    },
+    [show]
+  );
+
+  const value = useMemo(
+    () => ({ orders, loaded, link, mealIds, closed, now, refresh, changedHere, takeStep }),
+    [orders, loaded, link, mealIds, closed, now, refresh, changedHere, takeStep]
+  );
+  return <LiveOrdersContext.Provider value={value}>{children}</LiveOrdersContext.Provider>;
+}
