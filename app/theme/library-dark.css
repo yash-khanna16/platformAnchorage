@@ -209,4 +209,10 @@
     --mui-palette-Alert-successIconColor: #46c263;
     --mui-palette-Skeleton-bg: rgba(230, 237, 243, 0.12);
   }
+
+  /* The filter and column panels of the tables write in blue, which needs a lighter blue than a
+     blue button does. */
+  :root[data-theme="dark"] .MuiDataGrid-panel {
+    --mui-palette-primary-main: #58a6ff;
+  }
 }

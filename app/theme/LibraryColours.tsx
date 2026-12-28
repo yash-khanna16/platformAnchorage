@@ -11,7 +11,13 @@ import { experimental_extendTheme as extendTheme, ThemeProvider as MaterialProvi
 // Material's theme goes in as it is, without its own id, because the tables look for it there.
 // Joy then needs an entry of its own, or it would read Material's.
 const { colorSchemes, ...rest } = extendTheme();
-const material = { ...rest, colorSchemes, ...colorSchemes.light };
+const material = {
+  ...rest,
+  colorSchemes,
+  ...colorSchemes.light,
+  // Some parts (the search field of "Manage columns") ask the theme how to recognise dark mode.
+  getColorSchemeSelector: (scheme: string) => `[data-theme="${scheme}"] &`,
+};
 const joy = { [JOY]: {} };
 
 export default function LibraryColours({ children }: { children: React.ReactNode }) {
