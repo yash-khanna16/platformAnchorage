@@ -8,6 +8,7 @@ import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules"
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
 import { DelayForm, ReasonForm } from "./OrderForms";
 import OrderItems from "./OrderItems";
+import { useNewOrderSound } from "./useNewOrderSound";
 
 // Closing a popup hides it on this screen for a while. The order still waits.
 const HIDE_FOR = 5 * 60 * 1000;
@@ -32,7 +33,9 @@ export default function OrderAlerts() {
 
   const waiting = orders.filter((order) => stageOf(order, time) === "waiting");
   const late = orders.filter((order) => stageOf(order, time) === "late" && time < dueAt(order) + ASK_ABOUT_LATE_FOR);
-  const queue = [...waiting, ...late].filter((order) => (hiddenUntil[order.order_id] ?? 0) <= time);
+  const isShown = (order: OrderType) => (hiddenUntil[order.order_id] ?? 0) <= time;
+  const queue = [...waiting, ...late].filter(isShown);
+  useNewOrderSound(waiting.filter(isShown));
   // Stay with an order while someone is typing about it. Otherwise new orders come first.
   const order = queue.find((one) => one.order_id === formOpenFor) ?? queue[0];
   const stage = order && stageOf(order, time);
