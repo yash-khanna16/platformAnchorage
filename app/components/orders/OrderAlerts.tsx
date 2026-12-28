@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Close, Info, WarningRounded } from "@mui/icons-material";
+import { Close, Info, VolumeOff, WarningRounded } from "@mui/icons-material";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, Modal, ModalClose, ModalDialog, Snackbar } from "@mui/joy";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules";
@@ -35,7 +35,7 @@ export default function OrderAlerts() {
   const late = orders.filter((order) => stageOf(order, time) === "late" && time < dueAt(order) + ASK_ABOUT_LATE_FOR);
   const isShown = (order: OrderType) => (hiddenUntil[order.order_id] ?? 0) <= time;
   const queue = [...waiting, ...late].filter(isShown);
-  useNewOrderSound(waiting.filter(isShown));
+  const soundNeedsClick = useNewOrderSound(waiting.filter(isShown));
   // Stay with an order while someone is typing about it. Otherwise new orders come first.
   const order = queue.find((one) => one.order_id === formOpenFor) ?? queue[0];
   const stage = order && stageOf(order, time);
@@ -98,6 +98,10 @@ export default function OrderAlerts() {
             <Close />
           </div>
         </div>
+      </Snackbar>
+      {/* Any click makes the sound work, and then this goes away by itself. */}
+      <Snackbar open={soundNeedsClick} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
+        <VolumeOff /> Click anywhere to turn on the order sound
       </Snackbar>
     </>
   );
