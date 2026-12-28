@@ -4,7 +4,7 @@ import "./globals.css";
 import "./theme/library-dark.css";
 import favicon from '@/app/favicon.png'
 import LibraryColours from "./theme/LibraryColours";
-import { applySavedTheme } from "./theme/applySavedTheme";
+import { startTheme } from "./theme/startTheme";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -22,7 +22,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
       <link rel="icon" href={favicon.src} />
-      <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
+      <script dangerouslySetInnerHTML={{ __html: startTheme }} />
       </head>
       <body className={inter.className}><LibraryColours>{children}</LibraryColours></body>
 

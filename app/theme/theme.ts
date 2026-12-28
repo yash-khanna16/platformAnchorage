@@ -1,21 +1,17 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { KEY } from "./applySavedTheme";
+import { KEY } from "./startTheme";
 
-// Which look this browser uses. The choice is kept in the browser and shown as data-theme on
-// <html>; every colour follows from that. Nobody who never touched the switch sees a change.
-
-const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
-
-function show(dark: boolean) {
-  if (dark) document.documentElement.setAttribute("data-theme", "dark");
-  else document.documentElement.removeAttribute("data-theme");
-}
+// Dark is data-theme="dark" on <html>, and every colour follows from that. startTheme.ts sets it
+// when a page opens; this is for the switch and for the charts.
 
 export function setDark(dark: boolean) {
-  show(dark);
+  if (dark) document.documentElement.setAttribute("data-theme", "dark");
+  else document.documentElement.removeAttribute("data-theme");
   try {
-    localStorage.setItem(KEY, dark ? "dark" : "light");
+    // Back to what the device shows: forget the choice, so that the app follows the device again.
+    if (dark === matchMedia("(prefers-color-scheme: dark)").matches) localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, dark ? "dark" : "light");
   } catch {
     // Private windows may refuse to store it. The look still changes for this visit.
   }
@@ -24,13 +20,9 @@ export function setDark(dark: boolean) {
 function listen(changed: () => void) {
   const watch = new MutationObserver(changed);
   watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  // Another tab of the app changed it.
-  const other = (event: StorageEvent) => event.key === KEY && show(event.newValue === "dark");
-  window.addEventListener("storage", other);
-  return () => {
-    watch.disconnect();
-    window.removeEventListener("storage", other);
-  };
+  return () => watch.disconnect();
 }
+
+const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
 
 export const useDark = () => useSyncExternalStore(listen, isDark, () => false);
