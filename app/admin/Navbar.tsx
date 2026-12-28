@@ -25,8 +25,17 @@ import {
 import { deleteAuthAdmin, getAuthAdmin } from "../actions/cookie";
 import { parseJwt } from "../actions/utils";
 import logo from "../assets/anchorage_logo1.png";
+import logoDark from "../assets/anchorage_logo_dark.png";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import Link from "next/link";
+import ThemeSwitch from "../theme/ThemeSwitch";
+
+const Logo = () => (
+  <>
+    <img src={logo.src} alt="logo" className="h-10 dark:hidden" />
+    <img src={logoDark.src} alt="logo" className="hidden h-10 dark:block" />
+  </>
+);
 
 function Navbar() {
   const [token, setToken] = useState("");
@@ -96,7 +105,7 @@ function Navbar() {
   return (
     <div className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
       <div className="flex items-center font-medium text-xl max-lg:w-full">
-        <img src={logo.src} alt="logo" style={{ height: "40px" }} />
+        <Logo />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
       </div>
       <div className="text-sm space-y-2 w-full px-2 max-lg:hidden">
@@ -112,7 +121,7 @@ function Navbar() {
                 router.push(`/admin/${option.route}`);
               }}
               className={`flex space-x-3 font-medium rounded-xl ${
-                option.route === path ? "bg-[#E8EDF5]" : ""
+                option.route === path ? "bg-picked" : ""
               } cursor-pointer items-center px-3  py-2 max-lg:hidden`}
             >
               {option.icon}
@@ -123,13 +132,19 @@ function Navbar() {
             </Link>
           );
         })}
-        <div
-          onClick={handleLogout}
-          className="flex space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2 max-lg:hidden"
-        >
-          <Logout />
-          <div>Logout</div>
+        <div className="flex items-center justify-between max-lg:hidden">
+          <div
+            onClick={handleLogout}
+            className="flex flex-1 space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2"
+          >
+            <Logout />
+            <div>Logout</div>
+          </div>
+          <ThemeSwitch />
         </div>
+      </div>
+      <div className="hidden max-lg:flex pr-4">
+        <ThemeSwitch />
       </div>
       <div className="hidden max-lg:flex w-10 items-center justify-center">
         <button className="relative -top-1 right-2 w-10 h-10" onClick={toggleDrawer(true)} aria-label="Menu">
@@ -153,7 +168,7 @@ function Navbar() {
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
         <div className="p-2">
           <div className="flex items-center my-3 font-medium text-xl max-lg:flex max-lg:items-center">
-            <img src={logo.src} alt="logo" style={{ height: "40px" }} />
+            <Logo />
             <span className="ml-3">Anchorage Admin</span>
           </div>
           <div className="text-sm space-y-3 mt-10">
@@ -169,7 +184,7 @@ function Navbar() {
                     setOpen(false);
                   }}
                   className={`flex space-x-3 font-medium rounded-xl ${
-                    option.route === path ? "bg-[#E8EDF5]" : ""
+                    option.route === path ? "bg-picked" : ""
                   } cursor-pointer items-center px-3 py-2 `}
                 >
                   {option.icon}

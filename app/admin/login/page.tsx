@@ -52,7 +52,7 @@ export default function Home() {
               e.preventDefault();
               handleLogin();
             }}
-            className="flex flex-col bg-white  rounded-3xl shadow-xl border max-[450px]:backdrop-blur-0 max-[450px]:rounded-none shadow-slate-400 p-6 items-center max-md:space-y-7 md:space-y-10 justify-start h-fit pt-16 pb-10 px-10 max-[450px]:w-[100%] max-[450px]:h-[100vh] w-[470px]  "
+            className="flex flex-col bg-white  rounded-3xl shadow-xl border max-[450px]:backdrop-blur-0 max-[450px]:rounded-none shadow-slate-400 dark:shadow-black p-6 items-center max-md:space-y-7 md:space-y-10 justify-start h-fit pt-16 pb-10 px-10 max-[450px]:w-[100%] max-[450px]:h-[100vh] w-[470px]  "
           >
             {/* <Image height={130} className="-mb-4" src={logo} alt="logo" /> */}
             <div className="text-[32px] font-medium  ">Login</div>

@@ -261,7 +261,7 @@ function CheckAvailableRooms() {
             </div>
             {error !== "" && (
               <div className="mt-2">
-                <FormLabel sx={{ color: "red" }}>{error}</FormLabel>
+                <FormLabel sx={{ color: "rgb(var(--text-form-error))" }}>{error}</FormLabel>
               </div>
             )}
 
@@ -289,7 +289,7 @@ function CheckAvailableRooms() {
               {dummyData.map((room, key) => (
                 <div
                   key={key}
-                  className={`border relative animate-pulse hover:bg-slate-100 transition-all duration-500 space-y-3 p-4 w-[150px]  h-20 rounded-lg`}
+                  className={`border bg-white relative animate-pulse hover:bg-slate-100 transition-all duration-500 space-y-3 p-4 w-[150px]  h-20 rounded-lg`}
                 >
                   <div className="h-3 w-20 rounded-2xl bg-gray-200 animate-pulse"></div>
                   <div className="h-3 w-12 rounded-2xl bg-gray-200 animate-pulse"></div>
@@ -304,7 +304,7 @@ function CheckAvailableRooms() {
                   router.push(`/admin/manage-rooms/${room.name}`);
                 }}
                 key={key}
-                className={`border relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
+                className={`border bg-white relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
               >
                 {admin === "superadmin" && (
                   <div
@@ -320,7 +320,7 @@ function CheckAvailableRooms() {
                 )}
                 <div className="flex justify-between">
                   <div>
-                    <div className="text-[#1C1C21] font-bold">{room.name}</div>
+                    <div className="text-[#1C1C21] dark:text-gray-900 font-bold">{room.name}</div>
                     <div
                       className={`${
                         room.status === "Booked" || room.status === "4/4"
@@ -386,7 +386,7 @@ function CheckAvailableRooms() {
         }}
       >
         <Info /> {message}{" "}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>{" "}
       </Snackbar>

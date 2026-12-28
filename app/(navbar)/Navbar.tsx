@@ -13,7 +13,7 @@ function Navbar() {
   const params = usePathname();
   const path = (params as string).split("/")[1];
   return (
-    <div className="sticky flex items-center border justify-between top-0 py-4 px-16 text-[#121417]">
+    <div className="sticky flex items-center border justify-between top-0 py-4 px-16 text-[#121417] dark:text-gray-900">
       <div className="font-bold text-lg">Anchorage</div>
       <div className="flex space-x-9">
       {options.map((option,key) => {

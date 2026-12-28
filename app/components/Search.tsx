@@ -15,7 +15,7 @@ const SearchInput = ({value='' ,onChange=()=>{}, placeholder="Input", icon}:Sear
 
   return (
     <div className="">
-      <div className="flex space-x-2 rounded-xl cursor-pointer items-center px-4 py-3 bg-[#E8EDF5]">
+      <div className="flex space-x-2 rounded-xl cursor-pointer items-center px-4 py-3 bg-picked">
         <div
           className={` transition-all duration-300 ${
             isFocused ? "transform opacity-0 w-0 -translate-x-2" : "w-6 transform opacity-100 translate-x-0"
@@ -26,7 +26,7 @@ const SearchInput = ({value='' ,onChange=()=>{}, placeholder="Input", icon}:Sear
         <input
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          className="bg-[#E8EDF5] focus:outline-none flex-grow"
+          className="bg-picked focus:outline-none flex-grow"
           type="text"
           placeholder={placeholder}
           value={value}

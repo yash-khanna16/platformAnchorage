@@ -262,7 +262,7 @@ function Items() {
   return (
     <div className="m-10 max-xl:mx-5">
       <div className=" font-semibold text-slate-800 text-3xl">Menu Listing</div>
-      <div className="text-[#636363] w-full my-5 ">
+      <div className="text-order-text w-full my-5 ">
         <div className="w-full gap-x-3 flex justify-end">
           <Button
             onClick={() => {
@@ -281,7 +281,7 @@ function Items() {
         </div>
         {/* <AccordionGroup disableDivider transition="0.2s ease"> */}
         {Object.keys(items).map((key, index: number) => (
-          <div key={index} className="my-5 border p-4 rounded-2xl shadow-md">
+          <div key={index} className="my-5 border bg-white p-4 rounded-2xl shadow-md">
             <div className="flex justify-between">
               <div className="text-2xl px-4 text-black font-medium my-3 capitalize"> {key}</div>
               <div>
@@ -694,7 +694,7 @@ function Items() {
           <div>
             <Info /> {message}
           </div>
-          <div onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+          <div onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
             <Close />
           </div>
         </div>

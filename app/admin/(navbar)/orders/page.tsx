@@ -14,7 +14,7 @@ import { OrderType } from "./orderTotals";
 const PAGE_SIZE = 30;
 
 const TAB =
-  "border outline-none data-[selected]:text-[#ef4f5f] px-4 font-medium cursor-pointer flex gap-x-2 shadow-md py-2 w-fit text-[#b9b9b9] rounded-xl";
+  "border outline-none data-[selected]:text-tab-on px-4 font-medium cursor-pointer flex gap-x-2 shadow-md py-2 w-fit text-tab-off rounded-xl";
 
 function Orders() {
   const { orders, loaded, mealIds, closed, refresh } = useLiveOrders();
@@ -72,7 +72,7 @@ function Orders() {
   return (
     <div>
       <TabGroup>
-        <div className="sticky top-0 max-lg:static py-5 bg-white w-full z-20 px-10 max-md:px-5 flex flex-wrap items-center gap-5">
+        <div className="sticky top-0 max-lg:static py-5 bg-page w-full z-20 px-10 max-md:px-5 flex flex-wrap items-center gap-5">
           <TabList className="flex gap-x-5">
             <Tab className={TAB}>
               <div>Preparing</div>
@@ -84,7 +84,7 @@ function Orders() {
             </Tab>
           </TabList>
           <button
-            className="border px-4 font-medium cursor-pointer flex gap-x-2 shadow-md py-2.5 w-fit text-[#b9b9b9] rounded-xl hover:border-green-600 hover:text-green-600"
+            className="border px-4 font-medium cursor-pointer flex gap-x-2 shadow-md py-2.5 w-fit text-tab-off rounded-xl hover:border-green-600 hover:text-green-600"
             onClick={() => setAddingOrder(true)}
           >
             <Add /> Add Order
@@ -143,7 +143,7 @@ function Orders() {
           <div>
             <Info /> {message}
           </div>
-          <div onClick={() => setMessageOpen(false)} className="cursor-pointer hover:bg-[#f3eded]">
+          <div onClick={() => setMessageOpen(false)} className="cursor-pointer hover:bg-close-hover">
             <Close />
           </div>
         </div>
@@ -177,7 +177,7 @@ function PlatesToday() {
   );
 }
 
-const NoOrders = () => <div className="text-[#7c7c7c] w-full my-5 font-medium text-xl text-center">No orders yet</div>;
+const NoOrders = () => <div className="text-order-title w-full my-5 font-medium text-xl text-center">No orders yet</div>;
 
 const LoadingCard = () => (
   <div className="animate-pulse min-h-[340px] border flex max-md:flex-col gap-6 shadow-md px-6 py-8 rounded-3xl">

@@ -557,7 +557,7 @@ function AddMovement() {
       <form onSubmit={submitForm} className="space-y-10 w-full my-3">
         <div className="grid grid-cols-2 gap-3 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Pick Up Location</FormLabel>
+            <FormLabel className="text-ink font-medium">Pick Up Location</FormLabel>
             <Input
               name="pickUpLocation"
               onChange={handleFormChange}
@@ -575,7 +575,7 @@ function AddMovement() {
             )}
           </FormControl>
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Drop Location</FormLabel>
+            <FormLabel className="text-ink font-medium">Drop Location</FormLabel>
             <Input
               name="dropLocation"
               onChange={handleFormChange}
@@ -594,7 +594,7 @@ function AddMovement() {
           </FormControl>
           <div className="grid grid-cols-2 gap-3">
             <FormControl size="lg" className="my-1">
-              <FormLabel className="text-[#0D141C] font-medium">Pick Up Date</FormLabel>
+              <FormLabel className="text-ink font-medium">Pick Up Date</FormLabel>
               <Input
                 required
                 type="date"
@@ -612,7 +612,7 @@ function AddMovement() {
               )}
             </FormControl>
             <FormControl size="lg" className="my-1">
-              <FormLabel className="text-[#0D141C] font-medium">Pick Up Time</FormLabel>
+              <FormLabel className="text-ink font-medium">Pick Up Time</FormLabel>
               <Input
                 required
                 type="time"
@@ -632,7 +632,7 @@ function AddMovement() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <FormControl size="lg" className="my-1">
-              <FormLabel className="text-[#0D141C] font-medium">Return Date</FormLabel>
+              <FormLabel className="text-ink font-medium">Return Date</FormLabel>
               <Input
                 required
                 type="date"
@@ -650,7 +650,7 @@ function AddMovement() {
               )}
             </FormControl>
             <FormControl size="lg" className="my-1">
-              <FormLabel className="text-[#0D141C] font-medium">Expected Return Time</FormLabel>
+              <FormLabel className="text-ink font-medium">Expected Return Time</FormLabel>
               <Input
                 required
                 type="time"
@@ -669,7 +669,7 @@ function AddMovement() {
             </FormControl>
           </div>
           <FormControl size="lg" className={`my-1 ${driverCar ? "hover:cursor-not-allowed" : ""}`}>
-            <FormLabel className="text-[#0D141C] font-medium">Driver Name</FormLabel>
+            <FormLabel className="text-ink font-medium">Driver Name</FormLabel>
             <Select
               placeholder="Select Driver"
               value={formData.driverName}
@@ -701,7 +701,7 @@ function AddMovement() {
           </FormControl>
 
           <FormControl size="lg" className={`my-1 ${driverCar ? "hover:cursor-not-allowed" : ""}`}>
-            <FormLabel className="text-[#0D141C] font-medium">Car Number</FormLabel>
+            <FormLabel className="text-ink font-medium">Car Number</FormLabel>
             <Select
               placeholder="Select Car"
               value={formData.carName}
@@ -742,7 +742,7 @@ function AddMovement() {
             </FormControl>
           )}
           {selectedPassenger.map((data: GuestType, index) => (
-            <div key={index} className="relative border-2 p-5 rounded-lg my-3">
+            <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
               <div
                 onClick={(event) => {
                   event.stopPropagation();
@@ -755,11 +755,11 @@ function AddMovement() {
               </div>
               <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                  <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                   <Input name="passangerName" value={data.name} fullWidth size="lg" disabled />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                  <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                   <Input
                     fullWidth
                     name="phoneNumber"
@@ -778,7 +778,7 @@ function AddMovement() {
                 </FormControl>
 
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                  <FormLabel className="text-ink font-medium">Company</FormLabel>
                   <Input
                     name="company"
                     value={data.company}
@@ -789,7 +789,7 @@ function AddMovement() {
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                  <FormLabel className="text-ink font-medium">Rank</FormLabel>
                   <Input
                     name="rank"
                     onChange={handleChange}
@@ -802,7 +802,7 @@ function AddMovement() {
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1">
-                  <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                  <FormLabel className="text-ink font-medium">Remark</FormLabel>
                   <Input
                     name="remark"
                     value={data.remark}
@@ -818,7 +818,7 @@ function AddMovement() {
             </div>
           ))}
           {manualPassenger.map((data: PassengerType, index) => (
-            <div key={index} className="relative border-2 p-5 rounded-lg my-3">
+            <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
               <div
                 onClick={(event) => {
                   event.stopPropagation();
@@ -831,7 +831,7 @@ function AddMovement() {
               </div>
               <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                  <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                   <Input
                     name="passangerName"
                     value={data.name}
@@ -842,7 +842,7 @@ function AddMovement() {
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                  <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                   <Input
                     required
                     fullWidth
@@ -862,7 +862,7 @@ function AddMovement() {
                 </FormControl>
 
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                  <FormLabel className="text-ink font-medium">Company</FormLabel>
                   <Input
                     name="Pick Up"
                     onChange={handleChange}
@@ -875,7 +875,7 @@ function AddMovement() {
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                  <FormLabel className="text-ink font-medium">Rank</FormLabel>
                   <Input
                     name="rank"
                     onChange={handleChange}
@@ -888,7 +888,7 @@ function AddMovement() {
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                  <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                  <FormLabel className="text-ink font-medium">Remark</FormLabel>
                   <Input
                     name="Pick Up"
                     onChange={handleChange}
@@ -975,7 +975,7 @@ function AddMovement() {
             </Typography>
             <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                 <Input
                   name="name" // Ensure this matches the state property
                   value={passengerDetails.name}
@@ -994,7 +994,7 @@ function AddMovement() {
               </FormControl>
 
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                 <Input
                   name="phoneNumber" // Ensure this matches the state property
                   value={passengerDetails.phoneNumber}
@@ -1019,7 +1019,7 @@ function AddMovement() {
                 )}
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                <FormLabel className="text-ink font-medium">Company</FormLabel>
                 <Input
                   name="company" // Ensure this matches the state property
                   value={passengerDetails.company}
@@ -1031,7 +1031,7 @@ function AddMovement() {
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                <FormLabel className="text-ink font-medium">Rank</FormLabel>
                 <Input
                   name="rank" // Ensure this matches the state property
                   value={passengerDetails.rank}
@@ -1043,7 +1043,7 @@ function AddMovement() {
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                <FormLabel className="text-ink font-medium">Remark</FormLabel>
                 <Input
                   name="remark" // Ensure this matches the state property
                   value={passengerDetails.remark}
@@ -1155,7 +1155,7 @@ function AddMovement() {
       >
         {" "}
         <Info /> {message}{" "}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>{" "}
       </Snackbar>

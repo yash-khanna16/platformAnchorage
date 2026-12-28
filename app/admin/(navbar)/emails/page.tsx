@@ -61,7 +61,7 @@ function SendEmails() {
               name="sendEmail"
               placeholder="Subject"
               id="sendEmail"
-              className="border-2 mt-2 focus:outline-[#1A80E5] rounded-lg p-3"
+              className="border-2 mt-2 bg-white focus:outline-[#1A80E5] rounded-lg p-3"
             />
           </div>
           <div className="flex mt-5 flex-col">

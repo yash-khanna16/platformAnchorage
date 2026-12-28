@@ -100,7 +100,7 @@ const MovementReservations: React.FC<ReservationsProps> = ({
       sortable: columnName === "status" ? true : undefined,
       sortComparator: columnName === "status" ? customSortComparator : undefined,
       renderHeader: (params: GridColumnHeaderParams) => (
-        <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+        <span className="text-ink font-semibold pl-3">{headers[index]}</span>
       ),
       renderCell: (params: any) => {
         const currentTime = new Date().getTime();

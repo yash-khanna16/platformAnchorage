@@ -3,6 +3,7 @@ import { Line } from "react-chartjs-2";
 import { Chart, registerables } from "chart.js";
 import { Option, Select } from "@mui/joy";
 import { KeyboardArrowDown } from "@mui/icons-material";
+import { fadeBelow, useChartColours } from "@/app/theme/chart";
 
 Chart.register(...registerables);
 
@@ -172,6 +173,8 @@ function LineChart({
   theme: themeType;
   graphType: "month" | "quarter" | "year" | null;
 }) {
+  const colours = useChartColours();
+  const look = THEME_MAP.get(theme);
   const chartDataGraph = {
     labels: chartData.map((data: any) => data.date),
     datasets: [
@@ -202,12 +205,13 @@ function LineChart({
         // },
         // borderColor: "#08acf8", // Blue border color
         // pointBorderColor: "#08acf8",
-        ...THEME_MAP.get(theme),
+        ...look,
+        ...(colours.isDark && look ? { backgroundColor: fadeBelow(look.borderColor) } : {}),
         pointRadius: 0, // Size of the data points
         pointHoverRadius: 8, // Size of the data points when hovered
         fill: true,
         borderWidth: 2,
-        pointBackgroundColor: "white",
+        pointBackgroundColor: colours.dot,
         pointBorderWidth: 2,
         tension: 0.3, // Adjust this value for a smoother curve
       },
@@ -219,7 +223,7 @@ function LineChart({
   return (
     <div className="chart-container h-full flex flex-col">
       <div className="flex justify-between">
-        <div className="text-lg max-xl:text-center w-full font-bold text-[#353738] capitalize">{title}</div>
+        <div className="text-lg max-xl:text-center w-full font-bold text-[#353738] dark:text-gray-900 capitalize">{title}</div>
         {/* <Select indicator={<KeyboardArrowDown />} size="sm" defaultValue="June">
           <Option value="June">June</Option>
           <Option value="May">May</Option>
@@ -242,15 +246,16 @@ function LineChart({
           },
           scales: {
             x: {
+              ticks: { color: colours.text },
               grid: {
                 display: false,
-                color: "rgba(0, 0, 0, 0.1)", // Set grid line color with 0.5 opacity
               },
             },
             y: {
+              ticks: { color: colours.text },
               grid: {
                 display: true,
-                color: "rgba(165, 165, 165, 0.1)", // Set grid line color with 0.5 opacity
+                color: colours.grid,
               },
             },
           },
