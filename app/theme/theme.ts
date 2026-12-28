@@ -2,12 +2,11 @@
 import { useSyncExternalStore } from "react";
 import { KEY } from "./startTheme";
 
-// Dark is data-theme="dark" on <html>, and every colour follows from that. startTheme.ts sets it
-// when a page opens; this is for the switch and for the charts.
+// data-theme on <html> is "dark" or "light", and every colour follows from that. startTheme.ts
+// sets it when a page opens; this is for the switch and for the charts.
 
 export function setDark(dark: boolean) {
-  if (dark) document.documentElement.setAttribute("data-theme", "dark");
-  else document.documentElement.removeAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
   try {
     // Back to what the device shows: forget the choice, so that the app follows the device again.
     if (dark === matchMedia("(prefers-color-scheme: dark)").matches) localStorage.removeItem(KEY);
