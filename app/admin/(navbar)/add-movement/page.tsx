@@ -8,6 +8,7 @@ import {
   fetchAvailableDrivers,
 } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { useAccess } from "@/app/lib/staff/useAccess";
 import { useRouter } from "next/navigation";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import {
@@ -91,13 +92,14 @@ type ErrorType = {
 
 function AddMovement() {
   const router = useRouter();
+  const withEmail = useAccess()("bookings"); // the server leaves it out for others
   const columns = [
     "name",
     "room",
     "status",
     "checkin",
     "checkout",
-    "email",
+    ...(withEmail ? ["email"] : []),
     "phone",
     "company",
     "rank",
@@ -108,7 +110,7 @@ function AddMovement() {
     "Status",
     "Check In",
     "Check Out",
-    "Email",
+    ...(withEmail ? ["Email"] : []),
     "Phone No.",
     "Company",
     "Rank",

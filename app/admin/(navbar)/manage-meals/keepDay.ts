@@ -54,7 +54,7 @@ export type DayKeeper = ReturnType<typeof keepDay>;
 
 export function keepDay(
   day: string,
-  tell: { list: (list: MealDay) => void; trouble: () => void; notice: (notice: Notice) => void },
+  tell: { list: (list: MealDay) => void; trouble: (isRefused: boolean) => void; notice: (notice: Notice) => void },
   after: Promise<unknown> // the day before this one on the screen is saved first
 ) {
   let saved: MealDay | null = null;
@@ -80,8 +80,9 @@ export function keepDay(
     try {
       saved = keepSame(saved, await readMealDay(day));
       show();
-    } catch {
-      if (!saved && !stopped) tell.trouble();
+    } catch (trouble) {
+      const isRefused = trouble instanceof MealTrouble && trouble.isRefused;
+      if (!stopped && (!saved || isRefused)) tell.trouble(isRefused);
     }
   }
 
@@ -128,7 +129,7 @@ export function keepDay(
         if (isSaying) notice(SAVED);
         return answer;
       } catch (trouble) {
-        if (!(trouble instanceof MealTrouble && trouble.passing) || Date.now() > until) return null;
+        if (!(trouble instanceof MealTrouble && trouble.isPassing) || Date.now() > until) return null;
         isSaying = true;
         await new Promise((done) => setTimeout(done, TRY_AGAIN_AFTER));
       }

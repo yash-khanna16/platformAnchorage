@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { MealNews, MealTrouble, readMealNews, sendMeals } from "@/app/lib/meals";
+import { refreshAccess, useAccess } from "@/app/lib/staff/useAccess";
 import { useMealsChanged } from "./useMealsChanged";
 
 const NOTHING: MealNews = { requests: [], reminder: null };
@@ -20,6 +21,7 @@ export function MealNewsProvider({ children }: { children: React.ReactNode }) {
   // One request at a time, so an older answer never brings back a question that is answered.
   const line = useRef<Promise<unknown>>(Promise.resolve());
   const willLook = useRef(false);
+  const allowed = useAccess()("meals");
 
   const look = useCallback(() => {
     if (willLook.current) return;
@@ -29,12 +31,11 @@ export function MealNewsProvider({ children }: { children: React.ReactNode }) {
       try {
         setNews(await readMealNews());
       } catch (trouble) {
-        // Signed out, or not allowed to see the meals: then no guest may stay on the screen.
-        if (!(trouble instanceof MealTrouble && trouble.passing)) setNews(NOTHING);
+        if (trouble instanceof MealTrouble && trouble.isRefused) refreshAccess();
       }
     });
   }, []);
-  useMealsChanged(look);
+  useMealsChanged(look, allowed);
 
   const answer = useCallback((id: string, add: boolean) => {
     const sent = line.current.then(async () => {
@@ -49,6 +50,6 @@ export function MealNewsProvider({ children }: { children: React.ReactNode }) {
     return sent;
   }, []);
 
-  const value = useMemo(() => ({ ...news, answer }), [news, answer]);
+  const value = useMemo(() => ({ ...(allowed ? news : NOTHING), answer }), [allowed, news, answer]);
   return <MealNewsContext.Provider value={value}>{children}</MealNewsContext.Provider>;
 }

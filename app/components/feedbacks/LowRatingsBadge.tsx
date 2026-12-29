@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useAccess } from "@/app/lib/staff/useAccess";
 
 const CHANGED = "low-ratings-changed";
 export const lowRatingsChanged = () => window.dispatchEvent(new Event(CHANGED));
@@ -7,8 +8,10 @@ export const lowRatingsChanged = () => window.dispatchEvent(new Event(CHANGED));
 // The number of low ratings nobody has followed up yet, beside "Feedbacks" in the menu.
 export default function LowRatingsBadge() {
   const [open, setOpen] = useState(0);
+  const allowed = useAccess()("reports");
 
   useEffect(() => {
+    if (!allowed) return;
     const look = async () => {
       if (document.hidden) return;
       try {
@@ -27,7 +30,7 @@ export default function LowRatingsBadge() {
       window.removeEventListener(CHANGED, look);
       document.removeEventListener("visibilitychange", look);
     };
-  }, []);
+  }, [allowed]);
 
   if (open === 0) return null;
   return <div className="bg-red-600 text-white px-2 rounded-full">{open}</div>;

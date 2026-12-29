@@ -49,9 +49,17 @@ export const MEALS_CHANGED = "meals-changed";
 
 export type Step = "plates" | "informed" | "came" | "answer";
 export class MealTrouble extends Error {
-  // passing: the line dropped or the server was away, so the same request can go out again.
-  constructor(readonly passing: boolean) {
+  // status: the server's answer, or 0 without one.
+  constructor(readonly status: number) {
     super("The meals could not be reached");
+  }
+  // The line dropped or the server was away, so the same request can go out again.
+  get isPassing() {
+    return this.status === 0 || this.status >= 500;
+  }
+  // Signed out, or the meals are not open any more for this person.
+  get isRefused() {
+    return this.status === 401 || this.status === 403;
   }
 }
 
@@ -72,11 +80,11 @@ async function talk<T>(url: string, body?: object): Promise<T> {
     status = response.status;
     if (response.ok) return await response.json();
   } catch {
-    throw new MealTrouble(true);
+    throw new MealTrouble(0);
   } finally {
     clearTimeout(giveUp);
   }
-  throw new MealTrouble(status >= 500);
+  throw new MealTrouble(status);
 }
 
 export const readMealDay = (day: string) => talk<MealDay>(`/admin/live-meals?day=${day}`);

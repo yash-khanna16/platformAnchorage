@@ -29,10 +29,11 @@ import { CheckCircle, Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { Select} from "@mui/joy";
 import { Cancel, WarningRounded } from "@mui/icons-material";
-import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import { deleteMovementByMovementId } from "@/app/actions/api";
 import { stopIcon } from "@/assets/icons";
+import DeleteDialog from "@/app/components/staff/DeleteDialog";
+import { useAccess } from "@/app/lib/staff/useAccess";
 
 type MovementType = {
   movement_id: string;
@@ -172,13 +173,14 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     const minutes = ("0" + date.getMinutes()).slice(-2);
     return `${day}-${month}-${year} ${hours}:${minutes}`;
   };
+  const withEmail = useAccess()("bookings"); // the server leaves it out for others
   const columns = [
     "name",
     "room",
     "status",
     "checkin",
     "checkout",
-    "email",
+    ...(withEmail ? ["email"] : []),
     "phone",
     "company",
     "rank",
@@ -189,7 +191,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     "Status",
     "Check In",
     "Check Out",
-    "Email",
+    ...(withEmail ? ["Email"] : []),
     "Phone",
     "Company",
     "Rank",
@@ -222,12 +224,9 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   const [availableCars, setAvailableCars] = useState([]);
   const [newDriver, setNewDriver] = useState(formData.driver);
   const [newCar, setNewCar] = useState(formData.car_number);
-  const [del, setDel] = useState(false);
-  const [deleteId, setDeleteId] = useState("");
-  const [loadingDelete, setLoadingDelete] = useState(false);
+  const [toDelete, setToDelete] = useState<{ passenger_id: string; name: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
-  const [password, setPassword] = useState("")
   const [alert, setAlert] = useState(false);
   const [passengerModal, setPassengerModal] = useState(false);
   const [message, setMessage] = useState("");
@@ -323,10 +322,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     }
   };
 
-  const changePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPassword(e.target.value);
-  }
-
   const handleChangeCar = (event: React.SyntheticEvent | null, newValue: string | null) => {
     if (newValue) {
       setNewCar(newValue);
@@ -375,32 +370,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     }));
   };
 
-  const handlePassengerDelete = async () => {
-    try {
-      setLoadingDelete(true);
-      const res = await deletePassenger(token, formData.movement_id, deleteId, password);
-      setMessage(res.message);
-      if (res.message === "Passenger and related records deleted successfully.") {
-        const newPassengersList = formData.passengers.filter(
-          (data) => data.passenger_id !== deleteId
-        );
-        setFormData({ ...formData, passengers: newPassengersList });
-      }
-      setLoadingDelete(false);
-      setDel(false);
-      setDeleteId("");
-      setAlert(true);
-      setMessage(res.message);
-      setPassword("")
-    } catch (error) {
-      setLoadingDelete(false);
-      setDel(false);
-      setDeleteId("");
-      setAlert(true);
-      setMessage("Something went wrong, Please try again!");
-      setPassword("")
-    }
-  };
   const handleDelete = () => {
     const updatedPassengers = selectedPassenger.filter((row) => row.booking_id !== delId);
     setSelectedPassenger(updatedPassengers);
@@ -726,31 +695,10 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       console.log("error: ", error);
     }
   };
-  const deleteMovement = async () => {
-    setDelMovement(false);
-    try {
-      const res = await deleteMovementByMovementId(token, formData.movement_id, password);
-      if (res.message === "Movement and related data deleted successfully!") {
-        setDeleteConfirm(true);
-      }
-      setMessage(res.message);
-      setAlert(true);
-      setReload(!reload);
-      console.log("res: ", res);
-      setSubmitLoading(false);
-      setPassword("")
-    } catch (error) {
-      setSubmitLoading(false);
-      setMessage("Something went wrong, Please try again later!");
-      setAlert(true);
-      setPassword("")
-      console.log("error: ", error);
-    }
-  };
-
   return (
     <div className="mt-10 border p-5 rounded-md relative">
       <div
+        data-needs="delete"
         onClick={(event) => {
           event.stopPropagation();
           setDelMovement(true);
@@ -992,10 +940,10 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           ) => (
             <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
               <div
+                data-needs="delete"
                 onClick={(event) => {
                   event.stopPropagation();
-                  setDel(true);
-                  setDeleteId(data.passenger_id);
+                  setToDelete(data);
                 }}
                 className="absolute -right-[18px] rounded-full z-20 -top-[20px] text-slate-400  hover:bg-red-50 p-2 "
               >
@@ -1401,48 +1349,20 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal
-        open={del}
-        onClose={() => {
-          setDel(false);
-          setPassword("");
-        }}
-      >
-        <ModalDialog variant="outlined" size="md">
-          <DialogTitle>
-            <WarningRoundedIcon />
-            Confirmation
-          </DialogTitle>
-          <Divider />
-          <DialogContent>
-            <div className="text-2xl my-4">Enter your secret password to delete</div>
-            <FormControl size="lg" className="space-y-1">
-              <FormLabel>Password</FormLabel>
-              <Input
-                value={password}
-                name="password"
-                onChange={changePassword}
-                fullWidth
-                size="lg"
-                placeholder="Enter Password"
-              />
-            </FormControl>
-          </DialogContent>
-          <DialogActions>
-            <Button
-              variant="solid"
-              color="danger"
-              loading={loadingDelete}
-              onClick={handlePassengerDelete}
-            >
-              Confirm
-            </Button>
-            <Button variant="plain" color="neutral" onClick={() => { setDel(false); setPassword(""); }}>
-              Cancel
-            </Button>
-          </DialogActions>
-        </ModalDialog>
-      </Modal>
+      {toDelete && (
+        <DeleteDialog
+          remove={(password) => deletePassenger(token, formData.movement_id, toDelete.passenger_id, password)}
+          onDeleted={(message) => {
+            setFormData({ ...formData, passengers: formData.passengers.filter((data) => data.passenger_id !== toDelete.passenger_id) });
+            setToDelete(null);
+            setMessage(message);
+            setAlert(true);
+          }}
+          onClose={() => setToDelete(null)}
+        >
+          Delete <b>{toDelete.name}</b> from this trip?
+        </DeleteDialog>
+      )}
       <Modal
         open={manualDel}
         onClose={() => {
@@ -1571,43 +1491,21 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal
-        open={delMovement}
-        onClose={() => {
-          setDelMovement(false);
-          setPassword("")
-        }}
-      >
-        <ModalDialog variant="outlined" size="md">
-          <DialogTitle>
-            <WarningRounded />
-            Confirmation
-          </DialogTitle>
-          <Divider />
-          <DialogContent>
-            <div className="text-2xl my-4">Enter your secret password to delete</div>
-            <FormControl size="lg" className="space-y-1">
-              <FormLabel>Password</FormLabel>
-              <Input
-                value={password}
-                name="password"
-                onChange={changePassword}
-                fullWidth
-                size="lg"
-                placeholder="Enter Password"
-              />
-            </FormControl>
-          </DialogContent>
-          <DialogActions>
-            <Button variant="solid" color="danger" onClick={deleteMovement}>
-              Confirm
-            </Button>
-            <Button variant="plain" color="neutral" onClick={() => { setDelMovement(false); setPassword("") }}>
-              Cancel
-            </Button>
-          </DialogActions>
-        </ModalDialog>
-      </Modal>
+      {delMovement && (
+        <DeleteDialog
+          remove={(password) => deleteMovementByMovementId(token, formData.movement_id, password)}
+          onDeleted={(message) => {
+            setDelMovement(false);
+            setDeleteConfirm(true);
+            setMessage(message);
+            setAlert(true);
+            setReload(!reload);
+          }}
+          onClose={() => setDelMovement(false)}
+        >
+          Delete this trip from <b>{formData.pickup_location}</b> to <b>{formData.drop_location}</b>?
+        </DeleteDialog>
+      )}
       <Snackbar
         open={alert}
         autoHideDuration={5000}

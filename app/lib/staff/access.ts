@@ -1,0 +1,43 @@
+// Who may open what in the staff app. The server decides that (service/staff/access.ts there).
+// This is the same for the screens: the menu, the first page, and the ticks on Manage Staff.
+
+export const TICKS = [
+  { key: "bookings", name: "Bookings" },
+  { key: "meals", name: "Meals" },
+  { key: "transport", name: "Transport" },
+  { key: "orders", name: "Orders" },
+  { key: "menu", name: "Menu and offers" },
+  { key: "reports", name: "Reports" },
+] as const;
+
+// In the order of the menu. `needs` is a tick, or "full" and "staff", which only come with full access.
+export const PAGES = [
+  { route: "search-guests", name: "Search Reservations", needs: "bookings" },
+  { route: "add-booking", name: "Add Booking", needs: "bookings" },
+  { route: "manage-rooms", name: "Manage Rooms", needs: "bookings" },
+  { route: "manage-meals", name: "Manage Meals", needs: "meals" },
+  { route: "add-movement", name: "Add Movement", needs: "transport" },
+  { route: "manage-movement", name: "Manage Movement", needs: "transport" },
+  { route: "movement-info", name: "Movement Info", needs: "transport" },
+  { route: "analytics", name: "Analytics", needs: "reports" },
+  { route: "master-table", name: "Master Table", needs: "bookings" },
+  { route: "add-guest", name: "Add Guest", needs: "bookings" },
+  { route: "orders", name: "Orders", needs: "orders" },
+  { route: "manage-items", name: "Manage Items", needs: "menu" },
+  { route: "ordering", name: "Ordering", needs: "orders" },
+  { route: "coupons", name: "Coupons", needs: "menu" },
+  { route: "emails", name: "Emails", needs: "full" },
+  { route: "check-logs", name: "Check Logs", needs: "bookings" },
+  { route: "feedbacks", name: "Feedbacks", needs: "reports" },
+  { route: "audit-logs", name: "Audit Logs", needs: "full" },
+  { route: "manage-staff", name: "Manage Staff", needs: "staff" },
+] as const;
+
+export type Route = (typeof PAGES)[number]["route"];
+
+// Everything that is open with this access, as the screens look it up. The marks `data-needs`
+// in the pages use the same words, see globals.css.
+export const openWith = (access: string[]) =>
+  access.includes("full") ? [...TICKS.map(({ key }) => key), "delete", "full", "staff"] : access;
+
+export const firstPage = (open: string[]) => PAGES.find(({ needs }) => open.includes(needs));

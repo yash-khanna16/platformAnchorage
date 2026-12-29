@@ -1,7 +1,7 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Logout } from "@mui/icons-material";
+import { Logout, ManageAccounts } from "@mui/icons-material";
 import Drawer from "@mui/joy/Drawer";
 import {
   addNewBooking,
@@ -22,74 +22,48 @@ import {
   couponIcon,
   clockIcon,
 } from "../../assets/icons";
-import { deleteAuthAdmin, getAuthAdmin } from "../actions/cookie";
-import { parseJwt } from "../actions/utils";
-import logo from "../assets/anchorage_logo1.png";
-import logoDark from "../assets/anchorage_logo_dark.png";
+import { signOut } from "../actions/staff";
+import { PAGES, Route } from "../lib/staff/access";
+import Logo from "../components/Logo";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
 
-const Logo = () => (
-  <>
-    <img src={logo.src} alt="logo" className="h-10 dark:hidden" />
-    <img src={logoDark.src} alt="logo" className="hidden h-10 dark:block" />
-  </>
-);
+const icons: Record<Route, React.ReactNode> = {
+  "search-guests": searchIcon,
+  "add-booking": addNewBooking,
+  "manage-rooms": calenderIcon,
+  "manage-meals": mealIcon,
+  "add-movement": addMovementIcon,
+  "manage-movement": table,
+  "movement-info": cabIcon,
+  analytics: analyticsIcon,
+  "master-table": tableIcon,
+  "add-guest": addPersonIcon,
+  orders: foodIcon,
+  "manage-items": manageItems,
+  ordering: clockIcon,
+  coupons: couponIcon,
+  emails: mailIcon,
+  "check-logs": searchIcon,
+  feedbacks: feedbackIcon,
+  "audit-logs": auditLogs,
+  "manage-staff": <ManageAccounts sx={{ fontSize: 22 }} />,
+};
 
 function Navbar() {
-  const [token, setToken] = useState("");
-  const [admin, setAdmin] = useState(false);
-
   const router = useRouter();
   const params = usePathname();
 
   const path = (params as string).split("/")[2];
 
+  // A full page load, so that nothing of this person stays in the browser's memory.
   async function handleLogout() {
-    await deleteAuthAdmin();
-    router.push("/");
+    await signOut();
+    window.location.assign("/admin/login");
   }
 
-  useEffect(() => {
-    getAuthAdmin().then((auth) => {
-      if (auth) setToken(auth.value);
-    });
-  }, []);
-
-  useEffect(() => {
-    const getAdmin = async () => {
-      const payload = await parseJwt(token);
-      if (payload.role === "superadmin") {
-        setAdmin(true);
-      }
-    };
-    if (token) {
-      getAdmin();
-    }
-  }, [token]);
-
-  const options = [
-    { icon: searchIcon, route: "search-guests", value: "Search Reservations" },
-    { icon: addNewBooking, route: "add-booking", value: "Add Booking" },
-    { icon: calenderIcon, route: "manage-rooms", value: "Manage Rooms" },
-    { icon: mealIcon, route: "manage-meals", value: "Manage Meals" },
-    { icon: addMovementIcon, route: "add-movement", value: "Add Movement" },
-    { icon: table, route: "manage-movement", value: "Manage Movement" },
-    { icon: cabIcon, route: "movement-info", value: "Movement Info" },
-    { icon: analyticsIcon, route: "analytics", value: "Analytics" },
-    { icon: tableIcon, route: "master-table", value: "Master Table" },
-    { icon: addPersonIcon, route: "add-guest", value: "Add Guest" },
-    { icon: foodIcon, route: "orders", value: "Orders" },
-    { icon: manageItems, route: "manage-items", value: "Manage Items" },
-    { icon: clockIcon, route: "ordering", value: "Ordering" },
-    { icon: couponIcon, route: "coupons", value: "Coupons" },
-    { icon: mailIcon, route: "emails", value: "Emails" },
-    { icon: searchIcon, route: "check-logs", value: "Check Logs" },
-    { icon: feedbackIcon, route: "feedbacks", value: "Feedbacks" },
-    { icon: auditLogs, route: "audit-logs", value: "Audit Logs" },
-  ];
   const [open, setOpen] = React.useState(false);
 
   const toggleDrawer = (inOpen: boolean) => (event: React.KeyboardEvent | React.MouseEvent) => {
@@ -106,34 +80,28 @@ function Navbar() {
   return (
     <div className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
       <div className="flex items-center font-medium text-xl max-lg:w-full">
-        <Logo />
+        <Logo className="h-10" />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
       </div>
-      <div className="text-sm space-y-2 w-full px-2 max-lg:hidden">
-        {options.map((option, index) => {
-          if (option.value === "Analytics" && !admin) {
-            return null;
-          }
-          return (
-            <Link
-            href={`/admin/${option.route}`}
-              key={index}
-              onClick={() => {
-                router.push(`/admin/${option.route}`);
-              }}
-              className={`flex space-x-3 font-medium rounded-xl ${
-                option.route === path ? "bg-picked" : ""
-              } cursor-pointer items-center px-3  py-2 max-lg:hidden`}
-            >
-              {option.icon}
-              <div className="flex space-x-3  items-center">
-                <div>{option.value}</div>{" "}
-                {option.value === "Orders" && <OrdersBadge />}
-                {option.value === "Feedbacks" && <LowRatingsBadge />}
-              </div>
-            </Link>
-          );
-        })}
+      {/* On a low window the entries move together, so that the last ones stay in view. */}
+      <div className="flex flex-col gap-[clamp(0px,calc((100vh-820px)/20),8px)] text-sm w-full px-2 max-lg:hidden">
+        {PAGES.map(({ route, name, needs }) => (
+          <Link
+            href={`/admin/${route}`}
+            key={route}
+            data-needs={needs}
+            className={`flex space-x-3 font-medium rounded-xl ${
+              route === path ? "bg-picked" : ""
+            } cursor-pointer items-center px-3  py-2 max-lg:hidden`}
+          >
+            {icons[route]}
+            <div className="flex space-x-3  items-center">
+              <div>{name}</div>{" "}
+              {route === "orders" && <OrdersBadge />}
+              {route === "feedbacks" && <LowRatingsBadge />}
+            </div>
+          </Link>
+        ))}
         <div className="flex items-center justify-between max-lg:hidden">
           <div
             onClick={handleLogout}
@@ -170,32 +138,28 @@ function Navbar() {
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
         <div className="p-2">
           <div className="flex items-center my-3 font-medium text-xl max-lg:flex max-lg:items-center">
-            <Logo />
+            <Logo className="h-10" />
             <span className="ml-3">Anchorage Admin</span>
           </div>
           <div className="text-sm space-y-3 mt-10">
-            {options.map((option, index) => {
-              if (option.value === "Analytics" && !admin) {
-                return null;
-              }
-              return (
-                <div
-                  key={index}
-                  onClick={() => {
-                    router.push(`/admin/${option.route}`);
-                    setOpen(false);
-                  }}
-                  className={`flex space-x-3 font-medium rounded-xl ${
-                    option.route === path ? "bg-picked" : ""
-                  } cursor-pointer items-center px-3 py-2 `}
-                >
-                  {option.icon}
-                  <div>{option.value}</div>
-                  {option.value === "Orders" && <OrdersBadge />}
-                  {option.value === "Feedbacks" && <LowRatingsBadge />}
-                </div>
-              );
-            })}
+            {PAGES.map(({ route, name, needs }) => (
+              <div
+                key={route}
+                data-needs={needs}
+                onClick={() => {
+                  router.push(`/admin/${route}`);
+                  setOpen(false);
+                }}
+                className={`flex space-x-3 font-medium rounded-xl ${
+                  route === path ? "bg-picked" : ""
+                } cursor-pointer items-center px-3 py-2 `}
+              >
+                {icons[route]}
+                <div>{name}</div>
+                {route === "orders" && <OrdersBadge />}
+                {route === "feedbacks" && <LowRatingsBadge />}
+              </div>
+            ))}
             <div
               onClick={handleLogout}
               className="flex space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2 "

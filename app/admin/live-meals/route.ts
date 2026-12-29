@@ -2,6 +2,7 @@
 // reasons as ../live-orders/route.ts.
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { tokenIn } from "@/app/lib/staff/session";
 import loadConfig from "@/config/config";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +10,8 @@ export const dynamic = "force-dynamic";
 const say = (code: number, message: string) => NextResponse.json({ message }, { status: code });
 
 async function askServer(path: string, headers: Record<string, string> = {}, body?: object) {
-  const token = cookies().get("admin")?.value;
-  if (!token || token === "false") return say(401, "Please sign in.");
+  const token = tokenIn(cookies());
+  if (!token) return say(401, "Please sign in.");
   try {
     const { BACKEND_URL } = await loadConfig();
     const response = await fetch(`${BACKEND_URL}/api/admin/meals/${path}`, {

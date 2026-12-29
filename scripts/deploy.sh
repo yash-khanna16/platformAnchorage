@@ -12,6 +12,7 @@ set -uo pipefail
 trap '' HUP                                  # keep going if the browser tab closes
 
 NAME="${NAME:-platform_anchorage}"           # the live container
+BACKEND="${BACKEND:-platformAnchorageBackend}"  # gives a staff login for the checks
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 IMAGE="anchorage-staff-app:$STAMP"
@@ -37,9 +38,11 @@ is_up() {   # waits up to a minute for the app inside a container to answer
 }
 
 passes_checks() {   # every scripts/smoke-*.mjs has to pass
-  local check
+  local check login
+  # Good for two minutes. A backend from before the staff logins has none to give.
+  login="$("${D[@]}" exec "$BACKEND" node scripts/check-login.mjs 2>/dev/null)" || login=""
   for check in "$HERE"/scripts/smoke-*.mjs; do
-    "${D[@]}" exec "$1" node "scripts/$(basename "$check")" http://localhost:3000 || return 1
+    "${D[@]}" exec -e CHECK_LOGIN="$login" "$1" node "scripts/$(basename "$check")" http://localhost:3000 || return 1
   done
 }
 

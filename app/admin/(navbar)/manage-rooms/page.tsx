@@ -17,7 +17,7 @@ import {
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
 import { FormLabel } from "@mui/joy";
-import { getRole, addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRooms } from "@/app/actions/api";
+import { addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRooms } from "@/app/actions/api";
 import { CircularProgress, Skeleton } from "@mui/material";
 import { Add, Cancel, Close, DeleteForever, Info, WarningRounded } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
@@ -45,7 +45,6 @@ function CheckAvailableRooms() {
   const [message, setMessage] = useState("");
   const [del, setDel] = useState(false);
   const [delId, setDelId] = useState("");
-  const [admin, setAdmin] = useState("admin");
   const [token, setToken] = useState("");
 
   function generatePredefinedData() {
@@ -120,18 +119,6 @@ function CheckAvailableRooms() {
       setAlert(true);
     }
   }
-
-  useEffect(() => {
-    const getTokenData = async () => {
-      try {
-        const role = await getRole();
-        setAdmin(role);
-      } catch (error) {
-        console.error("Failed to parse token:", error);
-      }
-    };
-    getTokenData();
-  }, []);
 
   const handleCheckinDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setCheckinDate(e.target.value);
@@ -286,8 +273,8 @@ function CheckAvailableRooms() {
               Show All Rooms
             </Button>
           )}
-          {admin === "superadmin" && !loading && !searched && (
-            <div>
+          {!loading && !searched && (
+            <div data-needs="full">
               <Button variant="outlined" onClick={() => setOpen(true)} color="neutral" startDecorator={<Add />}>
                 Add Room
               </Button>
@@ -321,18 +308,17 @@ function CheckAvailableRooms() {
                 key={key}
                 className={`border bg-white relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
               >
-                {admin === "superadmin" && (
-                  <div
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      setDel(true);
-                      setDelId(room.name);
-                    }}
-                    className="absolute -right-[18px] rounded-full z-20 -top-[20px] text-slate-400 scale-[70%] hover:bg-red-50 p-2 "
-                  >
-                    <Cancel />
-                  </div>
-                )}
+                <div
+                  data-needs="full"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setDel(true);
+                    setDelId(room.name);
+                  }}
+                  className="absolute -right-[18px] rounded-full z-20 -top-[20px] text-slate-400 scale-[70%] hover:bg-red-50 p-2 "
+                >
+                  <Cancel />
+                </div>
                 <div className="flex justify-between">
                   <div>
                     <div className="text-[#1C1C21] dark:text-gray-900 font-bold">{room.name}</div>

@@ -11,15 +11,12 @@ import { NextRequest, NextResponse } from "next/server";
 import loadConfig from "@/config/config";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import { isOpen, MealIds } from "@/app/lib/orders/rules";
+import { tokenIn } from "@/app/lib/staff/session";
 
 export const dynamic = "force-dynamic";
 
 const NOT_SIGNED_IN = [400, 401, 403]; // how the server answers a login it does not accept
-
-const staffToken = () => {
-  const token = cookies().get("admin")?.value;
-  return token && token !== "false" ? token : null;
-};
+const isClosed = (response: Response) => response.headers.get("staff-access") === "closed";
 
 const say = (code: number, message: string) => NextResponse.json({ message }, { status: code });
 
@@ -50,10 +47,11 @@ const mealIds = (): MealIds => ({
 
 // The open orders, or with ?finished=1 the history.
 export async function GET(request: NextRequest) {
-  const token = staffToken();
+  const token = tokenIn(cookies());
   if (!token) return say(401, "Please sign in.");
   try {
     const response = await askServer("fetchAllOrders", { token });
+    if (isClosed(response)) return say(403, "You don't have access to the orders.");
     if (NOT_SIGNED_IN.includes(response.status)) return say(401, "Please sign in.");
     if (!response.ok) return say(502, "The server could not load the orders.");
 
@@ -79,7 +77,7 @@ export async function GET(request: NextRequest) {
 //   { step: "reject", order_id, reason }   only works while the order waits to be accepted
 //   { step: "remove", order_id, reason }   works at any time
 export async function POST(request: NextRequest) {
-  const token = staffToken();
+  const token = tokenIn(cookies());
   if (!token) return say(401, "Please sign in again.");
 
   const { step, order_id, delay, reason } = await request.json().catch(() => ({}));
@@ -103,6 +101,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const response = await askServer(chosen[0], { token, ...chosen[1] });
+    if (isClosed(response)) return say(403, "You don't have access to the orders.");
     if ([401, 403].includes(response.status)) return say(401, "Please sign in again.");
     const { message, status, changed } = await response.json().catch(() => ({}));
     return NextResponse.json({ message, status, changed }, { status: response.status });

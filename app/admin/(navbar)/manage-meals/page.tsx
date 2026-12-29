@@ -72,7 +72,10 @@ function Meals() {
           held.current = row ? { row, top: row.getBoundingClientRect().top } : null;
           setList(next);
         },
-        trouble: () => setTrouble(true),
+        trouble(isRefused) {
+          if (isRefused) window.location.reload(); // brings everybody to the right page, see middleware.ts
+          else setTrouble(true);
+        },
         notice(next) {
           setNotice(next);
           setNoticeOpen(true);
