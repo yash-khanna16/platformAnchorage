@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import { MealNews, MealTrouble, readMealNews, sendMeals } from "@/app/lib/meals";
+import { answerGuest, MealNews, MealTrouble, readMealNews } from "@/app/lib/meals";
 import { refreshAccess, useAccess } from "@/app/lib/staff/useAccess";
 import { useMealsChanged } from "./useMealsChanged";
 
@@ -40,7 +40,7 @@ export function MealNewsProvider({ children }: { children: React.ReactNode }) {
   const answer = useCallback((id: string, add: boolean) => {
     const sent = line.current.then(async () => {
       try {
-        setNews(await sendMeals<MealNews>("answer", { id, add }));
+        setNews(await answerGuest(id, add));
         return true;
       } catch {
         return false;

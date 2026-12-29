@@ -20,9 +20,9 @@ const statusColour = { Active: "success", Upcoming: "warning", Expired: "danger"
 type Props = { list: MealDay; rows: Row[]; phone: boolean; presses: Presses };
 
 export default function MealTable({ list, rows, phone, presses }: Props) {
-  const padding = phone ? "10px 0 10px 8px" : "20px";
+  const padding = phone ? "10px 0 10px 6px" : "20px";
   const heads = [
-    { name: "Room Number", width: phone ? "38%" : "22%" },
+    { name: "Room Number", width: phone ? "36%" : "22%" },
     ...(phone ? [] : [{ name: "Status", width: "100px" }]),
     ...MEALS.map((meal) => ({ name: mealName[meal], width: undefined })),
   ];
@@ -74,32 +74,17 @@ const GuestRow = memo(function GuestRow({ row, begun, phone, presses }: RowProps
       </th>
       {!phone && <td className="text-center">{state}</td>}
       {MEALS.map((meal) => (
-        <MealCell
-          key={meal}
-          who={name}
-          cell={row.meals[meal]}
-          canCome={begun.includes(meal)}
-          phone={phone}
-          onPlates={(plates) => presses.plates(booking_id, meal, plates)}
-          onCame={(came) => presses.came(booking_id, meal, came)}
-        />
+        <MealCell key={meal} who={name} booking_id={booking_id} meal={meal} cell={row.meals[meal]} canCome={begun.includes(meal)} phone={phone} presses={presses} />
       ))}
     </tr>
   );
 });
 
-type CellProps = {
-  who: string;
-  cell: Cell;
-  canCome: boolean;
-  phone: boolean;
-  onPlates: (plates: Plates) => void;
-  onCame: (came: boolean) => void;
-};
+type CellProps = { who: string; booking_id: string; meal: Meal; cell: Cell; canCome: boolean; phone: boolean; presses: Presses };
 
-function MealCell({ who, cell, canCome, phone, onPlates, onCame }: CellProps) {
-  const plates = { veg: cell.veg, nonveg: cell.nonveg };
-  const set = (kind: keyof Plates, count: number) => onPlates({ ...plates, [kind]: Math.min(Math.max(count, 0), 999) });
+const MealCell = memo(function MealCell({ who, booking_id, meal, cell, canCome, phone, presses }: CellProps) {
+  const set = (kind: keyof Plates, count: number) =>
+    presses.plates(booking_id, meal, { veg: cell.veg, nonveg: cell.nonveg, [kind]: Math.min(Math.max(count, 0), 999) });
   const ink = (count: number) => (cell.state === "suggested" && count > 0 ? "text-slate-500" : "");
   const look = cell.state === "new" ? "!bg-tint-new" : ""; // stronger than the colour of the table
   const came = canCome && countOf(cell) > 0 && (
@@ -107,7 +92,7 @@ function MealCell({ who, cell, canCome, phone, onPlates, onCame }: CellProps) {
       color={cell.came !== null ? "success" : "neutral"}
       size={phone ? "sm" : "md"}
       checked={cell.came !== null}
-      onChange={() => onCame(cell.came === null)}
+      onChange={() => presses.came(booking_id, meal, cell.came === null)}
       label={cell.came ? cell.came.split(" ")[0] : "Came"}
       slotProps={{ input: { "aria-label": `${who} came` } }}
       sx={
@@ -139,12 +124,13 @@ function MealCell({ who, cell, canCome, phone, onPlates, onCame }: CellProps) {
   }
   return (
     <td className={look}>
-      <div className="flex items-center">
-        <div className="flex-1 space-y-3 py-1.5">
+      {/* On a narrow screen first the steps get smaller, then the tick goes below. */}
+      <div className="flex flex-wrap items-center justify-center">
+        <div className="min-w-[120px] flex-1 space-y-3 py-1.5">
           {KINDS.map(({ kind, word, icon }) => (
             <div key={kind} className="flex items-center">
               <Image alt={word} width={24} height={24} src={icon.src} />
-              <div className="flex flex-1 justify-center">
+              <div className="flex min-w-0 flex-1 justify-center">
                 <Step icon={<Remove fontSize="small" />} label={`One ${word} less for ${who}`} onClick={() => cell[kind] > 0 && set(kind, cell[kind] - 1)} />
                 <Input
                   sx={{ width: 48, flexShrink: 0 }}
@@ -157,11 +143,11 @@ function MealCell({ who, cell, canCome, phone, onPlates, onCame }: CellProps) {
             </div>
           ))}
         </div>
-        <div className="flex w-11 shrink-0 justify-center">{came}</div>
+        <div className="flex w-11 justify-center">{came}</div>
       </div>
     </td>
   );
-}
+});
 
 const Step = ({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) => (
   <Button color="neutral" variant="plain" size="sm" aria-label={label} onClick={onClick} sx={{ width: 44, minWidth: 24, paddingInline: 0 }}>

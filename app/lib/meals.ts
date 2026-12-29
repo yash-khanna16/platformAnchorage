@@ -23,8 +23,7 @@ export type Row = {
 export type MealDay = {
   day: string;
   meals: Record<Meal, { told: string | null; changed: (Plates & { who: string })[]; canTell: boolean; canCome: boolean }>;
-  extras: Record<Meal, Cell>;
-  guests: Row[];
+  rows: Row[]; // the extra plates, then every guest
 };
 export type MealNews = {
   // Guests at the buffet who ask to be put on the list
@@ -32,11 +31,7 @@ export type MealNews = {
   reminder: { day: string; meal: Meal; changed: boolean } | null;
 };
 
-export const EXTRA = "extra"; // plates without a name, in place of a booking
-export const rowsOf = (list: MealDay): Row[] => [
-  { booking_id: EXTRA, room: "", name: "Extra plates", company: "Visitors", status: "", line: "", meals: list.extras },
-  ...list.guests,
-];
+const EXTRA = "extra"; // plates without a name, in place of a booking
 export const countOf = ({ veg, nonveg }: Plates) => veg + nonveg;
 
 // Today in India, "2026-12-29".
@@ -44,10 +39,11 @@ export const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOStri
 
 // ---- Talking to the server, through app/admin/live-meals/route.ts
 
-// The window hears this when the server says that something about the meals changed.
+// The window hears this when the server says that something about the meals changed, and
 export const MEALS_CHANGED = "meals-changed";
+// this when something was saved from here.
+export const MEALS_SAVED = "meals-saved";
 
-export type Step = "plates" | "informed" | "came" | "answer";
 export class MealTrouble extends Error {
   // status: the server's answer, or 0 without one.
   constructor(readonly status: number) {
@@ -87,6 +83,18 @@ async function talk<T>(url: string, body?: object): Promise<T> {
   throw new MealTrouble(status);
 }
 
-export const readMealDay = (day: string) => talk<MealDay>(`/admin/live-meals?day=${day}`);
+type DayAnswer = Omit<MealDay, "rows"> & { extras: Row["meals"]; guests: Row[] };
+const inRows = ({ extras, guests, ...list }: DayAnswer): MealDay => ({
+  ...list,
+  rows: [{ booking_id: EXTRA, room: "", name: "Extra plates", company: "Visitors", status: "", line: "", meals: extras }, ...guests],
+});
+async function save<T>(step: string, body: object) {
+  const answer = await talk<T>("/admin/live-meals", { step, ...body });
+  window.dispatchEvent(new Event(MEALS_SAVED));
+  return answer;
+}
+
+export const readMealDay = async (day: string) => inRows(await talk<DayAnswer>(`/admin/live-meals?day=${day}`));
+export const saveMealDay = async (step: "plates" | "informed" | "came", body: object) => inRows(await save<DayAnswer>(step, body));
 export const readMealNews = () => talk<MealNews>("/admin/live-meals");
-export const sendMeals = <T = MealDay>(step: Step, body: object) => talk<T>("/admin/live-meals", { step, ...body });
+export const answerGuest = (id: string, add: boolean) => save<MealNews>("answer", { id, add });

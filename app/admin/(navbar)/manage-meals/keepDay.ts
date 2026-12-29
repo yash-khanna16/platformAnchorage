@@ -3,7 +3,7 @@
 //
 // A press shows at once and is saved a moment later. Everything that is sent says how it should
 // be, never "one more", so after a dropped line it can simply go out again.
-import { EXTRA, Meal, MealDay, MealTrouble, Plates, readMealDay, Row, rowsOf, sendMeals } from "@/app/lib/meals";
+import { Meal, MealDay, MealTrouble, Plates, readMealDay, Row, saveMealDay } from "@/app/lib/meals";
 
 type Cell = { booking_id: string; meal: Meal };
 type Press =
@@ -36,18 +36,14 @@ function withPress(list: MealDay, press: Press): MealDay {
         : { ...cell, came: press.came ? clock() : null };
     return { ...cells, [press.meal]: now };
   };
-  if (press.booking_id === EXTRA) return { ...list, extras: change(list.extras) };
-  return { ...list, guests: list.guests.map((row) => (row.booking_id === press.booking_id ? { ...row, meals: change(row.meals) } : row)) };
+  return { ...list, rows: list.rows.map((row) => (row.booking_id === press.booking_id ? { ...row, meals: change(row.meals) } : row)) };
 }
 
-// Rows that did not change stay the same object, so only the others are drawn again.
-function keepSame(before: MealDay | null, now: MealDay): MealDay {
-  const known = new Map(before?.guests.map((row) => [row.booking_id, row]));
-  const guests = now.guests.map((row) => {
-    const old = known.get(row.booking_id);
-    return old && JSON.stringify(old) === JSON.stringify(row) ? old : row;
-  });
-  return { ...now, guests };
+// What did not change stays the same object, so only the rest is drawn again.
+const same = <T>(before: T | undefined, now: T) => (before && JSON.stringify(before) === JSON.stringify(now) ? before : now);
+function keepSame(before: MealDay | undefined, now: MealDay): MealDay {
+  const known = new Map(before?.rows.map((row) => [row.booking_id, row]));
+  return same(before, { ...now, rows: now.rows.map((row) => same(known.get(row.booking_id), row)) });
 }
 
 export type DayKeeper = ReturnType<typeof keepDay>;
@@ -57,8 +53,8 @@ export function keepDay(
   tell: { list: (list: MealDay) => void; trouble: (isRefused: boolean) => void; notice: (notice: Notice) => void },
   after: Promise<unknown> // the day before this one on the screen is saved first
 ) {
-  let saved: MealDay | null = null;
-  let shown: MealDay | null = null;
+  let saved: MealDay | undefined;
+  let shown: MealDay | undefined;
   let presses: Press[] = []; // not saved yet
   let timer: ReturnType<typeof setTimeout>;
   let stopped = false;
@@ -110,7 +106,7 @@ export function keepDay(
       saved = keepSame(saved, answer);
       show();
       // A booking that was deleted meanwhile has nothing to save.
-      const isGone = (press: Press) => "booking_id" in press && !rowsOf(answer).some((row) => row.booking_id === press.booking_id);
+      const isGone = (press: Press) => "booking_id" in press && !answer.rows.some((row) => row.booking_id === press.booking_id);
       if (batch.some(isGone)) notice(FAILED);
     }
   }
@@ -119,13 +115,14 @@ export function keepDay(
   async function deliver(batch: Press[]): Promise<MealDay | null> {
     const { step, ...one } = batch[0];
     // Of several presses on one number, the last one counts.
-    const plates = Array.from(new Map(batch.map((press) => ["booking_id" in press && `${press.meal} ${press.booking_id}`, press])).values());
+    const plates = new Map<string, object>();
+    for (const { step, ...press } of batch) if ("booking_id" in press) plates.set(`${press.meal} ${press.booking_id}`, press);
     const until = Date.now() + TRY_FOR;
     let isSaying = step === "plates"; // a tick needs no words, unless it takes long
     for (;;) {
       if (isSaying) notice(SAVING);
       try {
-        const answer = await sendMeals(step, step === "plates" ? { day, plates } : { day, ...one });
+        const answer = await saveMealDay(step, step === "plates" ? { day, plates: Array.from(plates.values()) } : { day, ...one });
         if (isSaying) notice(SAVED);
         return answer;
       } catch (trouble) {
@@ -160,7 +157,7 @@ export function keepDay(
     // Goes out with the numbers on this screen, because those are what the kitchen was told.
     setInformed(meal: Meal, informed: boolean) {
       if (!shown) return;
-      const seen = rowsOf(shown).map(({ booking_id, meals }) => ({ booking_id, veg: meals[meal].veg, nonveg: meals[meal].nonveg }));
+      const seen = shown.rows.map(({ booking_id, meals }) => ({ booking_id, veg: meals[meal].veg, nonveg: meals[meal].nonveg }));
       press({ step: "informed", meal, informed, seen });
     },
     isSaved: () => presses.length === 0,

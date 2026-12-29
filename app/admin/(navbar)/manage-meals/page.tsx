@@ -5,7 +5,7 @@ import { Button, Input, Snackbar } from "@mui/joy";
 import { CheckCircle, Close, KeyboardArrowLeft, KeyboardArrowRight, Warning } from "@mui/icons-material";
 import SearchInput from "@/app/components/Search";
 import { useMealsChanged } from "@/app/components/meals/useMealsChanged";
-import { Meal, MealDay, rowsOf, today } from "@/app/lib/meals";
+import { Meal, MealDay, today } from "@/app/lib/meals";
 import { searchIconSecondary } from "@/assets/icons";
 import { DayKeeper, keepDay, Notice } from "./keepDay";
 import MealTable, { Presses } from "./MealTable";
@@ -134,14 +134,15 @@ function Meals() {
 
   const rows = useMemo(() => {
     const words = search.trim().toLowerCase();
-    return (list ? rowsOf(list) : []).filter(
+    return (list?.rows ?? []).filter(
       ({ booking_id, room, name, company, status }) =>
         (!only || only.ids.includes(booking_id)) && `${room} ${name} ${company} ${status}`.toLowerCase().includes(words)
     );
   }, [list, only, search]);
 
   return (
-    <div className="my-10 mx-14 max-xl:mx-1" ref={box} style={{ overflowAnchor: "none" }}>
+    // Room at the end, so that the message at the bottom never covers the last row.
+    <div className="mt-10 mb-28 mx-14 max-xl:mx-1" ref={box} style={{ overflowAnchor: "none" }}>
       <div className="flex justify-between max-lg:items-center">
         <div className="text-3xl font-semibold">Manage Meals</div>
         <Input type="date" required value={day} size="lg" onChange={(e) => e.target.value && setDay(e.target.value)} />
@@ -210,9 +211,10 @@ const Loading = () => (
   </div>
 );
 
+// The address with its day is only known in the browser. Until then there is the title.
 export default function ManageMeals() {
   return (
-    <Suspense>
+    <Suspense fallback={<div className="mt-10 mx-14 max-xl:mx-1 text-3xl font-semibold">Manage Meals</div>}>
       <Meals />
     </Suspense>
   );

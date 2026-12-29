@@ -2,7 +2,7 @@ import React from "react";
 import { Alert, Checkbox, Chip } from "@mui/joy";
 import { Close, Warning } from "@mui/icons-material";
 import MealLabel from "@/app/components/meals/MealLabel";
-import { countOf, Meal, MealDay, mealName, MEALS, Plates, rowsOf } from "@/app/lib/meals";
+import { countOf, Meal, MealDay, mealName, MEALS, Plates } from "@/app/lib/meals";
 
 // Only the new guests of one meal. Who they are is kept, so nobody vanishes at the first press.
 export type Only = { meal: Meal; ids: string[] };
@@ -18,7 +18,7 @@ type Props = {
 // The plates of every meal, and if the kitchen knows them.
 export default function MealTotals({ list, phone, only, onOnly, onInformed }: Props) {
   const totals = MEALS.map((meal) => {
-    const cells = rowsOf(list).map((row) => row.meals[meal]);
+    const cells = list.rows.map((row) => row.meals[meal]);
     const sum = (count: (plates: Plates) => number, of = cells) => of.reduce((all, cell) => all + count(cell), 0);
     const { told, changed, canTell, canCome } = list.meals[meal];
     const knows = told !== null && changed.length === 0;
@@ -72,7 +72,7 @@ const Came = ({ came, all }: { came: number; all: number }) => (
 
 function NewGuests({ list, meal, phone, only, onOnly }: Pick<Props, "list" | "phone" | "only" | "onOnly"> & { meal: Meal }) {
   const isOn = only?.meal === meal;
-  const ids = isOn ? only.ids : list.guests.filter((guest) => guest.meals[meal].state === "new").map((guest) => guest.booking_id);
+  const ids = isOn ? only.ids : list.rows.filter((row) => row.meals[meal].state === "new").map((row) => row.booking_id);
   if (ids.length === 0) return null;
   return (
     <button type="button" aria-pressed={isOn} onClick={() => onOnly(isOn ? null : { meal, ids })} className={`flex items-center ${phone ? "min-h-11" : ""}`}>
