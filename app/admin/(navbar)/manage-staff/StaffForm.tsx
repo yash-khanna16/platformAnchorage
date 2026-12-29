@@ -1,5 +1,5 @@
 "use client";
-import { Alert, Button, Checkbox, DialogTitle, Divider, FormControl, FormHelperText, FormLabel, Input, Modal, ModalClose, ModalDialog, Radio, RadioGroup } from "@mui/joy";
+import { Alert, Button, Checkbox, DialogTitle, Divider, FormControl, FormHelperText, FormLabel, Input, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import React, { useEffect, useRef, useState } from "react";
 import { addStaff, changeStaff, Person } from "@/app/actions/staff";
 import { PAGES, TICKS } from "@/app/lib/staff/access";
@@ -23,17 +23,17 @@ const NOT_SAVED = "Not saved. Check the internet and try again.";
 export default function StaffForm({ person, onClose, onInvited, onSaved, onOutdated, onRenew }: Props) {
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
-  const [full, setFull] = useState(person?.access.includes("full") ?? false);
-  const [ticks, setTicks] = useState<string[]>(person?.access.filter((tick) => tick !== "full") ?? []);
+  const [ticks, setTicks] = useState<string[]>(person?.access ?? []);
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
   const box = useRef<HTMLFormElement>(null);
+  const isOwner = person?.access.includes("full");
 
   // Only after the first try, and gone as soon as it is right.
   const typed: Problems = {
     name: name.trim() ? undefined : "Enter a name.",
-    ticks: full || person?.you || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
+    ticks: isOwner || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
     email: person || isEmail(email) ? undefined : email.trim() ? "This is not a full email address." : "Enter an email address.",
   };
   const wrong: Problems = tries > 0 ? { ...answered, ...Object.fromEntries(Object.entries(typed).filter(([, text]) => text)) } : {};
@@ -42,14 +42,13 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
   }, [tries]);
 
   const save = async () => {
-    const access = person?.you ? person.access : full ? ["full"] : ticks;
     if (!person) {
-      const answer = await answerOf(addStaff({ name, email, access }));
+      const answer = await answerOf(addStaff({ name, email, access: ticks }));
       if (answer.ok) return onInvited?.({ ...answer, person: { name: name.trim(), email: email.trim().toLowerCase() }, isNew: true });
       if (answer.reason === "taken") return { email: "This email already has a login." };
       return { all: answer.message ?? NOT_SAVED };
     }
-    const answer = await answerOf(changeStaff(person.email, { name, access }, { name: person.name, access: person.access }));
+    const answer = await answerOf(changeStaff(person.email, { name, access: ticks }, { name: person.name, access: person.access }));
     if (answer.ok) return onSaved?.(name.trim());
     if (answer.reason !== "changed" && answer.reason !== "gone") return { all: answer.message ?? NOT_SAVED };
     onOutdated?.();
@@ -100,46 +99,36 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
             <p className="break-words">{person.email}</p>
           </div>
         )}
-        {person?.you ? (
+        {person && isOwner ? (
           <div className="space-y-2">
             <Label>Access</Label>
             <Access person={person} />
-            <Small>Only someone else with full access can change this.</Small>
+            <Small>Full access can&apos;t be given or taken away here.</Small>
           </div>
         ) : (
-          <div>
-            <FormControl>
-              <FormLabel>Access</FormLabel>
-              <RadioGroup value={full ? "full" : "pages"} onChange={(event) => setFull(event.target.value === "full")}>
-                <Radio value="full" {...about("Full access", "Every page. Can also add and remove staff.")} />
-                <Radio value="pages" {...about("Selected pages", "Only what you tick.")} />
-              </RadioGroup>
-            </FormControl>
-            {!full && (
-              <div role="group" aria-label="Pages" className="mt-4 ml-[30px]">
-                {wrong.ticks && (
-                  <p role="alert" className="mb-3 text-sm text-red-600">
-                    {wrong.ticks}
-                  </p>
-                )}
-                <div className="grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
-                  {TICKS.map(({ key, name }) => (
-                    <Checkbox
-                      key={key}
-                      checked={ticks.includes(key)}
-                      onChange={() => tick(key)}
-                      {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
-                    />
-                  ))}
-                </div>
-                <Divider sx={{ my: "16px" }} />
-                <Checkbox
-                  checked={ticks.includes("delete")}
-                  onChange={() => tick("delete")}
-                  {...about("Delete bookings and trips", "Asks for their own password each time.")}
-                />
-              </div>
+          <div role="group" aria-label="Access">
+            <Label>Access</Label>
+            {wrong.ticks && (
+              <p role="alert" className="mb-3 text-sm text-red-600">
+                {wrong.ticks}
+              </p>
             )}
+            <div className="mt-3 grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
+              {TICKS.map(({ key, name }) => (
+                <Checkbox
+                  key={key}
+                  checked={ticks.includes(key)}
+                  onChange={() => tick(key)}
+                  {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
+                />
+              ))}
+            </div>
+            <Divider sx={{ my: "16px" }} />
+            <Checkbox
+              checked={ticks.includes("delete")}
+              onChange={() => tick("delete")}
+              {...about("Delete bookings and trips", "Asks for their own password each time.")}
+            />
           </div>
         )}
         {!person && (
@@ -189,7 +178,7 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
 const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-1.5 text-sm font-medium">{children}</p>;
 const Small = ({ children }: { children: React.ReactNode }) => <p className="text-sm text-gray-600">{children}</p>;
 
-// A line under the name of a round choice or a tick.
+// A line under the name of a tick.
 const about = (name: string, text: string) => ({
   label: (
     <>

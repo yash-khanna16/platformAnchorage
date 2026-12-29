@@ -189,7 +189,7 @@ function Tools({ person, open }: { person: Person; open: (popup: Popup) => void 
       <IconButton aria-label={`Edit ${labelOf(person)}`} title="Edit" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "edit", person })}>
         <Edit />
       </IconButton>
-      {!person.you && (
+      {!person.access.includes("full") && (
         <IconButton color="danger" aria-label={`Remove ${labelOf(person)}`} title="Remove" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "remove", person })}>
           <DeleteOutline />
         </IconButton>

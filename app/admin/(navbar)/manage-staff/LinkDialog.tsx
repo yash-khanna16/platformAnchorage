@@ -15,7 +15,8 @@ export default function LinkDialog({ person, link, sent, isNew, onClose }: Ready
       () => setCopied("Link copied"),
       () => setCopied("Not copied. Use WhatsApp.")
     );
-  const words = `Hello ${firstNameOf(person)}, here you choose your password for Anchorage Admin. The link works once, within 7 days: ${link}`;
+  const hello = person.name ? `Hello ${firstNameOf(person)}` : "Hello";
+  const words = `${hello}, please choose ${isNew ? "your" : "a new"} password for the staff app. The link works once, within 7 days: ${link}`;
 
   return (
     <Modal open onClose={onClose}>
