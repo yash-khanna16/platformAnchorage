@@ -8,17 +8,19 @@ function SortHeader({
   by,
   sort,
   onSort,
+  width,
 }: {
   title: string;
   by: SortKey;
   sort: Sort;
   onSort: (sort: Sort) => void;
+  width?: string;
 }) {
   const active = sort.by === by;
   const Icon = !active ? UnfoldMore : sort.down ? ArrowDownward : ArrowUpward;
 
   return (
-    <th aria-sort={!active ? "none" : sort.down ? "descending" : "ascending"}>
+    <th style={{ width }} aria-sort={!active ? "none" : sort.down ? "descending" : "ascending"}>
       <button
         type="button"
         className="flex w-full items-center gap-1 p-2 text-left"

@@ -2,7 +2,7 @@ export type FeedbackType = {
   type: string;
   name: string | null;
   room: string | null;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   date: string;
   last_modified: string | null;
