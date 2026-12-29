@@ -11,7 +11,7 @@ import { renderToString } from "preact-render-to-string";
 import { App, Given } from "./app.tsx";
 import { headOf, pagesOf, PRIVATE } from "./head.ts";
 import { photoFile } from "./parts/photo.tsx";
-import { addDays, isDay } from "./say.ts";
+import { addDays, isDay, phoneLink, phoneText } from "./say.ts";
 import { fromQuery, toQuery } from "./search.ts";
 import { texts } from "./texts.ts";
 import type { Found, Start } from "./types.ts";
@@ -137,7 +137,16 @@ ${fonts.map((font) => `<link rel="preload" href="${font}" as="font" type="font/w
 </html>`;
 }
 
-const AWAY = `<!DOCTYPE html><html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="15"><title>${escape(texts.trouble.moment)}</title><style>${css}</style></head><body><main class="wrap page"><div class="empty"><h1>${escape(texts.trouble.moment)}</h1><p class="soft">${escape(texts.trouble.starting)}</p></div></main></body></html>`;
+// While something is starting. The page asks again by itself.
+function away(): string {
+  const { moment, starting, callNumber } = texts.trouble;
+  const phone = start?.value.house.phone;
+  return `<!DOCTYPE html>
+<html lang="en-IN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="10"><title>${escape(moment)}</title><style>${css}</style></head>
+<body><main class="wrap page"><div class="empty"><h1>${escape(moment)}</h1><p class="soft">${escape(starting)}</p></div>${phone ? `<a class="link" href="${phoneLink(phone)}">${escape(callNumber(phoneText(phone)))}</a>` : ""}</main></body>
+</html>`;
+}
 
 // ---- Answers
 
@@ -242,6 +251,9 @@ function calendarFile(query: URLSearchParams, { house }: Start): string | null {
   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
+// The same address with www., or without it: there is one address for every page.
+const other = (host: string) => (host.startsWith("www.") ? host.slice(4) : `www.${host}`);
+
 const robots = ({ house }: Start) => `User-agent: *\nDisallow: /book\nDisallow: /admin\nDisallow: /api\n\nSitemap: ${house.website}/sitemap.xml\n`;
 const sitemap = (start: Start) =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pagesOf(start)
@@ -259,6 +271,7 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
   if (pathname === "/health") return sendText(request, response, 200, "text/plain", "ok");
   if (pathname.startsWith("/api/site/")) return handOn(request, response, pathname.slice(10), search);
   if (pathname === "/_site/trouble" && request.method === "POST") return noteTrouble(request, response);
+  if (pathname === "/_site/away") return readStart().then(() => sendText(request, response, 200, "text/html", away())); // nginx keeps a copy
   if (request.method !== "GET" && request.method !== "HEAD") {
     response.writeHead(405, { allow: "GET, HEAD" }).end();
     return;
@@ -273,7 +286,12 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
   const start = await readStart();
   if (!start) {
     response.setHeader("retry-after", "15");
-    return sendText(request, response, 503, "text/html", AWAY);
+    return sendText(request, response, 503, "text/html", away());
+  }
+  const own = new URL(start.house.website).host;
+  if (request.headers.host === other(own)) {
+    response.writeHead(301, { location: start.house.website + request.url, "cache-control": "no-cache" }).end();
+    return;
   }
   if (pathname === "/robots.txt") return sendText(request, response, 200, "text/plain", robots(start));
   if (pathname === "/sitemap.xml") return sendText(request, response, 200, "application/xml", sitemap(start));
@@ -299,7 +317,7 @@ const server = http.createServer((request, response) => {
   answer(request, response).catch((error) => {
     console.error(new Date().toISOString(), `${request.method} ${request.url?.split("?")[0]}:`, error);
     if (!response.headersSent) response.writeHead(500, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    response.end(AWAY);
+    response.end(away());
   });
 });
 server.keepAliveTimeout = 65_000; // longer than nginx keeps its connections

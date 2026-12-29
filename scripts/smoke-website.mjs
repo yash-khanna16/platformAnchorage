@@ -29,7 +29,7 @@ check("the server sends the guesthouse and its rooms", !!facts?.house?.name && f
 
 for (const page of ["/", "/rooms", "/companies", "/booking", "/contact", "/house-rules", "/cancellation", "/terms", "/privacy"]) {
   const answer = await get(page);
-  check(`the page ${page} opens`, answer.status === 200 && answer.text.includes("<h1"), `got ${answer.status}`);
+  check(`the page ${page} opens`, answer.status === 200 && answer.text.includes('id="given"'), `got ${answer.status}`);
 }
 const first = await get("/");
 check("the first page shows this guesthouse", !!facts && first.text.includes(facts.house.site.headline), "another headline");
