@@ -1,0 +1,68 @@
+// What the server answers, see service/website in the server's repository.
+import type { texts } from "./texts.ts";
+
+export type Plan = keyof typeof texts.rooms.plans;
+export type PhotoOf = { photo: string; alt: string };
+
+export type RoomType = { id: string; name: string; facts: string; takes: number; photos: string[] };
+
+export type House = {
+  name: string;
+  phone: string;
+  email?: string;
+  address: string;
+  company?: { name: string; gstin?: string };
+  website: string;
+  checkIn: string; // "12 noon"
+  checkOut: string; // "11 am"
+  site: {
+    title?: string; // for Google, with what the house is and where
+    headline: string;
+    line: string;
+    about: string;
+    cover: PhotoOf;
+    has: [icon: string, text: string][];
+    meals?: PhotoOf & { title: string; times: [meal: string, time: string][] };
+    where?: PhotoOf & { near: [place: string, distance: string][]; map: string };
+    companies?: PhotoOf;
+    rules: string[];
+    software?: boolean;
+  };
+};
+
+export type Start = {
+  open: boolean;
+  house: House;
+  arrivals: { id: string; text: string }[];
+  limits: { rooms: number; nights: number; daysAhead: number; openBookings: number };
+  today: string;
+  first: string; // the evening before, as long as it is still night
+  last: string;
+  full: string[];
+  types: (RoomType & { night: Record<Plan, number | null>; varies: boolean })[];
+};
+
+export type Search = { from: string; to: string; guests: number; rooms: number };
+
+export type Quote = { net: number; tax: number; total: number; each: number | null; percent: number | null };
+export type Offer = RoomType & { rooms: number; free: number; fits: boolean; rates: Record<Plan, Quote | null> };
+export type Found = { open: boolean; offers: Offer[]; near: { from: string; to: string }[] };
+
+export type Booking = {
+  code: string;
+  key: string;
+  state: keyof typeof texts.booking.states;
+  type: string;
+  typeName: string;
+  plan: Plan;
+  guests: number;
+  rooms: number;
+  from: string;
+  to: string;
+  name: string;
+  phone: string;
+  email: string;
+  total: number;
+};
+export type Refusal = "closed" | "taken" | "price" | "limit" | "not_found" | "inside" | "wait";
+export type Answer<T> = ({ ok: true } & T) | { ok: false; reason: Refusal; minutes?: number; quote?: Quote };

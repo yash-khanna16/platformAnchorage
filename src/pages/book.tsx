@@ -1,0 +1,339 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { api, newId, Trouble } from "../api.ts";
+import { checkEmail, checkGstin, checkName, checkSomething, clean, cleanGstin, COUNTRIES, fullPhone } from "../check.ts";
+import { forget, recall, remember } from "../memory.ts";
+import { Broken, Call, Note, Send, Waiting } from "../parts/bits.tsx";
+import { Failed, Field, Input, Select, useForm } from "../parts/form.tsx";
+import { Icon } from "../parts/icon.tsx";
+import { Photo } from "../parts/photo.tsx";
+import { go } from "../router.ts";
+import { addDays, many, nightsBetween, rupees, sayDay } from "../say.ts";
+import { bookLink, fromQuery, NOTHING, toQuery } from "../search.ts";
+import { useRooms, useSite } from "../site.ts";
+import { texts } from "../texts.ts";
+import type { Offer, Plan, Quote, Search, Start } from "../types.ts";
+import { isFree, people } from "./rooms.tsx";
+
+const { book: say, wrong } = texts;
+
+// Another choice is another page, see app.tsx. What is typed stays.
+export function Book() {
+  const { start, place, ready } = useSite();
+  const { search } = fromQuery(place.query, start);
+  const values = new URLSearchParams(place.query);
+  const plan: Plan = values.get("plan") === "breakfast" ? "breakfast" : "room";
+  const { found, trouble, again } = useRooms(start.open ? search : null);
+  // Once chosen the room stays on the page, even if it is taken while the guest is typing.
+  const [offer, setOffer] = useState<Offer | null>(null);
+  useEffect(() => {
+    if (!ready || (offer && search)) return;
+    const chosen = found?.offers.find((one) => one.id === values.get("type") && isFree(one) && one.rates[plan]);
+    if (chosen) setOffer(chosen);
+    else if (found || !search || !start.open) go(`/rooms${place.query}`, { replace: true });
+  }, [ready, found, offer, !search]);
+
+  if (offer && search) return <Details search={search} plan={plan} offer={offer} />;
+  if (trouble) {
+    return (
+      <main class="wrap page">
+        <Broken title={trouble.message || texts.rooms.broken} text={trouble.message ? "" : texts.rooms.brokenText} again={again} />
+      </main>
+    );
+  }
+  return (
+    <main class="wrap page tight">
+      <Waiting label={say.loading}>
+        <div class="cols">
+          <div class="side wait sheet-shape" />
+          <div>
+            <div class="wait line" />
+            <div class="wait row" />
+            <div class="wait row" />
+            <div class="wait row" />
+          </div>
+        </div>
+      </Waiting>
+    </main>
+  );
+}
+
+const EMPTY = { name: "", country: "+91", phone: "", email: "", arrival: "", invoice: "", company: "", gstin: "" };
+
+type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number; other?: Offer } | { reason: "wait"; minutes?: number } | { reason: "trouble"; trouble: Trouble };
+
+function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: Offer }) {
+  const { start, place, found, setBooking, setDraft } = useSite();
+  const [quote, setQuote] = useState(offer.rates[plan] as Quote);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const form = useForm("details", EMPTY, {
+    name: checkName,
+    phone: (phone, { country }) => fullPhone(country, phone).wrong,
+    email: checkEmail,
+    company: (company, { invoice }) => (invoice ? checkSomething(wrong.company)(company) : ""),
+    gstin: (gstin, { invoice }) => (invoice ? checkGstin(gstin) : ""),
+  });
+  const { values } = form;
+  const reason = problem?.reason;
+
+  // What concerns the room is said above it, what concerns the sending is said at the button.
+  const above = reason === "taken" || reason === "price" || reason === "limit" || reason === "closed";
+  useEffect(() => {
+    if (above) scrollTo(0, 0);
+    else if (problem) below.current?.scrollIntoView({ block: "center" });
+  }, [problem]);
+
+  const send = async (event?: Event) => {
+    event?.preventDefault();
+    if (busy) return;
+    const typed = form.passes();
+    if (!typed) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      const { from, to, guests } = search;
+      const company = typed.invoice ? clean(typed.company) : "";
+      const answer = await api.book({
+        id: idFor(place.query),
+        type: offer.id,
+        plan, from, to, guests,
+        rooms: offer.rooms,
+        name: clean(typed.name),
+        phone: fullPhone(typed.country, typed.phone).phone,
+        email: typed.email.trim(),
+        arrival: typed.arrival,
+        company,
+        gstin: company && cleanGstin(typed.gstin),
+        expect: quote.total,
+      });
+      if (answer.ok) {
+        const { booking } = answer;
+        forget("attempt");
+        found.clear();
+        setDraft(NOTHING);
+        setBooking(booking, true);
+        // Also if the guest has gone back meanwhile: the room is booked, and they have to know.
+        go(`/booking#${booking.code}.${booking.key}`, { replace: location.pathname === "/book" });
+        return;
+      }
+      if (answer.reason === "price" && answer.quote) {
+        setProblem({ reason: "price", before: quote.total });
+        setQuote(answer.quote);
+      } else if (answer.reason === "taken") {
+        found.clear();
+        const now = await api.rooms(search).catch(() => null);
+        setProblem({ reason: "taken", other: now?.offers.find((one) => one.id !== offer.id && isFree(one) && one.rates[plan]) });
+      } else if (answer.reason === "limit" || answer.reason === "closed") setProblem({ reason: answer.reason });
+      else setProblem({ reason: "wait", minutes: answer.minutes });
+    } catch (error) {
+      setProblem({ reason: "trouble", trouble: error instanceof Trouble ? error : new Trouble("down") });
+    }
+    setBusy(false);
+  };
+
+  const list = `/rooms${toQuery(search)}`;
+  const trouble = problem?.reason === "trouble" ? problem.trouble : null;
+  const button = (
+    <Send busy={busy} busyText={say.busy}>
+      {reason === "price" ? say.priceButton(rupees(quote.total)) : trouble ? say.again : say.button}
+    </Send>
+  );
+  return (
+    <main class="wrap page tight">
+      <a class="link back" href={list} data-back>
+        <Icon name="left" size={22} />
+        {say.back}
+      </a>
+      {above && <Above problem={problem as Problem} list={list} search={search} plan={plan} quote={quote} most={start.limits.openBookings} send={send} />}
+      <div class="cols">
+        <aside class="side">
+          <Sheet search={search} plan={plan} offer={offer} quote={quote} gone={reason === "taken"} />
+        </aside>
+        <form class="form" noValidate onSubmit={send}>
+          <h1 tabIndex={-1}>{say.title}</h1>
+          <Field id="name" label={say.name} wrong={form.wrong("name")}>
+            <Input form={form} id="name" autocomplete="name" maxLength={80} />
+          </Field>
+          <Field id="phone" label={say.phone} wrong={form.wrong("phone")}>
+            <div class="tel">
+              <Select form={form} id="country" label={say.country} options={[...COUNTRIES.map((code): [string, string] => [code, code]), ["other", say.otherCountry]]} />
+              <Input form={form} id="phone" type="tel" inputMode="tel" autocomplete="tel-national" maxLength={24} numbers />
+            </div>
+          </Field>
+          <Field id="email" label={say.email} wrong={form.wrong("email")}>
+            <Input form={form} id="email" type="email" inputMode="email" autocomplete="email" maxLength={120} />
+          </Field>
+          <Arrival form={form} search={search} start={start} />
+          <label class="tick">
+            <input id="invoice" type="checkbox" checked={!!values.invoice} onChange={(event) => form.set({ invoice: event.currentTarget.checked ? "yes" : "" })} />
+            {say.invoice}
+          </label>
+          {values.invoice && (
+            <>
+              <Field id="company" label={say.company} wrong={form.wrong("company")}>
+                <Input form={form} id="company" autocomplete="organization" maxLength={120} />
+              </Field>
+              <Field id="gstin" label={say.gstin} wrong={form.wrong("gstin")}>
+                <Input form={form} id="gstin" autocomplete="off" autocapitalize="characters" spellcheck={false} maxLength={20} numbers />
+              </Field>
+            </>
+          )}
+          <p class="fineprint">
+            {say.id} {say.accept[0]}
+            <a href="/house-rules">{say.houseRules}</a>
+            {say.accept[1]}
+            <a href="/terms">{say.terms}</a>
+            {say.accept[2]}
+            <a href="/privacy">{say.privacy}</a>
+            {say.accept[3]}
+          </p>
+          <div ref={below}>
+            {trouble && <Failed trouble={trouble} netText={say.netText} downText={say.downText} />}
+            {problem?.reason === "wait" && <Failed minutes={problem.minutes ?? 60} />}
+          </div>
+          {reason !== "taken" && reason !== "closed" && reason !== "limit" && (
+            <>
+              <div class="only-wide">{button}</div>
+              <div class="bar">
+                <span class="num">
+                  <b>{rupees(quote.total)}</b>
+                  <span class="soft small">{say.pay}</span>
+                </span>
+                {button}
+              </div>
+            </>
+          )}
+        </form>
+      </div>
+    </main>
+  );
+}
+
+// The same number as long as the guest wants the same room, so that trying again can't book twice.
+function idFor(choice: string): string {
+  const kept = recall<{ choice: string; id: string }>("attempt");
+  if (kept?.choice === choice) return kept.id;
+  const id = newId();
+  remember("attempt", { choice, id });
+  return id;
+}
+
+type AboveProps = { problem: Problem; list: string; search: Search; plan: Plan; quote: Quote; most: number; send: () => void };
+
+function Above({ problem, list, search, plan, quote, most, send }: AboveProps) {
+  const all = (
+    <a class="link" href={list} data-back>
+      {say.allRooms}
+    </a>
+  );
+  if (problem.reason === "taken") {
+    const other = problem.other?.rates[plan] && problem.other;
+    const take = other && (
+      <a class="btn" href={bookLink(search, other.id, plan)} data-instead>
+        {say.takeOther(other.name)}
+      </a>
+    );
+    return (
+      <Note title={say.taken} acts={<>{take}{all}</>}>
+        {other ? say.takenOther(other.name, rupees((other.rates[plan] as Quote).total)) : say.takenNone}
+      </Note>
+    );
+  }
+  if (problem.reason === "price") {
+    const acts = (
+      <>
+        <button class="btn" type="button" onClick={() => send()}>
+          {say.priceButton(rupees(quote.total))}
+        </button>
+        {all}
+      </>
+    );
+    return <Note title={say.price} calm acts={acts}>{say.priceText(rupees(quote.total), rupees(problem.before ?? 0))}</Note>;
+  }
+  const call = <Call class="btn" />;
+  if (problem.reason === "limit") return <Note title={say.limit(most)} calm acts={call}>{say.limitText}</Note>;
+  return <Note title={texts.rooms.off} calm icon="phone" acts={call}>{texts.rooms.offText}</Note>;
+}
+
+type ArrivalProps = { form: ReturnType<typeof useForm<typeof EMPTY>>; search: Search; start: Start };
+
+function Arrival({ form, search, start }: ArrivalProps) {
+  if (search.from < start.today) return null; // at night, for a room right now
+  // Today only what is still to come. India is 5:30 hours ahead of the world's time, all year.
+  const hour = new Date(Date.now() + 330 * 60_000).getUTCHours();
+  const still = start.arrivals.filter(({ id }) => search.from > start.today || Number(id) + 3 > hour);
+  const value = still.some(({ id }) => id === form.values.arrival) ? form.values.arrival : "";
+  return (
+    <Field id="arrival" label={say.arrival} optional>
+      <Select form={{ ...form, values: { ...form.values, arrival: value } }} id="arrival" options={[["", say.unknown], ...still.map(({ id, text }): [string, string] => [id, text])]} />
+      {value === "24" && <p class="small soft below">{say.early(sayDay(addDays(search.from, 1)))}</p>}
+    </Field>
+  );
+}
+
+type SheetProps = { search: Search; plan: Plan; offer: Offer; quote: Quote; gone: boolean };
+
+function Sheet({ search, plan, offer, quote, gone }: SheetProps) {
+  const { today } = useSite().start;
+  const nights = many(nightsBetween(search.from, search.to), "night");
+  const each = quote.each === null ? "" : ` × ${rupees(quote.each)}`;
+  return (
+    <div class={gone ? "sheet gone" : "sheet"}>
+      <div class="only-wide">
+        <Photo name={offer.photos[0]} alt={texts.rooms.room(offer.name)} sizes="460px" />
+      </div>
+      <div class="in">
+        <h2>{texts.rooms.room(offer.name)}</h2>
+        <p class="soft">{people({ guests: search.guests, rooms: offer.rooms, plan })}</p>
+        <Stay from={search.from} to={search.to} ready={search.from < today} />
+        <div class="money num">
+          <div>
+            <span>
+              {nights}
+              {offer.rooms > 1 && ` × ${many(offer.rooms, "room")}`}
+              {each}
+            </span>
+            <span>{rupees(quote.net)}</span>
+          </div>
+          {quote.tax > 0 && (
+            <div>
+              <span>
+                {say.gst}
+                {quote.percent !== null && ` ${quote.percent}%`}
+              </span>
+              <span>{rupees(quote.tax)}</span>
+            </div>
+          )}
+          <div class="all">
+            <span>{say.toPay}</span>
+            <span>{rupees(quote.total)}</span>
+          </div>
+        </div>
+        <p class="free">
+          <Icon name="check" size={20} />
+          <span>{say.free}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// When the stay begins and ends. `ready`: it is night, and the room is for right now.
+export function Stay({ from, to, ready }: { from: string; to: string; ready: boolean }) {
+  const { checkIn, checkOut } = useSite().start.house;
+  return (
+    <div class="stay num">
+      <span>
+        <span class="soft small">{texts.search.checkIn}</span>
+        <b>{sayDay(from)}</b>
+        <span class="soft small">{ready ? say.ready : say.from(checkIn)}</span>
+      </span>
+      <span>
+        <span class="soft small">{texts.search.checkOut}</span>
+        <b>{sayDay(to)}</b>
+        <span class="soft small">{say.until(checkOut)}</span>
+      </span>
+    </div>
+  );
+}

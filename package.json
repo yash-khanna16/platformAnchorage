@@ -1,0 +1,23 @@
+{
+  "name": "guesthouse-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node dist/server.js",
+    "types": "tsc --noEmit",
+    "photos": "node scripts/photos.mjs"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "preact": "10.29.8",
+    "preact-render-to-string": "6.8.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "sharp": "0.35.6",
+    "typescript": "5.9.3"
+  }
+}
