@@ -10,7 +10,7 @@ export const TICKS = [
   { key: "reports", name: "Reports" },
 ] as const;
 
-// In the order of the menu. `needs` is a tick, or "full" and "staff", which only come with full access.
+// In the order of the menu. `needs` is a tick, or "staff", which only comes with full access.
 export const PAGES = [
   { route: "search-guests", name: "Search Reservations", needs: "bookings" },
   { route: "add-booking", name: "Add Booking", needs: "bookings" },
@@ -26,10 +26,10 @@ export const PAGES = [
   { route: "manage-items", name: "Manage Items", needs: "menu" },
   { route: "ordering", name: "Ordering", needs: "orders" },
   { route: "coupons", name: "Coupons", needs: "menu" },
-  { route: "emails", name: "Emails", needs: "full" },
+  { route: "emails", name: "Emails", needs: "menu" },
   { route: "check-logs", name: "Check Logs", needs: "bookings" },
   { route: "feedbacks", name: "Feedbacks", needs: "reports" },
-  { route: "audit-logs", name: "Audit Logs", needs: "full" },
+  { route: "audit-logs", name: "Audit Logs", needs: "reports" },
   { route: "manage-staff", name: "Manage Staff", needs: "staff" },
 ] as const;
 
@@ -38,6 +38,6 @@ export type Route = (typeof PAGES)[number]["route"];
 // Everything that is open with this access, as the screens look it up. The marks `data-needs`
 // in the pages use the same words, see globals.css.
 export const openWith = (access: string[]) =>
-  access.includes("full") ? [...TICKS.map(({ key }) => key), "delete", "full", "staff"] : access;
+  access.includes("full") ? [...TICKS.map(({ key }) => key), "delete", "staff"] : access;
 
 export const firstPage = (open: string[]) => PAGES.find(({ needs }) => open.includes(needs));
