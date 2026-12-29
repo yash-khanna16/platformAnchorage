@@ -60,7 +60,9 @@ export default function Bookings({ bookings, onCancelled }: Props) {
               <th className="w-[72px]">Guests</th>
               <th className="w-[94px]">To collect</th>
               <th className="w-[132px]">Status</th>
-              <th className="w-[74px]" aria-label="Cancel" />
+              <th className="w-[74px]">
+                <span className="sr-only">Cancel</span>
+              </th>
             </tr>
           </thead>
           <tbody>

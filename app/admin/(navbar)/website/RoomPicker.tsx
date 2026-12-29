@@ -18,7 +18,7 @@ export default function RoomPicker({ name, allRooms, picked, usedBy, onChange, o
   return (
     <Modal open onClose={onClose}>
       <ModalDialog variant="outlined" sx={{ width: 520, maxWidth: "calc(100vw - 20px)" }}>
-        <ModalClose />
+        <ModalClose aria-label="Close" />
         <DialogTitle level="h3">{name} rooms on the website</DialogTitle>
         <div className="mt-2 -mx-1 p-1 grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2 overflow-y-auto">
           {allRooms.map((room) => {

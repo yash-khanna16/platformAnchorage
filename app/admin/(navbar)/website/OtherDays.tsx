@@ -84,7 +84,7 @@ export default function OtherDays({ form: { types, other, closed }, roomTypes, o
   );
 }
 
-const COLUMNS = "grid items-center gap-3 grid-cols-2 max-[359px]:grid-cols-1 md:grid-cols-[138px_138px_minmax(0,1fr)_104px_104px_40px]";
+const COLUMNS = "grid items-center gap-3 md:max-lg:gap-x-2 grid-cols-2 max-[359px]:grid-cols-1 md:grid-cols-[138px_138px_minmax(0,1fr)_104px_104px_40px]";
 const LINE = `${COLUMNS} max-md:border-t max-md:border-gray-200 max-md:pt-4`;
 
 function TwoDays({ from, to, onChange }: Days & { onChange: (days: Partial<Days>) => void }) {

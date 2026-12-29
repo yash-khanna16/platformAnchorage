@@ -42,7 +42,7 @@ export default function ShareDialog({ website, guests: mostGuests, nights, daysA
   return (
     <Modal open onClose={onClose}>
       <ModalDialog variant="outlined" sx={{ width: 600, maxWidth: "calc(100vw - 20px)" }}>
-        <ModalClose />
+        <ModalClose aria-label="Close" />
         <DialogTitle level="h3">Share a booking link</DialogTitle>
         <div className="mt-3 grid grid-cols-2 md:grid-cols-[1fr_1fr_90px] gap-3">
           <FormControl>
