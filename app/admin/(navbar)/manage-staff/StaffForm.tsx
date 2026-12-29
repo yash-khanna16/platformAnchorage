@@ -94,6 +94,15 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
     setBusy("");
   };
   const tick = (key: string) => setTicks((before) => (before.includes(key) ? before.filter((one) => one !== key) : [...before, key]));
+  // Only somebody new can become a caretaker, and only the main owner gives full access, to somebody who has a login.
+  const kinds = (
+    [
+      ["meals", "Today's meal list", "For caretakers. Opens with a link on their phone, no password."],
+      ["full", "Full access", "Everything, and Manage Staff."],
+      ["view", "View only", "Sees every page and option, can't change anything."],
+      ["pages", "Selected pages", "Only what you tick."],
+    ] as const
+  ).filter(([value]) => (value === "meals" ? !person : value === "full" ? login && asMain : true));
 
   return (
     <Modal open onClose={() => !busy && onClose()}>
@@ -129,10 +138,9 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
           <div>
             <Label>Access</Label>
             <RadioGroup aria-label="Access" className="mt-2.5" value={kind} onChange={(event) => setKind(event.target.value as Kind)}>
-              {!person && <Radio value="meals" {...about("Today's meal list", "For caretakers. Opens with a link on their phone, no password.")} />}
-              {login && asMain && <Radio value="full" {...about("Full access", "Everything, and Manage Staff.")} />}
-              <Radio value="view" {...about("View only", "Sees every page and option, can't change anything.")} />
-              <Radio value="pages" {...about("Selected pages", "Only what you tick.")} />
+              {kinds.map(([value, title, text]) => (
+                <Radio key={value} value={value} {...about(title, text)} />
+              ))}
             </RadioGroup>
             {kind === "pages" && (
               <div role="group" aria-label="Pages" className="mt-4 ml-[30px]">

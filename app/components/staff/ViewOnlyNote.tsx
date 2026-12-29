@@ -1,4 +1,5 @@
 "use client";
+import { Visibility } from "@mui/icons-material";
 import { Snackbar } from "@mui/joy";
 import React, { useEffect, useState } from "react";
 import { VIEW_ONLY } from "@/app/lib/staff/useAccess";
@@ -16,7 +17,14 @@ export default function ViewOnlyNote() {
     return () => window.removeEventListener(VIEW_ONLY, say);
   }, []);
   return (
-    <Snackbar key={note.time} open={open} autoHideDuration={4000} onClose={(_, reason) => reason !== "clickaway" && setOpen(false)}>
+    <Snackbar
+      key={note.time}
+      open={open}
+      variant="solid"
+      startDecorator={<Visibility />}
+      autoHideDuration={4000}
+      onClose={(_, reason) => reason !== "clickaway" && setOpen(false)}
+    >
       {note.text}
     </Snackbar>
   );

@@ -65,7 +65,7 @@ function Card({
       }}
       className={`border ${
         coupon.is_active === false && "grayscale dark:grayscale-0 dark:[&>*]:grayscale"
-      }  w-[400px] h-[200px]  rounded-2xl cursor-pointer  hover:shadow-xl shadow-md transition-all duration-500 bg-white relative`}
+      }  w-[400px] max-w-full h-[200px]  rounded-2xl cursor-pointer  hover:shadow-xl shadow-md transition-all duration-500 bg-white relative`}
     >
       <div
         onClick={(event) => {
