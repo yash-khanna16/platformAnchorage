@@ -147,7 +147,7 @@ const MyDocument = ({ data }: { data: any }) => {
                       <Text>NEW DELHI 110070</Text>
                     </View>
                     <View>
-                      <Text>Mobile No: 828734046</Text>
+                      <Text>Mobile No: 8287340468</Text>
                     </View>
                     <View>
                       <Text>Email:- abha@anchorage1.com</Text>

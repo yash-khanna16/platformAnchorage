@@ -39,16 +39,16 @@ export default function Ordering() {
     if (token) load();
   }, [token, load]);
 
-  // The switch is saved at once, without the times that may be half typed below.
-  const switchOrders = async (open: boolean) => {
+  // The two switches are saved at once, without the times that may be half typed.
+  const saveSwitch = async (change: Pick<OrderingSettings, "open"> | Pick<OrderingSettings, "during_buffets">, done: string) => {
     setBusy("switch");
     setProblem("");
-    const answer = await saveOrderingSettings(token, { open }).catch(offline);
+    const answer = await saveOrderingSettings(token, change).catch(offline);
     setBusy("");
     if (!answer.ok) return setProblem(answer.message);
-    setSaved((now) => now && { ...now, open });
-    setForm((now) => now && { ...now, open });
-    setMessage(open ? "Guests can order food again" : "Food orders are stopped");
+    setSaved((now) => now && { ...now, ...change });
+    setForm((now) => now && { ...now, ...change });
+    setMessage(done);
   };
 
   const saveHours = async (event: React.FormEvent) => {
@@ -80,7 +80,9 @@ export default function Ordering() {
               <Switch
                 checked={form.open}
                 disabled={busy !== ""}
-                onChange={(event) => switchOrders(event.target.checked)}
+                onChange={({ target }) =>
+                  saveSwitch({ open: target.checked }, target.checked ? "Guests can order food again" : "Food orders are stopped")
+                }
                 slotProps={{ input: { "aria-label": "Take orders now" } }}
               />
               <span>
@@ -110,7 +112,25 @@ export default function Ordering() {
                 </Select>
               </Row>
             ))}
-            <Hint>No other food is sold while a buffet is on.</Hint>
+            <div className="flex items-center gap-3 border-t border-gray-200 pt-4">
+              <Switch
+                checked={form.during_buffets}
+                disabled={busy !== ""}
+                onChange={({ target }) =>
+                  saveSwitch(
+                    { during_buffets: target.checked },
+                    target.checked ? "Guests can order during buffets" : "No food orders during buffets"
+                  )
+                }
+                slotProps={{ input: { "aria-label": "Take orders during buffets" } }}
+              />
+              <span>
+                <span className="block font-medium">Take orders during buffets</span>
+                <span className="block text-sm text-gray-600">
+                  {form.during_buffets ? "Guests can also order food while a buffet is on." : "No other food is sold while a buffet is on."}
+                </span>
+              </span>
+            </div>
           </Box>
           <div className="flex justify-end items-center gap-4">
             {changed && busy === "" && <span className="text-sm text-gray-600">The new times are not saved yet.</span>}

@@ -272,6 +272,13 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     setCheckBox(false);
   }, [selectedData]);
 
+  // Passengers that were added but not saved belong to the trip they were added to.
+  useEffect(() => {
+    setManualPassenger([]);
+    setSelectedPassenger([]);
+    setSelectedGuest([]);
+  }, [selectedData.movement_id]);
+
   useEffect(() => {
     getAuthAdmin().then((auth) => {
       if (auth) setToken(auth.value);
@@ -336,7 +343,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     const { name, value } = e.target;
     setPassengerDetails((prevState) => ({
       ...prevState,
-      [name]: name === "phoneNumber" ? value.replace(/\D/g, "").slice(0, 10) : value,
+      [name]: name === "phoneNumber" ? value.replace(/[^\d+ ]/g, "") : value,
     }));
   };
   const handleChangePassenger = (
@@ -410,7 +417,8 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       .map((selectedUser) => {
         const newBooking = selectedUser.toString();
         const passenger = rows.find((row) => row.booking_id === newBooking);
-        if (passenger) {
+        const isOnTrip = formData.passengers.some((data) => data.booking_id === newBooking);
+        if (passenger && !isOnTrip) {
           return {
             ...passenger,
             remark: "",
@@ -437,6 +445,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     });
 
     setSelectedPassenger(updatedPassengers);
+    setSelectedGuest([]);
     setPassengerModal(false);
   };
 
@@ -561,9 +570,9 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       } else {
         setReload(!reload);
         setOpenConfirm(true);
+        setManualPassenger([]);
+        setSelectedPassenger([]);
       }
-      setManualPassenger([]);
-      setSelectedPassenger([]);
       setSubmitLoading(false);
     } catch (error) {
       setSubmitLoading(false);
@@ -627,11 +636,19 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     }
   };
 
+  useEffect(() => {
+    handleSearch();
+  }, [search, rows]);
+
   const handleStop = async () => {
     const currentTime = new Date();
     const pickUpTime = `${formData.pickup_date}T${formData.pickup_time}`;
     const pickupDateTime = new Date(pickUpTime);
-    if (pickupDateTime < currentTime) {
+    const returnDateTime = new Date(`${formData.return_date}T${formData.return_time}`);
+    if (returnDateTime < currentTime) {
+      setMessage("This trip is already over");
+      setAlert(true);
+    } else if (pickupDateTime < currentTime) {
       const currentStringTime = formatDate(currentTime.toString());
       const [newReturnDate, newReturnTime] = currentStringTime.split(" ");
       const dataSend = {
@@ -1012,13 +1029,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                     onChange={(e) => {
                       handleChangePassenger(e, data.passenger_id);
                     }}
-                    slotProps={{
-                      input: {
-                        inputMode: "numeric",
-                        pattern: "[0-9]*",
-                        maxLength: 10,
-                      },
-                    }}
                   />
                 </FormControl>
 
@@ -1093,13 +1103,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   size="lg"
                   value={data.phone}
                   disabled
-                  slotProps={{
-                    input: {
-                      inputMode: "numeric",
-                      pattern: "[0-9]*",
-                      maxLength: 10,
-                    },
-                  }}
                 />
               </FormControl>
 
@@ -1175,13 +1178,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   size="lg"
                   value={data.phoneNumber}
                   disabled
-                  slotProps={{
-                    input: {
-                      inputMode: "numeric",
-                      pattern: "[0-9]*",
-                      maxLength: 10,
-                    },
-                  }}
                 />
               </FormControl>
 
@@ -1238,8 +1234,8 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           >
             Add Passenger
           </Button>
-          <Button className="editBookingButton" type="submit" size="lg" fullWidth>
-            Edit Booking
+          <Button className="editBookingButton" loading={submitLoading} type="submit" size="lg" fullWidth>
+            Save Movement
           </Button>
         </div>
       </form>
@@ -1294,13 +1290,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   size="lg"
                   type="tel"
                   placeholder="Phone Number"
-                  slotProps={{
-                    input: {
-                      inputMode: "numeric",
-                      pattern: "[0-9]*",
-                      maxLength: 10,
-                    },
-                  }}
                 />
                 {manualErrors.name && (
                   <FormControl error>

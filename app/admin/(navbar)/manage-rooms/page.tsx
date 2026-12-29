@@ -14,7 +14,7 @@ import {
   Typography,
   Divider,
 } from "@mui/joy";
-import { useRouter } from "next/navigation";
+import { useOpening } from "@/app/components/Opening";
 import React, { useState, useEffect } from "react";
 import { FormLabel } from "@mui/joy";
 import { getRole, addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRooms } from "@/app/actions/api";
@@ -30,9 +30,10 @@ type Room = {
 
 function CheckAvailableRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const router = useRouter();
+  const { open: openPage } = useOpening();
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [checkinDate, setCheckinDate] = useState<string>("");
   const [checkinTime, setCheckinTime] = useState<string>("");
   const [checkoutTime, setCheckoutTime] = useState<string>("");
@@ -138,14 +139,18 @@ function CheckAvailableRooms() {
   };
 
   async function handleAddRoom() {
+    if (room.trim() === "") return;
     setLoading(true);
     try {
       const response = await addNewRoom(token, room);
       setAlert(true);
       setMessage(response.message);
-      setReload(!reload);
       setLoading(false);
-      setOpen(false);
+      if (response.message === "Room added successfully") {
+        setReload(!reload);
+        setOpen(false);
+        setRoom("");
+      }
     } catch (error) {
       setAlert(true);
       setLoading(false);
@@ -199,6 +204,7 @@ function CheckAvailableRooms() {
           });
           console.log("new rooms: ", newRooms);
           setRooms(newRooms);
+          setSearched(false);
           console.log(res);
         })
         .catch((error) => {
@@ -229,6 +235,7 @@ function CheckAvailableRooms() {
           });
         });
         setRooms(newRooms);
+        setSearched(true);
         setLoading(false);
       } catch (error) {
         console.log(error);
@@ -273,8 +280,13 @@ function CheckAvailableRooms() {
       </div>
       <div className="px-8 w-[90%] max-lg:w-[70%] max-lg:mx-auto max-md:w-full max-lg:px-1">
         <div className="flex justify-between">
-          <div className={`text-2xl font-semibold mb-6 ${loading && "animate-pulse"}`}>Choose room</div>
-          {admin === "superadmin" && !loading && (
+          <div className={`text-2xl font-semibold mb-6 ${loading && "animate-pulse"}`}>{searched ? "Available rooms" : "Choose room"}</div>
+          {searched && !loading && (
+            <Button variant="outlined" color="neutral" className="h-9" onClick={() => setReload(!reload)}>
+              Show All Rooms
+            </Button>
+          )}
+          {admin === "superadmin" && !loading && !searched && (
             <div>
               <Button variant="outlined" onClick={() => setOpen(true)} color="neutral" startDecorator={<Add />}>
                 Add Room
@@ -297,11 +309,14 @@ function CheckAvailableRooms() {
               ))}
             </>
           )}
+          {!loading && searched && rooms.length === 0 && (
+            <div className="w-full text-slate-500">No room is available for these dates.</div>
+          )}
           {!loading &&
             rooms.map((room, key) => (
               <div
                 onClick={() => {
-                  router.push(`/admin/manage-rooms/${room.name}`);
+                  openPage(`/admin/manage-rooms/${encodeURIComponent(room.name)}`, room.name);
                 }}
                 key={key}
                 className={`border bg-white relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
@@ -356,7 +371,7 @@ function CheckAvailableRooms() {
           <form
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();
-              setOpen(false);
+              handleAddRoom();
             }}
           >
             <Stack spacing={2}>
@@ -371,7 +386,7 @@ function CheckAvailableRooms() {
                   required
                 />
               </FormControl>
-              <Button onClick={handleAddRoom} loading={loading} type="submit">
+              <Button loading={loading} type="submit">
                 Submit
               </Button>
             </Stack>

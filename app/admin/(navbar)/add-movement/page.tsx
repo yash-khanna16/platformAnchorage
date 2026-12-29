@@ -434,7 +434,9 @@ function AddMovement() {
         })
         .filter((passenger): passenger is GuestType => passenger !== null) as GuestType[];
 
-      newPassengers = newPassengers.filter((passenger) => passenger !== null);
+      newPassengers = newPassengers.filter(
+        (passenger) => !selectedPassenger.some((guest) => guest.booking_id === passenger.booking_id)
+      );
       setSelectedPassenger((prevSelectedPassenger) => [
         ...prevSelectedPassenger,
         ...(newPassengers as GuestType[]),
@@ -458,7 +460,7 @@ function AddMovement() {
     const { name, value } = e.target;
     setPassengerDetails((prevState) => ({
       ...prevState,
-      [name]: name === "phoneNumber" ? value.replace(/\D/g, "") : value,
+      [name]: name === "phoneNumber" ? value.replace(/[^\d+ ]/g, "") : value,
     }));
   };
 
@@ -767,13 +769,6 @@ function AddMovement() {
                     size="lg"
                     value={data.phone}
                     disabled
-                    slotProps={{
-                      input: {
-                        inputMode: "numeric",
-                        pattern: "[0-9]*",
-                        maxLength: 10,
-                      },
-                    }}
                   />
                 </FormControl>
 
@@ -851,13 +846,6 @@ function AddMovement() {
                     size="lg"
                     value={data.phoneNumber}
                     disabled
-                    slotProps={{
-                      input: {
-                        inputMode: "numeric",
-                        pattern: "[0-9]*",
-                        maxLength: 10,
-                      },
-                    }}
                   />
                 </FormControl>
 
@@ -1004,12 +992,6 @@ function AddMovement() {
                   size="lg"
                   type="tel"
                   placeholder="Phone Number"
-                  slotProps={{
-                    input: {
-                      inputMode: "numeric",
-                      pattern: "[0-9]*",
-                    },
-                  }}
                 />
                 {manualErrors.phone && (
                   <FormControl error>

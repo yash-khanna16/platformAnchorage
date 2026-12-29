@@ -230,6 +230,8 @@ export async function editBooking(
     rank: string;
     breakfast: number;
     originalEmail: string;
+    originalRoom: string;
+    fullRoomAccepted: boolean;
   }
 ) {
   try {
@@ -1612,6 +1614,7 @@ export type OrderingSettings = {
   open: boolean;
   kitchen: OrderingHours;
   buffets: (OrderingHours & { name: string; days: string })[];
+  during_buffets: boolean;
 };
 
 export async function fetchOrderingSettings(token: string) {

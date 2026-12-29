@@ -1,7 +1,7 @@
 "use client";
 import { editEmailTemplate, getEmailTemplate } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { Button } from "@mui/joy";
+import { Button, Snackbar } from "@mui/joy";
 import React, { useEffect } from "react";
 
 function SendEmails() {
@@ -9,6 +9,7 @@ function SendEmails() {
   const [content, setContent] = React.useState("");
   const [token, setToken] = React.useState("");
   const [loading, setLoading] = React.useState(false);
+  const [message, setMessage] = React.useState("");
 
   useEffect(() => {
     getAuthAdmin().then((auth) => {
@@ -33,22 +34,23 @@ function SendEmails() {
     }
   }, [token]);
 
-  function handleEdit() {
+  function handleEdit(e: React.FormEvent) {
+    e.preventDefault();
     setLoading(true);
     editEmailTemplate(token, "welcome", content, subject)
       .then((result) => {
-        console.log("successfully edited template");
+        setMessage(result.message);
         setLoading(false);
       })
       .catch((error) => {
-        console.log("error editing template");
+        setMessage("Something went wrong, Please try again later!");
         setLoading(false);
       });
   }
   return (
     <div className="w-[700px] mx-auto pt-10 px-10 max-md:w-full">
       <h1 className=" text-3xl font-bold">Welcome Email Template </h1>
-      <form className=" mx-auto">
+      <form className=" mx-auto" onSubmit={handleEdit}>
         <div className=" mt-[40px] space-y-2 ">
           <div className="flex flex-col">
             <label htmlFor="sendEmail">Email</label>
@@ -78,10 +80,13 @@ function SendEmails() {
             />
           </div>
         </div>
-        <Button loading={loading} onClick={handleEdit} fullWidth className="mt-4" type="submit">
+        <Button loading={loading} fullWidth className="mt-4" type="submit">
           Edit Template
         </Button>
       </form>
+      <Snackbar open={message !== ""} autoHideDuration={5000} onClose={() => setMessage("")}>
+        {message}
+      </Snackbar>
     </div>
   );
 }
