@@ -15,15 +15,12 @@ import {
   Button,
   Chip,
   DialogTitle,
-  Divider,
   Modal,
   ModalClose,
   ModalDialog,
   Snackbar,
-  Input,
-  FormControl,
-  FormLabel,
 } from "@mui/joy";
+import DeleteDialog from "@/app/components/staff/DeleteDialog";
 import EditBooking from "./EditBooking";
 import {
   AssignmentInd,
@@ -35,7 +32,6 @@ import {
   OpenInNew,
   ReceiptLong,
 } from "@mui/icons-material";
-import WarningRoundedIcon from "@mui/icons-material/WarningRounded";
 import {
   deleteBooking,
   fetchMealsByBookingId,
@@ -107,15 +103,13 @@ const Reservations: React.FC<ReservationsProps> = ({
 }) => {
   // const [filteredRows, setFilteredRows] = useState<RowData[]>(rowsData);
   const [edit, setEdit] = useState(false);
-  const [del, setDel] = useState(false);
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
     pageSize: 100,
     page: 0,
   });
   const [editId, setEditId] = useState<FormDataReservation | null>(null);
-  const [deleteId, setDeleteId] = useState("");
+  const [toDelete, setToDelete] = useState<RowData | null>(null);
   const apiRef = useGridApiRef();
-  const [loadingDelete, setLoadingDelete] = useState(false);
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
   const [generatePDF, setGeneratePDF] = useState<RowData | null>(null);
@@ -125,7 +119,6 @@ const Reservations: React.FC<ReservationsProps> = ({
   const [previewReceiptOrder, setPreviewReceiptOrder] = useState(false);
   const [previewReceiptOrderData, setPreviewReceiptOrderData] = useState<OrderDataType[]>([]);
   const [token, setToken] = useState("");
-  const [password, setPassword] = useState("");
   const [rowSelectionModel, setRowSelectionModel] = useState<GridRowSelectionModel>([]);
 
   useEffect(() => {
@@ -178,10 +171,6 @@ const Reservations: React.FC<ReservationsProps> = ({
     }
     return resolved;
   }
-
-  const changePassword = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPassword(e.target.value);
-  };
 
   const mapToFormData = (id: any): FormDataReservation => {
     const formatDate = (dateStr: string) => {
@@ -524,15 +513,6 @@ const Reservations: React.FC<ReservationsProps> = ({
               style={{ marginRight: 10 }}
             >
               <EditIcon className="scale-75" />
-            </IconButton>
-            <IconButton
-              onClick={() => {
-                setDel(true);
-                setDeleteId(params.row.booking_id);
-              }}
-            >
-              
-              <DeleteForever className="scale-75 text-red-700" />
             </IconButton> */}
           </div>
         ),
@@ -757,13 +737,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             >
               <EditIcon className="scale-75" />
             </IconButton>
-            <IconButton
-              className="w-[30px] px-0"
-              onClick={() => {
-                setDel(true);
-                setDeleteId(params.row.booking_id);
-              }}
-            >
+            <IconButton data-needs="delete" className="w-[30px] px-0" onClick={() => setToDelete(params.row)}>
               <DeleteForever className="scale-75 text-red-700" />
             </IconButton>
           </div>
@@ -780,31 +754,6 @@ const Reservations: React.FC<ReservationsProps> = ({
     console.log("formdata: ", formData);
     setEditId(formData);
   };
-  const handleDelete = async () => {
-    // Handle edit action here
-    // console.log("Delete clicked for ID:", deleteId);
-    try {
-      setLoadingDelete(true);
-      // console.log(first)
-      const res = await deleteBooking(token, deleteId, password);
-      setLoadingDelete(false);
-      setDel(false);
-      setDeleteId("");
-      setAlert(true);
-      setReload(!reload);
-      setMessage(res.message);
-      setPassword("");
-    } catch (error) {
-      setLoadingDelete(false);
-      setDel(false);
-      setDeleteId("");
-      setAlert(true);
-      console.log("error: ", error);
-      setMessage("Something went wrong, Please try again!");
-      setPassword("");
-    }
-  };
-
   return (
     <>
       <div>
@@ -1017,55 +966,20 @@ const Reservations: React.FC<ReservationsProps> = ({
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal
-        open={del}
-        onClose={() => {
-          setDel(false);
-          setPassword("");
-        }}
-      >
-        <ModalDialog minWidth={380} variant="outlined" size="md">
-          <DialogTitle>
-            <WarningRoundedIcon />
-            Confirmation
-          </DialogTitle>
-          <Divider />
-          <div className="">Enter your secret password to delete</div>
-          <FormControl size="lg" className="space-y-1">
-            <Input
-              type="password"
-              value={password}
-              name="password"
-              onChange={changePassword}
-              fullWidth
-              size="md"
-              placeholder="Password"
-            />
-          </FormControl>
-          <div className="flex space-x-2 justify-end w-full">
-            <Button
-              variant="solid"
-              color="danger"
-              loading={loadingDelete}
-              onClick={() => {
-                handleDelete();
-              }}
-            >
-              Confirm
-            </Button>
-            <Button
-              variant="plain"
-              color="neutral"
-              onClick={() => {
-                setDel(false);
-                setPassword("");
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </ModalDialog>
-      </Modal>
+      {toDelete && (
+        <DeleteDialog
+          remove={(password) => deleteBooking(token, toDelete.booking_id, password)}
+          onDeleted={(message) => {
+            setToDelete(null);
+            setMessage(message);
+            setAlert(true);
+            setReload(!reload);
+          }}
+          onClose={() => setToDelete(null)}
+        >
+          Delete the booking of <b>{toDelete.name}</b>, room {toDelete.room}?
+        </DeleteDialog>
+      )}
       <Snackbar
         open={alert}
         autoHideDuration={5000}

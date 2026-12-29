@@ -3,6 +3,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import { Link, Snapshot, startOrderFeed } from "@/app/lib/orders/feed";
 import { MealIds, NO_MEAL_IDS, oldestFirst } from "@/app/lib/orders/rules";
+import { refreshAccess, useAccess } from "@/app/lib/staff/useAccess";
 
 export type Step = "accept" | "deliver" | "delay" | "reject" | "remove";
 export type StepResult = { ok: boolean; message: string };
@@ -62,6 +63,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
   const clockOffset = useRef(0);
   const changes = useRef(new Map<string, Change>());
   const known = useRef<OrderType[]>([]);
+  const allowed = useAccess()("orders");
 
   const show = useCallback((list: OrderType[]) => {
     const next = list
@@ -78,16 +80,21 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
     setOrders(next);
   }, []);
 
+  // For when nobody is signed in any more, or not somebody who may see the orders.
+  const clear = useCallback(() => {
+    known.current = [];
+    setOrders([]);
+    setLoaded(false);
+  }, []);
+
   useEffect(() => {
+    if (!allowed) return;
     const running = startOrderFeed({
       link: (next) => {
         setLink(next);
-        if (next !== "signed-out") return;
-        // Nobody is signed in any more, so no guest's order may stay on the screen.
-        known.current = [];
-        setOrders([]);
-        setLoaded(false);
+        if (next === "signed-out") clear();
       },
+      closed: refreshAccess,
       orders: (snapshot: Snapshot) => {
         clockOffset.current = snapshot.now - Date.now();
         setMealIds(snapshot.mealIds);
@@ -96,8 +103,12 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
       },
     });
     feed.current = running;
-    return running.stop;
-  }, [show]);
+    return () => {
+      running.stop();
+      feed.current = null;
+      clear();
+    };
+  }, [allowed, show, clear]);
 
   const now = useCallback(() => Date.now() + clockOffset.current, []);
   const refresh = useCallback(() => void feed.current?.ask(), []);

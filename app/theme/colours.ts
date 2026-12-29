@@ -78,6 +78,7 @@ export const own = {
     taken: ["#f01717", "#f87171"],
     "coupon-flat": ["#7c3aed", "#b79bfb"],
     "coupon-percent": ["#0284c7", "#54b4ee"],
+    waiting: ["#9a5b13", "#f0c27f"],
     "form-error": ["#ff0000", "#f87171"],
     search: ["#4A789C", "#8fb4d0"],
   },

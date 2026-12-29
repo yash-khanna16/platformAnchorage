@@ -26,7 +26,9 @@ const WHILE_NOT = 20 * 1000;
 const GIVE_UP_AFTER = 15 * 1000;
 const SAY_NOTHING_FOR = 10 * 1000; // most drops are over before anyone needs to know
 
-export function startOrderFeed(tell: { orders: (snapshot: Snapshot) => void; link: (link: Link) => void }) {
+type Listener = { orders: (snapshot: Snapshot) => void; link: (link: Link) => void; closed: () => void };
+
+export function startOrderFeed(tell: Listener) {
   let socket: Socket | null = null;
   let token = "";
   let rings = false; // the server has promised to ring
@@ -67,8 +69,9 @@ export function startOrderFeed(tell: { orders: (snapshot: Snapshot) => void; lin
     const giveUp = setTimeout(() => request.abort(), GIVE_UP_AFTER);
     try {
       const response = await fetch("/admin/live-orders", { cache: "no-store", signal: request.signal });
+      if (response.status === 403 && !stopped) tell.closed(); // no access to the orders any more
       signedOut = response.status === 401;
-      reachable = response.ok || signedOut;
+      reachable = response.ok || [401, 403].includes(response.status);
       if (response.ok) {
         const snapshot: Snapshot = await response.json();
         if (stopped) return;

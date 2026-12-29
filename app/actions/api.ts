@@ -1,36 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { parseJwt } from "@/app/actions/utils";
 import loadConfig from "@/config/config";
-import { CleaningServices } from "@mui/icons-material";
+import fetch, { isLeaving } from "@/app/lib/staff/fetchAsStaff"; // not the plain one: it takes care of the login
+import { passwordHeaders } from "@/app/lib/staff/session";
 
-export async function getRole() {
-  const parsedData = await parseJwt(cookies().get("admin")?.value);
-  return parsedData.role;
-}
-
-export async function loginAdmin(email: string, password: string) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/loginAdmin`, {
-      method: "GET",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        email: email,
-        password: password,
-      },
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
 export async function searchAllGuests(token: string) {
   try {
     const secret = await loadConfig();
@@ -263,12 +236,12 @@ export async function deleteBooking(token: string, bookingId: string, password: 
         "Content-Type": "application/json",
         bookingid: bookingId,
         token: token,
-        password: password,
+        ...passwordHeaders(password),
       },
       cache: "no-cache",
     });
     const data = await response.json(); // Parse the JSON response
-    return data;
+    return { ok: response.ok, message: data.message as string };
   } catch (error) {
     console.log(error);
     throw error;
@@ -1019,13 +992,13 @@ export async function deletePassenger(
         token: token,
         movementid: movement_id,
         passengerid: passenger_id,
-        password: password,
+        ...passwordHeaders(password),
       },
       cache: "no-cache",
     });
     // console.log("res: ", response);
     const data = await response.json(); // Parse the JSON response
-    return data;
+    return { ok: response.ok, message: data.message as string };
   } catch (error) {
     console.log(error);
     throw error;
@@ -1047,14 +1020,14 @@ export async function deleteMovementByMovementId(
           "Content-Type": "application/json",
           token: token,
           movementid: movement_id,
-          password: password,
+          ...passwordHeaders(password),
         },
         cache: "no-cache",
       }
     );
     // console.log("res: ", response);
     const data = await response.json(); // Parse the JSON response
-    return data;
+    return { ok: response.ok, message: data.message as string };
   } catch (error) {
     console.log(error);
     throw error;
@@ -1578,6 +1551,7 @@ async function askCosAdmin<T>(token: string, path: string, body?: object): Promi
     if (response.ok) return { ok: true, data };
     return { ok: false, message: response.status === 400 ? data.message : "Something went wrong. Please try again." };
   } catch (error) {
+    if (isLeaving(error)) throw error;
     console.log(`${path} failed: `, error);
     return { ok: false, message: "The server did not answer. Please try again." };
   }

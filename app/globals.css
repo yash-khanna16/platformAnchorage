@@ -17,6 +17,19 @@
   }
 }
 
+/* What is not open for somebody is not shown. <html data-access> says what is, see app/lib/staff. */
+:root:not([data-access~="bookings"]) [data-needs="bookings"],
+:root:not([data-access~="meals"]) [data-needs="meals"],
+:root:not([data-access~="transport"]) [data-needs="transport"],
+:root:not([data-access~="orders"]) [data-needs="orders"],
+:root:not([data-access~="menu"]) [data-needs="menu"],
+:root:not([data-access~="reports"]) [data-needs="reports"],
+:root:not([data-access~="delete"]) [data-needs="delete"],
+:root:not([data-access~="full"]) [data-needs="full"],
+:root:not([data-access~="staff"]) [data-needs="staff"] {
+  display: none;
+}
+
 @layer utilities {
     .col-1fr {
       grid-template-columns: repeat(1, minmax(0, 1fr));

@@ -1,21 +1,9 @@
-"use server"
-import { cookies } from 'next/headers'
-
+"use server";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { tokenIn } from "@/app/lib/staff/session";
 
 export async function getAuthAdmin() {
-    const cookieStore = cookies()
-    const auth = cookieStore.get('admin')
-    return auth
+  const value = tokenIn(cookies());
+  return value ? { value } : redirect("/admin/login");
 }
-
-export async function setAuthAdmin(token: string) {
-    cookies().set('admin', token )
-}
-
-export async function deleteAuthAdmin() {
-    cookies().set('admin', 'false' )
-}
-
-
-
-
