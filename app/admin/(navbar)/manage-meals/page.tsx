@@ -10,6 +10,7 @@ import { searchIconSecondary } from "@/assets/icons";
 import { DayKeeper, keepDay, Notice } from "./keepDay";
 import MealTable, { Presses } from "./MealTable";
 import MealTotals, { Only } from "./MealTotals";
+import "@/app/actions/meals"; // only for a page from before this one, see there
 
 const PAGE = "/admin/manage-meals";
 const oneDay = 24 * 60 * 60 * 1000;
