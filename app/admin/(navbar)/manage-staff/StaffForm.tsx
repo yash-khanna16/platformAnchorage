@@ -2,7 +2,7 @@
 import { Alert, Button, Checkbox, DialogTitle, Divider, FormControl, FormHelperText, FormLabel, Input, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import React, { useEffect, useRef, useState } from "react";
 import { addStaff, changeStaff, Person } from "@/app/actions/staff";
-import { PAGES, TICKS } from "@/app/lib/staff/access";
+import { openWith, PAGES, TICKS } from "@/app/lib/staff/access";
 import Access from "./Access";
 import answerOf from "./answerOf";
 import type { ReadyLink } from "./LinkDialog";
@@ -25,7 +25,7 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
   const [full, setFull] = useState(!!person?.access.includes("full"));
-  const [ticks, setTicks] = useState<string[]>(person?.access.filter((one) => one !== "full") ?? []);
+  const [ticks, setTicks] = useState<string[]>(person ? openWith(person.access).filter((one) => one !== "staff") : []); // an owner who loses full access starts with all of them
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
