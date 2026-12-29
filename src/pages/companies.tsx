@@ -5,7 +5,7 @@ import { forget } from "../memory.ts";
 import { Empty, Send } from "../parts/bits.tsx";
 import { Failed, Field, Input, useForm, useOnce } from "../parts/form.tsx";
 import { Photo } from "../parts/photo.tsx";
-import { firstName } from "../say.ts";
+import { greeted } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
 
@@ -48,7 +48,7 @@ export function Companies() {
     send({ topic: "company", name, company: clean(typed.firm), phone: fullPhone("+91", typed.mobile).phone, message: typed.need.trim() }, () => {
       forget("company");
       scrollTo(0, 0);
-      setThanks(firstName(name));
+      setThanks(greeted(name));
     });
   };
   if (thanks) {

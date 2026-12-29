@@ -42,4 +42,9 @@ export const nextMonth = (day: string, count = 1): string => {
   return first.toISOString().slice(0, 10);
 };
 
-export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? "";
+// "Asha" for Asha Rao. After a title or an initial the name stays whole: "Capt. Rao", "A. Rao".
+const TITLE = /^(.{1,3}|.+\.|miss|prof|capt|captain|major|colonel|commander|wing|shri)$/i;
+export const greeted = (name: string): string => {
+  const first = name.trim().split(/\s+/)[0] ?? "";
+  return TITLE.test(first) ? name.trim() : first;
+};

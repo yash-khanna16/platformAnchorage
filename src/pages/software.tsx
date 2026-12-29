@@ -5,7 +5,7 @@ import { Call, Flag, Parts, Send } from "../parts/bits.tsx";
 import { Failed, Field, Input, useForm, Wrong } from "../parts/form.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Photo } from "../parts/photo.tsx";
-import { firstName, phoneText } from "../say.ts";
+import { greeted, phoneText } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
 import { useRequest } from "./companies.tsx";
@@ -185,7 +185,7 @@ function Demo() {
   if (sent) {
     return (
       <div class="thanks" role="status">
-        <h2>{say.thanks(firstName(sent.name))}</h2>
+        <h2>{say.thanks(greeted(sent.name))}</h2>
         <p>{say.next(phoneText(sent.phone))}</p>
         <button class="link" type="button" onClick={() => setSent(null)}>
           {say.wrongNumber}

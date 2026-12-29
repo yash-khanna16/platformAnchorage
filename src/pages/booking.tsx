@@ -7,7 +7,7 @@ import { Icon } from "../parts/icon.tsx";
 import { Layer, open } from "../parts/layer.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { closeLayer, go } from "../router.ts";
-import { addDays, firstName, rupees, sayRange } from "../say.ts";
+import { addDays, greeted, rupees, sayRange } from "../say.ts";
 import { NOTHING } from "../search.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
@@ -132,7 +132,7 @@ function Ticket({ booking }: { booking: Booking }) {
       <div class="cols">
         <div>
           <div class="done">
-            <h1 tabIndex={-1}>{say.states[state](firstName(booking.name))}</h1>
+            <h1 tabIndex={-1}>{say.states[state](greeted(booking.name))}</h1>
             {coming && fresh && <p class="soft">{say.sent(booking.email)}</p>}
             {state === "cancelled" && <p class="soft">{say.nothingToPay}</p>}
           </div>
