@@ -128,6 +128,7 @@ ${head.filter(Boolean).join("\n")}
 <meta name="theme-color" content="#111D5E"><meta name="format-detection" content="telephone=no">
 ${fonts.map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join("")}
 <style>${css}</style>
+<script>${EARLY}</script>
 <script type="module" src="${script}"></script>
 </head>
 <body>
@@ -150,9 +151,13 @@ function away(): string {
 
 // ---- Answers
 
+// On a slow line the page can be read before its script is there. Whoever taps a button that early
+// gets what they wanted a moment later (see app.tsx).
+const EARLY = `addEventListener("click",function(e){var b=e.target.closest("button");if(b)window.tapped=b},true)`;
+
 const SAFE = {
   "content-security-policy":
-    "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    `default-src 'none'; script-src 'self' 'sha256-${createHash("sha256").update(EARLY).digest("base64")}'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
 };

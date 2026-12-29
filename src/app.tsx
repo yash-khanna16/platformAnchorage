@@ -19,6 +19,12 @@ import { Draft, fromQuery, stillGood } from "./search.ts";
 import { Site, SiteContext } from "./site.ts";
 import type { Booking, Found, Start } from "./types.ts";
 
+declare global {
+  interface Window {
+    tapped?: HTMLElement;
+  }
+}
+
 const PAGES: Record<string, () => JSX.Element> = {
   "/": Home,
   "/rooms": Rooms,
@@ -76,6 +82,7 @@ export function App(given: Given) {
       else go(href, { replace: "instead" in link.dataset });
     };
     document.addEventListener("click", follow);
+    setTimeout(() => window.tapped?.click()); // tapped before this script had arrived
     return () => document.removeEventListener("click", follow);
   }, []);
 
