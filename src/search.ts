@@ -11,7 +11,7 @@ export const isSame = (a: Draft, b: Draft) => a.from === b.from && a.to === b.to
 
 export const toQuery = ({ from, to, guests, rooms }: Search): string => `?in=${from}&out=${to}&guests=${guests}${rooms > 1 ? `&rooms=${rooms}` : ""}`;
 export const roomsLink = (draft: Draft): string => `/rooms${isWhole(draft) ? toQuery(draft) : ""}`;
-// Three guests need two Standard rooms and one Deluxe: how many it takes is worked out for each kind
+// Three guests need two Basic rooms and one Standard: how many it takes is worked out for each kind
 // of room, the address keeps what the guest asked for.
 export const bookLink = (search: Search, type: string, plan: Plan): string => `/book${toQuery(search)}&type=${encodeURIComponent(type)}&plan=${plan}`;
 

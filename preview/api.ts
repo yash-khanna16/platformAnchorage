@@ -8,12 +8,13 @@ import facts from "./facts.json";
 export { newId, Trouble };
 export type { NewBooking, NewRequest } from "../src/api.ts";
 
-const PRICES: Record<string, Record<Plan, number>> = {
-  basic: { room: 2299, breakfast: 3028 },
-  standard: { room: 2677, breakfast: 3406 },
-  deluxe: { room: 4236, breakfast: 5260 },
+// A night before GST, for one guest, two and so on.
+const PRICES: Record<string, Record<Plan, number[]>> = {
+  basic: { room: [2400, 2800], breakfast: [2500, 3000] },
+  standard: { room: [2900, 3500, 4100, 4700], breakfast: [3000, 3700, 4400, 5100] },
+  deluxe: { room: [3900, 4800, 5700, 6600], breakfast: [4000, 5000, 6000, 7000] },
 };
-const ROOMS: Record<string, number> = { basic: 3, standard: 5, deluxe: 2 };
+const ROOMS: Record<string, number> = { basic: 4, standard: 8, deluxe: 15 };
 const TYPES = facts.types as RoomType[];
 const { limits } = facts;
 
@@ -41,18 +42,19 @@ const freeRooms = (type: string, from: string, to: string): number =>
     ? 0
     : Math.max(0, Math.min(...nights(from, to).map((night) => ROOMS[type] - soldOn(type, night) - bookedOn(type, night))));
 
-function quote(type: string, plan: Plan, count: number, rooms: number): Quote {
-  const each = PRICES[type][plan];
-  const percent = each <= 7500 ? 5 : 18;
-  const [net, tax] = [each * count * rooms, Math.round((each * percent) / 100) * count * rooms];
-  return { net, tax, total: net + tax, each, percent };
+// Five guests in two rooms are three and two.
+function quote(type: string, plan: Plan, count: number, guests: number, rooms: number): Quote {
+  const prices = Array.from({ length: rooms }, (_, nr) => PRICES[type][plan][Math.floor(guests / rooms) + (nr < guests % rooms ? 1 : 0) - 1]);
+  const sum = (numbers: number[]) => numbers.reduce((total, number) => total + number, 0) * count;
+  const [net, tax] = [sum(prices), sum(prices.map((price) => Math.round(price * 0.05)))];
+  return { net, tax, total: net + tax, each: prices.every((price) => price === prices[0]) ? prices[0] : null, percent: 5 };
 }
 
 function offer(type: RoomType, { from, to, guests, rooms: asked }: Search): Offer {
   const rooms = Math.max(asked, Math.ceil(guests / type.takes));
   const free = freeRooms(type.id, from, to);
   const count = nightsBetween(from, to);
-  return { ...type, rooms, free: Math.min(free, limits.rooms + 1), fits: rooms <= limits.rooms && rooms <= free, rates: { room: quote(type.id, "room", count, rooms), breakfast: quote(type.id, "breakfast", count, rooms) } };
+  return { ...type, rooms, free: Math.min(free, limits.rooms + 1), fits: rooms <= limits.rooms && rooms <= free, rates: { room: quote(type.id, "room", count, guests, rooms), breakfast: quote(type.id, "breakfast", count, guests, rooms) } };
 }
 
 function nearest(stay: Search): Found["near"] {
@@ -74,7 +76,10 @@ export const start: Start = {
   first: today,
   last,
   full: nights(today, last).filter(isFull),
-  types: TYPES.map((type) => ({ ...type, night: { room: quote(type.id, "room", 1, 1).total, breakfast: quote(type.id, "breakfast", 1, 1).total }, varies: false })),
+  types: TYPES.map((type) => {
+    const night = (plan: Plan) => PRICES[type.id][plan].map((_, nr) => quote(type.id, plan, 1, nr + 1, 1).total);
+    return { ...type, night: { room: night("room"), breakfast: night("breakfast") }, varies: false };
+  }),
 };
 
 // ---- Bookings
@@ -101,8 +106,8 @@ export const api: typeof real = {
     if (problem === "net" || problem === "down") throw new Trouble(problem);
     if (problem === "limit") return { ok: false, reason: "limit" };
     if (problem === "taken") gone.push({ type, from, to });
-    if (problem === "price") PRICES[type][plan] += 250;
-    const price = quote(type, plan, nightsBetween(from, to), rooms);
+    if (problem === "price") PRICES[type][plan] = PRICES[type][plan].map((price) => price + 250);
+    const price = quote(type, plan, nightsBetween(from, to), guests, rooms);
     if (freeRooms(type, from, to) < rooms) return { ok: false, reason: "taken" };
     if (price.total !== expect) return { ok: false, reason: "price", quote: price };
     const typeName = TYPES.find(({ id }) => id === type)?.name ?? type;

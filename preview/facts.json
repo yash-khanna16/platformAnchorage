@@ -121,8 +121,9 @@
   {
    "id": "basic",
    "name": "Basic",
-   "facts": "Double bed, balcony",
+   "facts": "Double bed or two single beds, balcony",
    "takes": 2,
+   "beds": 2,
    "photos": [
     "basic-1",
     "basic-2",
@@ -133,7 +134,8 @@
    "id": "standard",
    "name": "Standard",
    "facts": "Double bed, seating",
-   "takes": 2,
+   "takes": 4,
+   "beds": 2,
    "photos": [
     "standard-1",
     "standard-3",
@@ -144,8 +146,9 @@
   {
    "id": "deluxe",
    "name": "Deluxe",
-   "facts": "Double and single bed, 400 sq ft",
-   "takes": 3,
+   "facts": "Double bed, 400 sq ft",
+   "takes": 4,
+   "beds": 2,
    "photos": [
     "deluxe-1",
     "deluxe-2",

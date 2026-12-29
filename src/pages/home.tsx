@@ -6,6 +6,7 @@ import { roomsLink } from "../search.ts";
 import { rupees } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { factsOf } from "./rooms.tsx";
 
 const { home } = texts;
 
@@ -47,7 +48,7 @@ export function Home() {
             </div>
             <div class="cards">
               {start.types.map((type) => {
-                const price = type.night.room ?? type.night.breakfast;
+                const { room, breakfast } = type.night;
                 return (
                   <a class="card" key={type.id} href={`${roomsLink(draft)}#${type.id}`}>
                     <span class="pic">
@@ -55,15 +56,12 @@ export function Home() {
                     </span>
                     <span class="row">
                       <h3>{type.name}</h3>
-                      {price !== null && (
-                        <span class="price num">
-                          {type.varies && <span class="soft">{home.from} </span>}
-                          {rupees(price)} <span class="soft">{home.night}</span>
-                        </span>
-                      )}
+                      <span class="price num">
+                        <span class="soft">{home.from}</span> {rupees(Math.min(...room, ...breakfast))} <span class="soft">{home.night}</span>
+                      </span>
                     </span>
                     <span class="soft what">
-                      {type.facts}, {home.upTo(type.takes)}
+                      <Parts text={factsOf(type)} />
                     </span>
                   </a>
                 );

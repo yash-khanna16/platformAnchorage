@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { Broken, Call, Empty, Note, Waiting } from "../parts/bits.tsx";
+import { Broken, Call, Empty, Note, Parts, Waiting } from "../parts/bits.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { hasPhoto, Photo } from "../parts/photo.tsx";
 import { SearchBox } from "../parts/searchbox.tsx";
@@ -24,9 +24,10 @@ export function Rooms() {
   const closed = !start.open || found?.open === false;
   return (
     <main class="wrap page">
-      <h1 class={search ? "unseen" : ""} tabIndex={-1}>
-        {texts.menu.rooms}
-      </h1>
+      <div class={search ? "unseen" : "headline"}>
+        <h1 tabIndex={-1}>{texts.menu.rooms}</h1>
+        {!search && start.types.length > 0 && <span class="soft small">{start.types.some(({ varies }) => varies) ? say.usual : texts.home.taxes}</span>}
+      </div>
       {closed ? (
         <Note title={say.off} icon="phone" calm acts={<Call class="btn" />}>
           {say.offText}
@@ -83,7 +84,7 @@ const Loading = () => (
   </Waiting>
 );
 
-// ---- Before the dates are chosen: every kind of room, with its price for a night
+// ---- Before the dates are chosen: every kind of room, with its prices for a night
 
 function Types({ start, canBook }: { start: Start; canBook: boolean }) {
   const { pickDates } = useSite();
@@ -94,20 +95,7 @@ function Types({ start, canBook }: { start: Start; canBook: boolean }) {
           <Shots type={type} first={nr === 0} />
           <div>
             <About type={type} />
-            <div class="rates">
-              {PLANS.map(
-                (plan) =>
-                  type.night[plan] !== null && (
-                    <div class="rate plain" key={plan}>
-                      <span class="what">{say.plans[plan]}</span>
-                      <span class="num">
-                        {type.varies && <span class="soft">{texts.home.from} </span>}
-                        <b>{rupees(type.night[plan])}</b> <span class="soft">{texts.home.night}</span>
-                      </span>
-                    </div>
-                  )
-              )}
-            </div>
+            <Prices type={type} />
             {canBook && (
               <button class="btn" type="button" onClick={() => pickDates("in", `#${type.id}`)}>
                 {say.choose}
@@ -120,11 +108,42 @@ function Types({ start, canBook }: { start: Start; canBook: boolean }) {
   );
 }
 
+function Prices({ type: { takes, night } }: { type: Start["types"][number] }) {
+  const plans = PLANS.filter((plan) => night[plan].length > 0);
+  return (
+    <table class="prices num">
+      <thead>
+        <tr>
+          <th scope="col">{say.night}</th>
+          {plans.map((plan) => (
+            <th scope="col" key={plan}>
+              {say.plans[plan]}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from({ length: takes }, (_, nr) => (
+          <tr key={nr}>
+            <th scope="row">{many(nr + 1, "guest")}</th>
+            {plans.map((plan) => (
+              <td key={plan}>{night[plan][nr] ? rupees(night[plan][nr]) : "–"}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+// "Double bed, seating, up to 4 guests with extra mattresses"
+export const factsOf = ({ facts, takes, beds = takes }: RoomType): string => `${facts}, ${texts.home.upTo(takes, takes > beds)}`;
+
 const About = ({ type }: { type: RoomType }) => (
   <>
     <h2>{type.name}</h2>
     <p class="soft">
-      {type.facts}, {texts.home.upTo(type.takes)}
+      <Parts text={factsOf(type)} />
     </p>
   </>
 );

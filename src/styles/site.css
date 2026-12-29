@@ -50,7 +50,7 @@
 .card .pic { display: block; border-radius: 4px; overflow: hidden; background: var(--marble); }
 .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .5s; }
 .card:hover img { transform: scale(1.02); }
-.card .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.card .row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; margin-top: 14px; }
 .card .what { display: block; margin-top: 4px; }
 .price { font-weight: 600; white-space: nowrap; }
 .price .soft { font-weight: 400; }
@@ -82,7 +82,7 @@
 /* Rooms */
 .page { min-height: 560px; padding-top: 34px; padding-bottom: 72px; }
 .page.tight { padding-top: 18px; }
-.page > h1:not(.unseen) { margin-bottom: 22px; }
+.page > h1 { margin-bottom: 22px; }
 .page > .note { margin-bottom: 20px; }
 .trip { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 6px 8px 16px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }
 .trip b { display: block; font-weight: 600; }
@@ -106,9 +106,12 @@
 .rate .what { font-weight: 600; }
 .rate .sum { font-size: 20px; line-height: 1.25; font-weight: 600; }
 .rate .btn { grid-column: 2; grid-row: 1 / span 3; min-height: 48px; padding: 0 24px; }
-.rate.plain { grid-template-columns: 1fr auto; }
-.rate.plain b { font-weight: 600; }
-.offer .rates + .btn { margin-top: 6px; }
+.prices { width: 100%; margin-top: 16px; border-collapse: collapse; }
+.prices th, .prices td { padding: 11px 0 11px 14px; border-top: 1px solid var(--line); text-align: right; font-weight: 400; }
+.prices th:first-child { padding-left: 0; text-align: left; }
+.prices thead th { padding-top: 0; border: 0; color: var(--grey); font-size: 14px; }
+.prices td { font-weight: 600; }
+.prices + .btn { margin-top: 14px; }
 .offer.gone { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 22px 0; }
 .offer.gone h2 { color: var(--grey); }
 .offer.gone h2 + .soft { margin: 0; }
@@ -268,7 +271,7 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
 
   .page { padding-top: 56px; padding-bottom: 110px; }
   .page.tight { padding-top: 44px; }
-  .page > h1:not(.unseen) { margin-bottom: 30px; }
+  .page > h1 { margin-bottom: 30px; }
   .offer { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 44px; align-items: center; padding: 34px 0; }
   .offer h2, .sheet h2, .ticket h2 { font-size: 27px; }
   .offer .btn { padding: 0 34px; }

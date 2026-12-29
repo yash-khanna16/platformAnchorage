@@ -4,7 +4,8 @@ import type { texts } from "./texts.ts";
 export type Plan = keyof typeof texts.rooms.plans;
 export type PhotoOf = { photo: string; alt: string };
 
-export type RoomType = { id: string; name: string; facts: string; takes: number; photos: string[] };
+// `beds`: how many guests sleep in a bed, if the others get an extra mattress.
+export type RoomType = { id: string; name: string; facts: string; takes: number; beds?: number; photos: string[] };
 
 export type House = {
   name: string;
@@ -39,7 +40,8 @@ export type Start = {
   first: string; // the evening before, as long as it is still night
   last: string;
   full: string[];
-  types: (RoomType & { night: Record<Plan, number | null>; varies: boolean })[];
+  // What one room costs for a night: for one guest, for two, and so on. On some days it may differ.
+  types: (RoomType & { night: Record<Plan, number[]>; varies: boolean })[];
 };
 
 export type Search = { from: string; to: string; guests: number; rooms: number };
