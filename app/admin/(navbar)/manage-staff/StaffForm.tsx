@@ -9,6 +9,7 @@ import type { ReadyLink } from "./LinkDialog";
 
 type Props = {
   person?: Person; // without one, somebody new
+  asMain?: boolean; // the main owner also gives and takes full access
   onClose: () => void;
   onInvited?: (ready: ReadyLink) => void;
   onSaved?: (name: string) => void;
@@ -20,20 +21,20 @@ type Problems = { name?: string; ticks?: string; email?: string; all?: string };
 const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 const NOT_SAVED = "Not saved. Check the internet and try again.";
 
-export default function StaffForm({ person, onClose, onInvited, onSaved, onOutdated, onRenew }: Props) {
+export default function StaffForm({ person, asMain = false, onClose, onInvited, onSaved, onOutdated, onRenew }: Props) {
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
-  const [ticks, setTicks] = useState<string[]>(person?.access ?? []);
+  const [full, setFull] = useState(!!person?.access.includes("full"));
+  const [ticks, setTicks] = useState<string[]>(person?.access.filter((one) => one !== "full") ?? []);
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
   const box = useRef<HTMLFormElement>(null);
-  const isOwner = person?.access.includes("full");
 
   // Only after the first try, and gone as soon as it is right.
   const typed: Problems = {
     name: name.trim() ? undefined : "Enter a name.",
-    ticks: isOwner || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
+    ticks: full || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
     email: person || isEmail(email) ? undefined : email.trim() ? "This is not a full email address." : "Enter an email address.",
   };
   const wrong: Problems = tries > 0 ? { ...answered, ...Object.fromEntries(Object.entries(typed).filter(([, text]) => text)) } : {};
@@ -48,7 +49,8 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
       if (answer.reason === "taken") return { email: "This email already has a login." };
       return { all: answer.message ?? NOT_SAVED };
     }
-    const answer = await answerOf(changeStaff(person.email, { name, access: ticks }, { name: person.name, access: person.access }));
+    const access = person.you ? person.access : full ? ["full"] : ticks;
+    const answer = await answerOf(changeStaff(person.email, { name, access }, { name: person.name, access: person.access }));
     if (answer.ok) return onSaved?.(name.trim());
     if (answer.reason !== "changed" && answer.reason !== "gone") return { all: answer.message ?? NOT_SAVED };
     onOutdated?.();
@@ -99,11 +101,11 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
             <p className="break-words">{person.email}</p>
           </div>
         )}
-        {person && isOwner ? (
+        {person?.you ? (
           <div className="space-y-2">
             <Label>Access</Label>
             <Access person={person} />
-            <Small>Full access can&apos;t be given or taken away here.</Small>
+            <Small>You can&apos;t change your own access.</Small>
           </div>
         ) : (
           <div role="group" aria-label="Access">
@@ -113,22 +115,32 @@ export default function StaffForm({ person, onClose, onInvited, onSaved, onOutda
                 {wrong.ticks}
               </p>
             )}
-            <div className="mt-3 grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
-              {TICKS.map(({ key, name }) => (
+            {person && asMain && (
+              <div className="mt-3">
+                <Checkbox checked={full} onChange={() => setFull(!full)} {...about("Full access", "Everything, and Manage Staff.")} />
+                {!full && <Divider sx={{ my: "16px" }} />}
+              </div>
+            )}
+            {!full && (
+              <>
+                <div className="mt-3 grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
+                  {TICKS.map(({ key, name }) => (
+                    <Checkbox
+                      key={key}
+                      checked={ticks.includes(key)}
+                      onChange={() => tick(key)}
+                      {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
+                    />
+                  ))}
+                </div>
+                <Divider sx={{ my: "16px" }} />
                 <Checkbox
-                  key={key}
-                  checked={ticks.includes(key)}
-                  onChange={() => tick(key)}
-                  {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
+                  checked={ticks.includes("delete")}
+                  onChange={() => tick("delete")}
+                  {...about("Delete bookings and trips", "Asks for their own password each time.")}
                 />
-              ))}
-            </div>
-            <Divider sx={{ my: "16px" }} />
-            <Checkbox
-              checked={ticks.includes("delete")}
-              onChange={() => tick("delete")}
-              {...about("Delete bookings and trips", "Asks for their own password each time.")}
-            />
+              </>
+            )}
           </div>
         )}
         {!person && (
