@@ -15,7 +15,9 @@ export default function ThemeSwitch() {
       onClick={() => setDark(!dark)}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100"
     >
-      {dark ? <LightMode /> : <DarkMode />}
+      {/* The look of the page picks the icon, like the logo. React alone would show the moon until the page has started. */}
+      <DarkMode className="dark:!hidden" />
+      <LightMode className="!hidden dark:!block" />
     </button>
   );
 }

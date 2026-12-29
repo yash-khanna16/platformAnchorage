@@ -211,8 +211,9 @@
   }
 
   /* The filter and column panels of the tables write in blue, which needs a lighter blue than a
-     blue button does. */
-  :root[data-theme="dark"] .MuiDataGrid-panel {
+     blue button does. So do the ticks in the rows, because a chosen row turns blue as well. */
+  :root[data-theme="dark"] .MuiDataGrid-panel,
+  :root[data-theme="dark"] .MuiDataGrid-checkboxInput {
     --mui-palette-primary-main: #58a6ff;
   }
 }
