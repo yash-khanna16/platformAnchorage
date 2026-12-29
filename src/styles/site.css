@@ -146,6 +146,7 @@
 .fineprint a { padding: 8px 0; color: var(--ink); text-underline-offset: 3px; }
 .form > div:empty { display: none; }
 .bar { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin: 24px -20px -72px; padding: 12px 20px 14px; background: #fff; border-top: 1px solid var(--line); }
+html:has(.bar) { scroll-padding-bottom: 96px; } /* whoever goes from field to field with the keys sees the field, not the bar over it */
 .bar b { display: block; font-size: 19px; line-height: 1.25; font-weight: 600; }
 .bar .small { display: block; }
 

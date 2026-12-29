@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { api, Trouble } from "../api.ts";
 import { checkCode, cleanCode } from "../check.ts";
 import { Broken, Call, Note, Send, Waiting } from "../parts/bits.tsx";
@@ -127,12 +127,21 @@ function Ticket({ booking }: { booking: Booking }) {
   const photo = start.types.find(({ id }) => id === booking.type)?.photos[0];
   const coming = state === "confirmed";
   const here = coming || state === "inside";
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(state);
+  // What has become of the booking is said at the top.
+  useEffect(() => {
+    if (shown.current === state) return;
+    shown.current = state;
+    scrollTo(0, 0);
+    heading.current?.focus({ preventScroll: true });
+  }, [state]);
   return (
     <main class="wrap page">
       <div class="cols">
         <div>
           <div class="done">
-            <h1 tabIndex={-1}>{say.states[state](greeted(booking.name))}</h1>
+            <h1 tabIndex={-1} ref={heading}>{say.states[state](greeted(booking.name))}</h1>
             {coming && fresh && <p class="soft">{say.sent(booking.email)}</p>}
             {state === "cancelled" && <p class="soft">{say.nothingToPay}</p>}
           </div>
