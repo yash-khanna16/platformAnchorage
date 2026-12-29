@@ -13,6 +13,8 @@ import { Button, Input } from "@mui/joy";
 import { Email, Lock } from "@mui/icons-material";
 import { loginAdmin } from "@/app/actions/api";
 import { setAuthAdmin } from "@/app/actions/cookie";
+import logo from "@/app/assets/anchorage_logo1.png";
+import logoDark from "@/app/assets/anchorage_logo_dark.png";
 
 export default function Home() {
   const [email, setEmail] = useState<string>("");
@@ -54,7 +56,10 @@ export default function Home() {
             }}
             className="flex flex-col bg-white  rounded-3xl shadow-xl border max-[450px]:backdrop-blur-0 max-[450px]:rounded-none shadow-slate-400 dark:shadow-black p-6 items-center max-md:space-y-7 md:space-y-10 justify-start h-fit pt-16 pb-10 px-10 max-[450px]:w-[100%] max-[450px]:h-[100vh] w-[470px]  "
           >
-            {/* <Image height={130} className="-mb-4" src={logo} alt="logo" /> */}
+            <div className="-mb-4 h-20">
+              <img src={logo.src} alt="Anchorage" className="h-20 dark:hidden" />
+              <img src={logoDark.src} alt="Anchorage" className="hidden h-20 dark:block" />
+            </div>
             <div className="text-[32px] font-medium  ">Login</div>
             <div className="space-y-3 w-full">
               <FormControl className="space-y-2 w-full " error={error} >
