@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 
 // Two notes, twice. Made here, so there is no sound file to download.
 const NOTES = [
@@ -32,11 +31,12 @@ function chime(audio: AudioContext) {
 }
 
 // Plays when an order starts asking to be accepted: when it comes in, and when it comes
-// back after someone closed its popup.
+// back after someone closed its popup. Also when a guest asks from the buffet. `asking` are
+// the ids of all that wait now.
 //
 // Browsers keep a page silent until someone has clicked or typed on it. Returns true while
 // that click is still missing, so that the screen can ask for it.
-export function useNewOrderSound(asking: OrderType[]) {
+export function useNewOrderSound(asking: string[]) {
   const audio = useRef<AudioContext | null>(null);
   const before = useRef(new Set<string>());
   const [needsClick, setNeedsClick] = useState(false);
@@ -85,8 +85,8 @@ export function useNewOrderSound(asking: OrderType[]) {
   }, []);
 
   useEffect(() => {
-    const isNew = asking.some((order) => !before.current.has(order.order_id));
-    before.current = new Set(asking.map((order) => order.order_id));
+    const isNew = asking.some((id) => !before.current.has(id));
+    before.current = new Set(asking);
     // While silent, notes would wait and all play at the next click. Skip them instead.
     if (isNew && audio.current?.state === "running") chime(audio.current);
   }, [asking]);

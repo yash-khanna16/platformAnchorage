@@ -6,6 +6,7 @@
 // again, so an order that came in meanwhile still shows.
 import { io, Socket } from "socket.io-client";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { MEALS_CHANGED } from "@/app/lib/meals";
 import { MealIds } from "./rules";
 
 export type Snapshot = {
@@ -100,8 +101,10 @@ export function startOrderFeed(tell: { orders: (snapshot: Snapshot) => void; lin
       rings = true;
       report();
       ask();
+      mealsChanged(); // perhaps, while it could not ring
     });
     socket.on("orders_changed", ask);
+    socket.on("meals_changed", mealsChanged);
     socket.on("disconnect", (reason) => {
       lost();
       if (reason === "io server disconnect") socket?.connect();
@@ -115,6 +118,9 @@ export function startOrderFeed(tell: { orders: (snapshot: Snapshot) => void; lin
       }
     });
   }
+
+  // The meal list hangs on the same bell, see app/lib/meals.ts.
+  const mealsChanged = () => window.dispatchEvent(new Event(MEALS_CHANGED));
 
   function lost() {
     if (!rings) return;

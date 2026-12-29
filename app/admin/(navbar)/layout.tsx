@@ -1,5 +1,6 @@
 import React from "react";
 import Navbar from "../Navbar";
+import { MealNewsProvider } from "@/app/components/meals/MealNewsProvider";
 import { LiveOrdersProvider } from "@/app/components/orders/LiveOrdersProvider";
 import LinkTrouble from "@/app/components/orders/LinkTrouble";
 import OrderAlerts from "@/app/components/orders/OrderAlerts";
@@ -14,7 +15,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </section>
-      <OrderAlerts />
+      <MealNewsProvider>
+        <OrderAlerts />
+      </MealNewsProvider>
     </LiveOrdersProvider>
   );
 }

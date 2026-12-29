@@ -1060,6 +1060,8 @@ export async function deleteMovementByMovementId(
     throw error;
   }
 }
+// Only for a Manage Meals page that was opened before the daily list went live: it shows the saved
+// numbers again when it can't save. Can go some weeks after that release.
 export async function fetchMealsByDate(token: string, date: string) {
   try {
     const secret = await loadConfig();
@@ -1082,43 +1084,6 @@ export async function fetchMealsByDate(token: string, date: string) {
   }
 }
 
-export async function updateMeals(
-  token: string,
-  body: {
-    booking_id: string;
-    date: string;
-    breakfast_veg: number;
-    breakfast_nonveg: number;
-    lunch_veg: number;
-    lunch_nonveg: number;
-    dinner_veg: number;
-    dinner_nonveg: number;
-  }[]
-) {
-  try {
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/updateMeals`, {
-      method: "post",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-      },
-      body: JSON.stringify(body),
-      cache: "no-cache",
-    });
-    // console.log("res: ", response);
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      console.log("error updating meals ", data);
-      throw new Error("Internal Server Error!");
-    }
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
 export async function fetchMealsByBookingId(token: string, bookingId: string) {
   try {
     const secret = await loadConfig();
