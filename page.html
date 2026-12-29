@@ -18,7 +18,16 @@ else bar=el('bar',document.body,'position:fixed;left:0;right:0;top:0;z-index:50'
 if(q.get('tabs'))el('tabs').textContent='Food   Essentials   My stay   Orders';if(q.get('toast'))el('toast').textContent='Kitchen not informed';
 function snow(p,ex,top){const c=document.createElement('canvas');p.append(c);const w=p.clientWidth,H=p.clientHeight;c.width=w*2;c.height=H*2;c.style.width=w+'px';c.style.height=H+'px';const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#4a90e2';
  for(let i=0;i<H;i+=11){x.beginPath();x.arc((i*97)%w,i,3,0,7);x.fill()}x.beginPath();x.moveTo(0,H);for(let i=0;i<=w;i+=4)x.lineTo(i,H-22-6*Math.sin(i/30));x.lineTo(w,H);x.fillStyle='#9cc3ec';x.fill()}
-if(v=='live')snow(el('',document.body,'position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none'));
+// probe=<kind>: a red strip from 62 px above the top of the page area, a green one below its end
+const P=q.get('probe'),strip='position:absolute;left:0;width:45%;top:calc(20% - 62px);height:62px;background:red',down='position:absolute;left:0;width:45%;bottom:-98px;height:98px;background:#0a0';
+if(P=='nest'||P=='nest-iso'){const t=el('tall',el('nest',document.body,'z-index:60;'+(P=='nest-iso'?'will-change:auto;backface-visibility:hidden':'')));el('',t,strip);el('',t,down)}
+if(P=='nest-high'){const n=el('nest',document.body,'z-index:60;height:3000px;pointer-events:none'),t=el('tall',n);el('',t,strip);el('',t,down)}
+if(P=='nest-3d'){const t=el('tall',el('nest',document.body,'z-index:60'),'transform:translateZ(0)');el('',t,strip);el('',t,down)}
+if(P=='flow'){const t=el('',document.body,'position:absolute;left:0;top:268px;width:45%;height:62px;background:red;z-index:60')}
+if(P=='abs'){const t=el('',document.body,'position:absolute;left:0;top:-62px;width:45%;height:62px;background:red;z-index:60')}
+if(h=='none')bar.style.position='absolute',bar.style.left='50%';
+const late=f=>q.get('late')?setTimeout(f,1200):f();
+if(v=='live')late(()=>snow(el('',document.body,'position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none')));
 if(v=='tall')snow(el('',el('tall',document.body,'z-index:55'),'position:absolute;left:0;right:0;top:20%;bottom:0;overflow:hidden'));
 if(v=='nest'){const t=el('tall',el('nest',document.body,'z-index:55'));snow(el('',t,'position:absolute;left:0;right:0;top:calc(20% - 70px);bottom:'+(q.get('down')||-90)+'px;overflow:hidden'))}
 if(q.get('y'))setTimeout(()=>scrollTo(0,+q.get('y')),700);
