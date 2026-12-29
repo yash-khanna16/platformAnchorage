@@ -90,7 +90,8 @@ function Navbar() {
         <Logo />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
       </div>
-      <div className="text-sm space-y-2 w-full px-2 max-lg:hidden">
+      {/* On a low window the entries move together, so that the last ones stay in view. */}
+      <div className="flex flex-col gap-[clamp(0px,calc((100vh-820px)/20),8px)] text-sm w-full px-2 max-lg:hidden">
         {PAGES.map(({ route, name, needs }) => (
           <Link
             href={`/admin/${route}`}
