@@ -156,7 +156,7 @@ function createMover(track: Element, width: number, passed: number) {
 
   return {
     press(event: PointerEvent) {
-      if (event.button !== 0) return;
+      if (event.button !== 0 || event.ctrlKey) return; // that opens the browser's own menu, and it never says when it is let go
       cancelAnimationFrame(rolling);
       rolling = 0;
       finger = { id: event.pointerId, x: event.clientX, time: event.timeStamp, speed: 0 };

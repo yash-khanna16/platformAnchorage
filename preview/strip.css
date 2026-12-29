@@ -3,3 +3,5 @@
 .strip select { max-width: 100%; min-height: 32px; padding: 0 4px; border: 1px solid #A98A4B; border-radius: 3px; background: #fff; font-size: 14px; }
 #app { position: relative; }
 @media (min-width: 760px) { .strip { padding-inline: 40px; } }
+/* The strip takes some height, and the logos should be on the first screen here too. */
+@media (min-width: 760px) { .hero { min-height: clamp(560px, calc(100vh - 250px), 700px); } }
