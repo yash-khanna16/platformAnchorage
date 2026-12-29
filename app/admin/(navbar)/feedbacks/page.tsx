@@ -203,11 +203,11 @@ function Feedback() {
           ))}
         </select>
       </div>
-      <div className="space-y-3 lg:hidden">
+      <div className="space-y-3 break-words lg:hidden">
         {shown.map((f, i) => (
           <div key={f.rated ?? i} className="rounded-xl border bg-white p-4">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <div className="font-semibold">{f.name}</div>
                 <div className="text-sm text-gray-500">Room {f.room} · {f.type}{f.order_id ? ` ${f.order_id}` : ""}</div>
               </div>
@@ -237,7 +237,7 @@ function Feedback() {
                 <td><div className="p-2 text-gray-600">{f.date}</div></td>
                 <td><div className="p-1">{stars(f)}</div></td>
                 <td>
-                  <div className="p-2">
+                  <div className="break-words p-2">
                     {f.comment}
                     <FollowUp feedback={f} onMark={(done) => mark(f, done)} />
                   </div>
