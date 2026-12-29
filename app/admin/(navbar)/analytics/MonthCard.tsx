@@ -8,10 +8,10 @@ import { CurrencyRupee, MeetingRoom, RamenDining, Restaurant, RoomOutlined } fro
 export type iconsType = "ROOM" | "MEAL" | "BREAKFAST" | "PROFIT";
 
 export const ICONS_MAP = new Map<iconsType, any>([
-  ["ROOM", <MeetingRoom className="text-[#4754cf] scale-125 " key={1} />],
-  ["MEAL", <RamenDining className="text-[#d3a122] scale-125 " key={2} />],
-  ["BREAKFAST", <Restaurant className="text-[#2497ea] scale-125 " key={3} />],
-  ["PROFIT", <CurrencyRupee className="text-[#197a26] scale-125 " key={4} />],
+  ["ROOM", <MeetingRoom className="text-room scale-125 " key={1} />],
+  ["MEAL", <RamenDining className="text-meal scale-125 " key={2} />],
+  ["BREAKFAST", <Restaurant className="text-breakfast scale-125 " key={3} />],
+  ["PROFIT", <CurrencyRupee className="text-profit scale-125 " key={4} />],
 ]);
 
 function MonthCard({
@@ -36,7 +36,7 @@ function MonthCard({
   return (
     <>
       {loading && (
-        <div className="w-full shadow-md flex animate-pulse  rounded-xl border">
+        <div className="w-full shadow-md flex animate-pulse  rounded-xl border bg-white">
           <>
             <div className=" w-1/5   h-[200px]">
               <div
@@ -59,13 +59,13 @@ function MonthCard({
         </div>
       )}
         {!loading && (
-      <div className="w-full shadow-md flex  rounded-xl border">
+      <div className="w-full shadow-md flex  rounded-xl border bg-white">
           <>
             <div className=" w-1/5   h-[200px]">
               <div
-                className={`w-[50px] ml-auto my-10  h-[50px] ${icon === "ROOM" && "bg-[#e3e6ff]"} ${
-                  icon === "MEAL" && "bg-[#ffe9cc]"
-                } ${icon === "BREAKFAST" && "bg-[#cfebff]"}  ${icon === "PROFIT" && "bg-[#c8ffd8]"} rounded-full flex justify-center items-center`}
+                className={`w-[50px] ml-auto my-10  h-[50px] ${icon === "ROOM" && "bg-tint-room"} ${
+                  icon === "MEAL" && "bg-tint-meal"
+                } ${icon === "BREAKFAST" && "bg-tint-breakfast"}  ${icon === "PROFIT" && "bg-tint-profit"} rounded-full flex justify-center items-center`}
               >
                 {ICONS_MAP.get(icon)}
               </div>
@@ -89,18 +89,18 @@ function MonthCard({
                           viewBox="0 0 16 16"
                         >
                           <path
-                            fill={thisMonth < prevMonth ? "#cd3e3e" : "#27c29d"}
+                            fill={thisMonth < prevMonth ? "rgb(var(--text-down))" : "rgb(var(--text-up))"}
                             fillRule="evenodd"
                             d="M7.022 1.566a1.13 1.13 0 0 1 1.96 0l6.857 11.667c.457.778-.092 1.767-.98 1.767H1.144c-.889 0-1.437-.99-.98-1.767z"
                           />
                         </svg>
                         {thisMonth > prevMonth && (
-                          <div className="text-[#27c29d] ">
+                          <div className="text-up ">
                             {prevMonth === 0 ? "+100%" : `+${(((thisMonth - prevMonth) / prevMonth) * 100).toFixed(2)} %`}
                           </div>
                         )}
                         {thisMonth < prevMonth && (
-                          <div className="text-[#cd3e3e] ">
+                          <div className="text-down ">
                             {prevMonth === 0 ? "-100%" : `${(((thisMonth - prevMonth) / prevMonth) * 100).toFixed(2)} %`}
                           </div>
                         )}

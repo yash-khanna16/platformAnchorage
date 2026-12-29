@@ -94,7 +94,7 @@ export default function OrderAlerts() {
           <div>
             <Info /> {message}
           </div>
-          <div onClick={() => setMessageOpen(false)} className="cursor-pointer hover:bg-[#f3eded]">
+          <div onClick={() => setMessageOpen(false)} className="cursor-pointer hover:bg-close-hover">
             <Close />
           </div>
         </div>
@@ -170,7 +170,7 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
         )}
       </DialogTitle>
       <DialogContent>
-        <div className="p-2 px-6 max-sm:px-3 border rounded-md text-[#7a7a7a]">
+        <div className="p-2 px-6 max-sm:px-3 border rounded-md text-order-quiet">
           <div className="w-full items-center my-2 font-medium justify-between text-md flex flex-wrap gap-2">
             <div className="flex items-center gap-x-2">
               <div>Order No: {order.order_id}</div>
@@ -178,7 +178,7 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
             </div>
             {order.guest_name && <div>Order by {order.guest_name}</div>}
           </div>
-          <div className="w-full text-[#636363] border-t py-2 my-2">
+          <div className="w-full text-order-text border-t py-2 my-2">
             <OrderItems order={order} scroll />
           </div>
           {isMealOrder(order, mealIds) && order.delay > 0 && <div className="my-2 px-2 font-medium">Meal Scheduled for {dayAndTime(dueAt(order))}</div>}

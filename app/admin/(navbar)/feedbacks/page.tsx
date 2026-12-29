@@ -124,8 +124,8 @@ function Feedback() {
           title="Anchorage"
           rating={averageAnchorage}
           selected={selectedType === "Anchorage"}
-          icon={<MeetingRoom className="text-[#4754cf] scale-125" />}
-          color="#e3e6ff"
+          icon={<MeetingRoom className="text-room scale-125" />}
+          color="rgb(var(--bg-tint-room))"
           onClick={() => handleCardClick("Anchorage")} // Handle click
         />
         <RatingCard
@@ -133,8 +133,8 @@ function Feedback() {
           title="Orders"
           rating={orderAverage}
           selected={selectedType === "Orders"}
-          icon={<RamenDining className="text-[#d3a122] scale-125" />}
-          color="#ffe9cc"
+          icon={<RamenDining className="text-meal scale-125" />}
+          color="rgb(var(--bg-tint-meal))"
           onClick={() => handleCardClick("Orders")} // Handle click
         />
         <RatingCard
@@ -142,8 +142,8 @@ function Feedback() {
           title="App Experience"
           rating={expAverage}
           selected={selectedType === "App Experience"}
-          icon={<Dashboard className="text-[#b8453d] scale-125" />}
-          color="#ffc8bc"
+          icon={<Dashboard className="text-app scale-125" />}
+          color="rgb(var(--bg-tint-app))"
           onClick={() => handleCardClick("App Experience")} // Handle click
         />
         <RatingCard
@@ -151,8 +151,8 @@ function Feedback() {
           title="Timeline"
           rating={timelineAverage}
           selected={selectedType === "Timeline"}
-          icon={<EventAvailable className="text-[#6a46eb] scale-125" />}
-          color="#ddddf8"
+          icon={<EventAvailable className="text-timeline scale-125" />}
+          color="rgb(var(--bg-tint-timeline))"
           onClick={() => handleCardClick("Timeline")} // Handle click
         />
       </div>

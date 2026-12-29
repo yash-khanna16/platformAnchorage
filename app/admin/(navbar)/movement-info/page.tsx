@@ -354,7 +354,7 @@ function Movement() {
         }}
       >
         <Info /> {message}{" "}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>{" "}
       </Snackbar>

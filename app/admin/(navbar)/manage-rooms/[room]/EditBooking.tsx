@@ -365,7 +365,7 @@ function EditBooking({
     >
       <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Name</FormLabel>
+          <FormLabel className="text-ink font-medium">Name</FormLabel>
           <Input
             name="name"
             value={formData.name}
@@ -464,7 +464,7 @@ function EditBooking({
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Company Name</FormLabel>
+          <FormLabel className="text-ink font-medium">Company Name</FormLabel>
           <Input
             value={formData.companyName}
             name="companyName"
@@ -512,7 +512,7 @@ function EditBooking({
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Remarks</FormLabel>
+          <FormLabel className="text-ink font-medium">Remarks</FormLabel>
           <Input
             value={formData.remarks}
             name="remarks"
@@ -789,7 +789,7 @@ function EditBooking({
       >
         {" "}
         <Info /> {message}{" "}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>{" "}
       </Snackbar>

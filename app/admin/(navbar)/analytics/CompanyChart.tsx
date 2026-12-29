@@ -44,7 +44,7 @@ function CompanyChart({
       aria-sort={sortBy === measure ? "descending" : undefined}
     >
       <button
-        className={`whitespace-nowrap py-2 pl-4 ${sortBy === measure ? "text-[#353738]" : "text-gray-500 hover:text-[#353738]"}`}
+        className={`whitespace-nowrap py-2 pl-4 ${sortBy === measure ? "text-[#353738] dark:text-gray-900" : "text-gray-500 hover:text-[#353738] dark:hover:text-gray-900"}`}
         onClick={() => setSortBy(measure)}
       >
         {label}
@@ -64,7 +64,7 @@ function CompanyChart({
   );
 
   return (
-    <div className="h-full flex flex-col text-[#353738]">
+    <div className="h-full flex flex-col text-[#353738] dark:text-gray-900">
       <div className="text-lg max-xl:text-center w-full font-bold capitalize">{title}</div>
       <div className="text-sm text-gray-500 max-xl:text-center">{period(graphType, today)}</div>
       {rows.length === 0 && (

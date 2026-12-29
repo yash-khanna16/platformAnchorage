@@ -30,16 +30,16 @@ function Card({
   const [deleteFailed, setDeleteFailed] = useState(false);
   const colors = {
     free_item: {
-      background: "#f0fdf4",
-      text: "#16a34a",
+      background: "rgb(var(--bg-green-50))",
+      text: "rgb(var(--text-green-600))",
     },
     flat_discount: {
-      background: "#f5f3ff",
-      text: "#7c3aed",
+      background: "rgb(var(--bg-coupon-flat))",
+      text: "rgb(var(--text-coupon-flat))",
     },
     percentage_discount: {
-      background: "#f0f9ff",
-      text: "#0284c7",
+      background: "rgb(var(--bg-coupon-percent))",
+      text: "rgb(var(--text-coupon-percent))",
     },
   };
 
@@ -62,7 +62,7 @@ function Card({
         setOpenModifyModal(true);
       }}
       className={`border ${
-        coupon.is_active === false && "grayscale"
+        coupon.is_active === false && "grayscale dark:grayscale-0 dark:[&>*]:grayscale"
       }  w-[400px] h-[200px]  rounded-2xl cursor-pointer  hover:shadow-xl shadow-md transition-all duration-500 bg-white relative`}
     >
       <div

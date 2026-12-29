@@ -165,12 +165,12 @@ function Room() {
             onClick={() => {
               router.push("/admin/manage-rooms");
             }}
-            className="text-[#637587] cursor-pointer hover:underline"
+            className="text-link-quiet cursor-pointer hover:underline"
           >
             Rooms
           </div>
           <div>/</div>
-          <div className="text-[#121417]"> {room} </div>
+          <div className="text-[#121417] dark:text-gray-900"> {room} </div>
         </div>
         <NewBooking setReload={setReload} reload={reload} />
         <Reservations

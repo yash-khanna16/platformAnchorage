@@ -226,7 +226,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
       <div className="text-3xl font-semibold mb-6">New Booking</div>
       <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Name</FormLabel>
+          <FormLabel className="text-ink font-medium">Name</FormLabel>
           <Input
             name="name"
             value={formData.name}
@@ -336,7 +336,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Company Name</FormLabel>
+          <FormLabel className="text-ink font-medium">Company Name</FormLabel>
           <Input
             value={formData.companyName}
             name="companyName"
@@ -363,7 +363,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
-          <FormLabel className="text-[#0D141C] font-medium">Remarks</FormLabel>
+          <FormLabel className="text-ink font-medium">Remarks</FormLabel>
           <Input value={formData.remarks} name="remarks" onChange={handleChange} fullWidth size="lg" placeholder="Remarks" />
         </FormControl>
 
@@ -527,7 +527,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
       >
         {" "}
         <Warning /> {message}{" "}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>{" "}
       </Snackbar>

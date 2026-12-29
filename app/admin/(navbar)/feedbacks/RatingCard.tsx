@@ -45,7 +45,7 @@ function RatingCard({
   return (
     <div
       onClick={handleClick}
-      className={`${selected && 'bg-blue-50'} relative min-w-[300px] cursor-pointer max-lg:w-full w-1/4 shadow-md flex rounded-xl border overflow-hidden`} // Added overflow-hidden
+      className={`${selected ? 'bg-blue-50' : 'bg-white'} relative min-w-[300px] cursor-pointer max-lg:w-full w-1/4 shadow-md flex rounded-xl border overflow-hidden`} // Added overflow-hidden
     >
       {rippleStyle && (
         <span
@@ -56,7 +56,7 @@ function RatingCard({
             width: '100px', // Fixed size for ripple
             height: '100px',
             borderRadius: '50%', // Make the ripple circular
-            backgroundColor: 'rgba(0, 0, 0, 0.15)', // Adjust color for visibility
+            backgroundColor: 'rgb(var(--text-black) / 0.15)', // Adjust color for visibility
             transform: 'scale(0)', // Start scaled down
             animation: 'ripple-animation 0.4s linear forwards', // Use animation
           }}

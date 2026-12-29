@@ -72,7 +72,7 @@ export function FinishedOrderCard({ order }: { order: OrderType }) {
   return (
     <Card order={order} status={delivered ? "Accepted" : "Never accepted"} grey>
       {delivered && (
-        <div className="md:ml-6 my-2 font-medium text-white bg-[#538cee] rounded-2xl py-4 text-center">Delivered</div>
+        <div className="md:ml-6 my-2 font-medium text-white bg-order-bar rounded-2xl py-4 text-center">Delivered</div>
       )}
     </Card>
   );
@@ -91,7 +91,7 @@ function Card({ order, status, note, grey, children }: CardProps) {
   return (
     <div
       data-order={order.order_id}
-      className={`w-full border relative max-md:flex-col text-[#636363] flex shadow-md px-6 py-8 font-medium rounded-3xl ${grey ? "grayscale-[90%]" : ""}`}
+      className={`w-full border bg-white relative max-md:flex-col text-order-text flex shadow-md px-6 py-8 font-medium rounded-3xl ${grey ? "grayscale-[90%] dark:grayscale-0 dark:[&>*]:grayscale-[90%]" : ""}`}
     >
       <div className="w-2/5 max-md:w-full pr-3 md:border-r border-dashed flex flex-col">
         <div className="space-y-2 border-b pb-5">
@@ -104,19 +104,19 @@ function Card({ order, status, note, grey, children }: CardProps) {
               </Alert>
             )}
           </div>
-          <div className="text-lg text-[#636363]">ORDER NO: {order.order_id}</div>
+          <div className="text-lg text-order-text">ORDER NO: {order.order_id}</div>
           {order.guest_name && (
-            <div className="text-[#7c7c7c] my-2 font-semibold">
+            <div className="text-order-title my-2 font-semibold">
               {order.guest_name}
               {"'s"} Order
             </div>
           )}
         </div>
-        <div className="text-[#7a7a7a] my-2 items-center gap-x-2 flex text-sm">
+        <div className="text-order-quiet my-2 items-center gap-x-2 flex text-sm">
           {ICONS[status]}
           <div>{status}</div>
         </div>
-        {order.remarks && <div className="my-3 border w-fit text-[#7a7a7a] text-sm px-2 py-1 bg-slate-100 rounded-md">Instructions: {order.remarks}</div>}
+        {order.remarks && <div className="my-3 border w-fit text-order-quiet text-sm px-2 py-1 bg-slate-100 rounded-md">Instructions: {order.remarks}</div>}
         <div className="text-xs font-semibold mt-auto max-md:my-3">
           {placed.toLocaleDateString()} {placed.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}
         </div>
@@ -136,8 +136,8 @@ function TimeLeft({ order }: { order: OrderType }) {
   const left = Math.max(dueAt(order) - time, 0);
   const share = left / Math.max(dueAt(order) - placedAt(order), 1);
   return (
-    <div className="md:ml-6 my-2 h-[56px] relative overflow-hidden rounded-2xl bg-[#538cee] text-white text-center">
-      <div className="absolute inset-y-0 left-0 bg-[#256fef]" style={{ width: `${share * 100}%` }} />
+    <div className="md:ml-6 my-2 h-[56px] relative overflow-hidden rounded-2xl bg-order-bar text-white text-center">
+      <div className="absolute inset-y-0 left-0 bg-order-bar-done" style={{ width: `${share * 100}%` }} />
       <div className="relative py-4">{left > 0 ? `Order Ready (${countdown(left)})` : "Order Expired"}</div>
     </div>
   );

@@ -809,7 +809,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       <form onSubmit={submitForm}>
         <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Pick Up Location</FormLabel>
+            <FormLabel className="text-ink font-medium">Pick Up Location</FormLabel>
             <Input
               name="pickup_location"
               onChange={handleChange}
@@ -821,7 +821,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             />
           </FormControl>
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Drop Location</FormLabel>
+            <FormLabel className="text-ink font-medium">Drop Location</FormLabel>
             <Input
               name="drop_location"
               onChange={handleChange}
@@ -834,7 +834,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </FormControl>
 
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Pick Up Date</FormLabel>
+            <FormLabel className="text-ink font-medium">Pick Up Date</FormLabel>
             <Input
               required
               type="date"
@@ -846,7 +846,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             />
           </FormControl>
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Pick Up Time</FormLabel>
+            <FormLabel className="text-ink font-medium">Pick Up Time</FormLabel>
             <Input
               required
               type="time"
@@ -859,7 +859,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </FormControl>
 
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Return Date</FormLabel>
+            <FormLabel className="text-ink font-medium">Return Date</FormLabel>
             <Input
               required
               type="date"
@@ -878,7 +878,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             )}
           </FormControl>
           <FormControl size="lg" className="my-1">
-            <FormLabel className="text-[#0D141C] font-medium">Expected Return Time</FormLabel>
+            <FormLabel className="text-ink font-medium">Expected Return Time</FormLabel>
             <Input
               required
               type="time"
@@ -990,7 +990,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             },
             index
           ) => (
-            <div key={index} className="relative border-2 p-5 rounded-lg my-3">
+            <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
               <div
                 onClick={(event) => {
                   event.stopPropagation();
@@ -1003,7 +1003,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               </div>
               <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
                 <FormControl size="lg" className="my-1">
-                  <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                  <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                   <Input
                     name="name"
                     value={data.name}
@@ -1017,7 +1017,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 ">
-                  <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                  <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                   <Input
                     fullWidth
                     name="phone"
@@ -1033,7 +1033,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 </FormControl>
 
                 <FormControl size="lg" className="my-1 ">
-                  <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                  <FormLabel className="text-ink font-medium">Company</FormLabel>
                   <Input
                     name="company"
                     disabled={!data.external_booking}
@@ -1047,7 +1047,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 ">
-                  <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                  <FormLabel className="text-ink font-medium">Rank</FormLabel>
                   <Input
                     name="rank"
                     disabled={!data.external_booking}
@@ -1061,7 +1061,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1">
-                  <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                  <FormLabel className="text-ink font-medium">Remark</FormLabel>
                   <Input
                     name="remark"
                     value={data.remark}
@@ -1078,7 +1078,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           )
         )}
         {selectedPassenger.map((data: GuestType, index) => (
-          <div key={index} className="relative border-2 p-5 rounded-lg my-3">
+          <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
             <div
               onClick={(event) => {
                 event.stopPropagation();
@@ -1091,11 +1091,11 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             </div>
             <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                 <Input name="passangerName" value={data.name} fullWidth size="lg" disabled />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                 <Input
                   fullWidth
                   name="phoneNumber"
@@ -1107,7 +1107,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               </FormControl>
 
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                <FormLabel className="text-ink font-medium">Company</FormLabel>
                 <Input
                   name="company"
                   value={data.company}
@@ -1118,7 +1118,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                <FormLabel className="text-ink font-medium">Rank</FormLabel>
                 <Input
                   name="rank"
                   value={data.rank || ""}
@@ -1129,7 +1129,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                <FormLabel className="text-ink font-medium">Remark</FormLabel>
                 <Input
                   name="remark"
                   value={data.remark}
@@ -1145,7 +1145,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </div>
         ))}
         {manualPassenger.map((data: PassengerType, index) => (
-          <div key={index} className="relative border-2 p-5 rounded-lg my-3">
+          <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
             <div
               onClick={(event) => {
                 event.stopPropagation();
@@ -1158,7 +1158,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             </div>
             <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                 <Input
                   name="passangerName"
                   value={data.name}
@@ -1169,7 +1169,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                 <Input
                   required
                   fullWidth
@@ -1182,7 +1182,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               </FormControl>
 
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                <FormLabel className="text-ink font-medium">Company</FormLabel>
                 <Input
                   name="Pick Up"
                   onChange={handleChange}
@@ -1195,7 +1195,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                <FormLabel className="text-ink font-medium">Rank</FormLabel>
                 <Input
                   name="rank"
                   onChange={handleChange}
@@ -1208,7 +1208,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
-                <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                <FormLabel className="text-ink font-medium">Remark</FormLabel>
                 <Input
                   name="Pick Up"
                   onChange={handleChange}
@@ -1261,7 +1261,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             </Typography>
             <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Passenger Name</FormLabel>
+                <FormLabel className="text-ink font-medium">Passenger Name</FormLabel>
                 <Input
                   name="name" // Ensure this matches the state property
                   value={passengerDetails.name}
@@ -1280,7 +1280,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               </FormControl>
 
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Phone Number</FormLabel>
+                <FormLabel className="text-ink font-medium">Phone Number</FormLabel>
                 <Input
                   name="phoneNumber" // Ensure this matches the state property
                   value={passengerDetails.phoneNumber}
@@ -1299,7 +1299,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 )}
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Company</FormLabel>
+                <FormLabel className="text-ink font-medium">Company</FormLabel>
                 <Input
                   name="company" // Ensure this matches the state property
                   value={passengerDetails.company}
@@ -1311,7 +1311,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Rank</FormLabel>
+                <FormLabel className="text-ink font-medium">Rank</FormLabel>
                 <Input
                   name="rank" // Ensure this matches the state property
                   value={passengerDetails.rank}
@@ -1323,7 +1323,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
-                <FormLabel className="text-[#0D141C] font-medium">Remark</FormLabel>
+                <FormLabel className="text-ink font-medium">Remark</FormLabel>
                 <Input
                   name="remark" // Ensure this matches the state property
                   value={passengerDetails.remark}

@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light and dark. The colours are in app/theme, see tailwind.config.ts.
+   ":root body" also wins from the colours of Next's own "not found" and crash pages. */
+:root body {
+  @apply bg-page text-black;
+}
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  /* Plain fields: the browser's own dark grey does not match. Any class still wins. */
+  :where([data-theme="dark"]) :where(input:not([type]), input[type="text"], textarea) {
+    background-color: rgb(var(--bg-white));
+  }
+}
+
 @layer utilities {
     .col-1fr {
       grid-template-columns: repeat(1, minmax(0, 1fr));
@@ -25,16 +40,19 @@
   background: #888
 } */
 ::-webkit-scrollbar-track-piece {
-  background: #eee
+  @apply bg-plate;
 } 
 ::-webkit-scrollbar-thumb {
   background: #ccc
+}
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #4d5866;
 } 
 
 .ripple {
   position: absolute;
   border-radius: 50%;
-  background-color: rgba(0, 0, 0, 0.15);
+  background-color: rgb(var(--text-black) / 0.15);
   transform: scale(0);
   animation: ripple-animation 0.6s linear forwards;
   -webkit-animation: ripple-animation 0.4s linear forwards;

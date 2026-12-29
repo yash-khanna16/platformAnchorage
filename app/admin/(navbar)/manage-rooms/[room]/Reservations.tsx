@@ -282,7 +282,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         sortable: columnName === "status" ? true : undefined,
         sortComparator: columnName === "status" ? customSortComparator : undefined,
         renderHeader: (params: GridColumnHeaderParams) => (
-          <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+          <span className="text-ink font-semibold pl-3">{headers[index]}</span>
         ),
         renderCell: (params: any) => {
           return (
@@ -334,7 +334,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         sortable: columnName === "status" ? true : undefined,
         sortComparator: columnName === "status" ? customSortComparator : undefined,
         renderHeader: (params: GridColumnHeaderParams) => (
-          <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+          <span className="text-ink font-semibold pl-3">{headers[index]}</span>
         ),
         renderCell: (params: any) => {
           return (
@@ -370,7 +370,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         width: columnName === "time" ? 150 : 300,
 
         renderHeader: (params: GridColumnHeaderParams) => (
-          <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+          <span className="text-ink font-semibold pl-3">{headers[index]}</span>
         ),
         renderCell: (params: any) => {
           return (
@@ -417,7 +417,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             ? 100
             : 160,
         renderHeader: (params: GridColumnHeaderParams) => (
-          <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+          <span className="text-ink font-semibold pl-3">{headers[index]}</span>
         ),
         renderCell: (params: any) => {
           return (
@@ -452,7 +452,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         width: 180,
         renderHeader: (params: GridColumnHeaderParams) => (
           <span
-            className="text-[#0D141C] font-semibold pl-3 text-center"
+            className="text-ink font-semibold pl-3 text-center"
             style={{ display: "block", width: "100%" }}
           >
             Actions
@@ -560,7 +560,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         sortable: columnName === "status" ? true : undefined,
         sortComparator: columnName === "status" ? customSortComparator : undefined,
         renderHeader: (params: GridColumnHeaderParams) => (
-          <span className="text-[#0D141C] font-semibold pl-3">{headers[index]}</span>
+          <span className="text-ink font-semibold pl-3">{headers[index]}</span>
         ),
         renderCell: (params: any) => {
           return (
@@ -595,7 +595,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         width: 200,
         renderHeader: (params: GridColumnHeaderParams) => (
           <span
-            className="text-[#0D141C] font-semibold pl-3 text-center"
+            className="text-ink font-semibold pl-3 text-center"
             style={{ display: "block", width: "100%" }}
           >
             Actions
@@ -898,7 +898,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                       position: "sticky",
                       top: 0,
                       zIndex: 1,
-                      backgroundColor: "white",
+                      backgroundColor: "rgb(var(--bg-white))",
                     },
                   }}
                 />
@@ -933,7 +933,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                           position: "sticky",
                           top: 0,
                           zIndex: 1,
-                          backgroundColor: "white",
+                          backgroundColor: "rgb(var(--bg-white))",
                         },
                       }}
                     />
@@ -980,7 +980,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                           position: "sticky",
                           top: 0,
                           zIndex: 1,
-                          backgroundColor: "white",
+                          backgroundColor: "rgb(var(--bg-white))",
                         },
                       }}
                     />
@@ -1075,7 +1075,7 @@ const Reservations: React.FC<ReservationsProps> = ({
       >
         {" "}
         <Info /> {message}
-        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-[#f3eded]">
+        <span onClick={() => setAlert(false)} className="cursor-pointer hover:bg-close-hover">
           <Close />
         </span>
       </Snackbar>
