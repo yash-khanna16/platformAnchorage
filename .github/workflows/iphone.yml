@@ -4,8 +4,8 @@ permissions: { contents: write }
 jobs:
   look:
     if: "!contains(github.event.head_commit.message, 'pictures')"
-    strategy: { fail-fast: false, matrix: { os: [macos-latest] } }
-    runs-on: ${{ matrix.os }}
+    strategy: { fail-fast: false, matrix: { os: [air, e, pro] } }
+    runs-on: macos-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
