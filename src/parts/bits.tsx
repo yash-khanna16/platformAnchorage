@@ -50,9 +50,9 @@ export const Note = ({ title, children, calm, icon = "warning", acts }: NoteProp
 
 // A button that sends something. Before the page is ready it does nothing: the browser alone would put
 // what is typed into the address.
-type SendProps = { busy: boolean; busyText: string; children: ComponentChildren };
-export const Send = ({ busy, busyText, children }: SendProps) => (
-  <button class={busy ? "btn busy" : "btn"} type={useSite().ready ? "submit" : "button"} aria-disabled={busy}>
+type SendProps = { busy: boolean; busyText: string; form?: string; children: ComponentChildren };
+export const Send = ({ busy, busyText, form, children }: SendProps) => (
+  <button class={busy ? "btn busy" : "btn"} type={useSite().ready ? "submit" : "button"} form={form} aria-disabled={busy}>
     {busy && <span class="spin" aria-hidden="true" />}
     {busy ? busyText : children}
   </button>

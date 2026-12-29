@@ -1,0 +1,5 @@
+/* Only in the version to try out. */
+.strip { position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 20px; min-height: 40px; padding: 6px 16px; background: #F3D9A4; color: #171C33; font-size: 14px; font-weight: 500; }
+.strip select { max-width: 100%; min-height: 32px; padding: 0 4px; border: 1px solid #A98A4B; border-radius: 3px; background: #fff; font-size: 14px; }
+#app { position: relative; }
+@media (min-width: 760px) { .strip { padding-inline: 40px; } }

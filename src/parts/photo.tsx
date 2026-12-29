@@ -4,9 +4,13 @@ import list from "../photos.json";
 type Sizes = { width: number; height: number; widths: number[]; v: string };
 const photos = list as Record<string, Sizes>;
 export const hasPhoto = (name: string): boolean => name in photos;
-export const photoFile = (name: string): string => `/photos/${name}.jpg?v=${photos[name]?.v}`;
 
-const setOf = (name: string, type: string): string => photos[name].widths.map((width) => `/photos/${name}-${width}.${type}?v=${photos[name].v} ${width}w`).join(", ");
+// The version to try out can't take the smallest kind of file, and keeps all its files in one folder.
+const TYPES = PREVIEW ? ["webp"] : ["avif", "webp"];
+const fileOf = (name: string, ending: string) => (PREVIEW ? `photos/${name}${ending}` : `/photos/${name}${ending}?v=${photos[name]?.v}`);
+export const photoFile = (name: string): string => fileOf(name, ".jpg");
+
+const setOf = (name: string, type: string): string => photos[name].widths.map((width) => `${fileOf(name, `-${width}.${type}`)} ${width}w`).join(", ");
 
 type Props = { name: string; alt: string; sizes: string; first?: boolean; class?: string; style?: JSX.CSSProperties };
 
@@ -17,8 +21,9 @@ export function Photo({ name, alt, sizes, first, ...rest }: Props) {
   if (!photo) return <img alt={alt} {...rest} />; // a name in the settings without a file
   return (
     <picture>
-      <source type="image/avif" srcset={setOf(name, "avif")} sizes={sizes} />
-      <source type="image/webp" srcset={setOf(name, "webp")} sizes={sizes} />
+      {TYPES.map((type) => (
+        <source key={type} type={`image/${type}`} srcset={setOf(name, type)} sizes={sizes} />
+      ))}
       <img
         src={photoFile(name)}
         alt={alt}

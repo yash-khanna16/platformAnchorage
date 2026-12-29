@@ -8,7 +8,8 @@
     "build": "node build.mjs",
     "start": "node dist/server.js",
     "types": "tsc --noEmit",
-    "photos": "node scripts/photos.mjs"
+    "photos": "node scripts/photos.mjs",
+    "preview": "node preview/build.mjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",

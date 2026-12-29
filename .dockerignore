@@ -1,4 +1,8 @@
 node_modules
 dist
 .git
-test
+house/photos
+house/share
+software
+dist-preview
+preview

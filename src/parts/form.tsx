@@ -1,6 +1,6 @@
 // Forms: what is typed is kept until the tab is closed, and is checked when it is sent.
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Trouble } from "../api.ts";
 import { recall, remember } from "../memory.ts";
 import { texts } from "../texts.ts";
@@ -33,7 +33,7 @@ export function useForm<T extends Record<string, string>>(name: string, empty: T
     }
     return change;
   };
-  useEffect(() => set({ ...recall<T>(name), ...readFields() }), []);
+  useLayoutEffect(() => set({ ...recall<T>(name), ...readFields() }), []); // before anything is painted
   const check = (field: keyof T) => checks[field]?.(newest.current[field], newest.current) ?? "";
   return {
     values,

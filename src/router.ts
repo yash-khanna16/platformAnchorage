@@ -3,12 +3,10 @@
 //
 // What opens over a page (the calendar, the menu, a question) is a step of its own in the browser's
 // history: the back button closes it, instead of leaving the page underneath.
+import { Address, where, write } from "./address.ts";
 import { recall, remember } from "./memory.ts";
 
-export type Place = {
-  path: string;
-  query: string; // "?in=..."
-  hash: string; // "#..."
+export type Place = Address & {
   layer: string | null; // what is open over the page
   before: string | null; // the page of this website the guest came from
 };
@@ -18,7 +16,10 @@ type Step = { key: string; layer: string | null; before: string | null };
 
 const newKey = () => Math.random().toString(36).slice(2, 10);
 const isStep = (state: any): state is Step => typeof state?.key === "string";
-const address = () => location.pathname + location.search + location.hash;
+const address = () => {
+  const { path, query, hash } = where();
+  return path + query + hash;
+};
 
 let step: Step;
 let place: Place;
@@ -26,13 +27,13 @@ let listener: (place: Place, move: Move) => void;
 let closing = 0;
 
 function tell(move: Move): void {
-  place = { path: location.pathname, query: location.search, hash: location.hash, layer: step.layer, before: step.before };
+  place = { ...where(), layer: step.layer, before: step.before };
   listener(place, move);
 }
 
 function put(how: "pushState" | "replaceState", next: Step, href = address()): void {
   step = next;
-  history[how](next, "", href);
+  write(how, next, href);
 }
 
 export function startRouter(listen: typeof listener): void {
@@ -51,9 +52,10 @@ function moved(): void {
   clearTimeout(closing);
   closing = 0;
   const { path, query, hash, layer } = place;
+  const before = path + query + hash;
   if (isStep(history.state)) step = history.state;
-  else put("replaceState", { key: newKey(), layer: null, before: path + query + hash });
-  const samePage = location.pathname === path && location.search === query && location.hash === hash;
+  else put("replaceState", { key: newKey(), layer: null, before });
+  const samePage = address() === before;
   tell(samePage && step.layer !== layer ? "layer" : "back");
 }
 

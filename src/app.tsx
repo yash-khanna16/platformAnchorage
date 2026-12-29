@@ -1,5 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { inside } from "./address.ts";
 import { api } from "./api.ts";
 import { headOf } from "./head.ts";
 import { recall, remember } from "./memory.ts";
@@ -68,10 +69,9 @@ export function App(given: Given) {
     const follow = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a");
       if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const { origin, pathname, search, hash } = new URL(link.href, location.href);
-      if (origin !== location.origin || link.target || /^\/admin|\./.test(pathname)) return;
+      const href = inside(link);
+      if (href === null || link.target) return;
       event.preventDefault();
-      const href = pathname + search + hash;
       if ("back" in link.dataset) goBack(href);
       else go(href, { replace: "instead" in link.dataset });
     };

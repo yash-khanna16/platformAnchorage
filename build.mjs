@@ -23,7 +23,7 @@ for (const { path, contents } of styles.outputFiles) if (!path.endsWith(".css"))
 const css = styles.outputFiles.find(({ path }) => path.endsWith(".css")).text.trim();
 const stylesAsText = { name: "styles", setup: (build) => build.onLoad({ filter: /all\.css$/ }, () => ({ contents: css, loader: "text" })) };
 
-const code = { ...shared, jsx: "automatic", jsxImportSource: "preact", loader: { ".svg": "text" }, plugins: [stylesAsText], define: { "process.env.NODE_ENV": '"production"' } };
+const code = { ...shared, jsx: "automatic", jsxImportSource: "preact", loader: { ".svg": "text" }, plugins: [stylesAsText], define: { PREVIEW: "false" } };
 const client = await esbuild.build({
   ...code,
   entryPoints: { client: "src/client.tsx" },

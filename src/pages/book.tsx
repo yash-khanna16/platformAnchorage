@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { where } from "../address.ts";
 import { api, newId, Trouble } from "../api.ts";
 import { checkEmail, checkGstin, checkName, checkSomething, clean, cleanGstin, COUNTRIES, fullPhone } from "../check.ts";
 import { forget, recall, remember } from "../memory.ts";
@@ -112,7 +113,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         setDraft(NOTHING);
         setBooking(booking, true);
         // Also if the guest has gone back meanwhile: the room is booked, and they have to know.
-        go(`/booking#${booking.code}.${booking.key}`, { replace: location.pathname === "/book" });
+        go(`/booking#${booking.code}.${booking.key}`, { replace: where().path === "/book" });
         return;
       }
       if (answer.reason === "price" && answer.quote) {
@@ -134,9 +135,10 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
   };
 
   const list = `/rooms${toQuery(search)}`;
+  const canSend = reason !== "taken" && reason !== "closed" && reason !== "limit";
   const trouble = problem?.reason === "trouble" ? problem.trouble : null;
   const button = (
-    <Send busy={busy} busyText={say.busy}>
+    <Send busy={busy} busyText={say.busy} form="book">
       {reason === "price" ? say.priceButton(rupees(quote.total)) : trouble ? say.again : say.button}
     </Send>
   );
@@ -151,7 +153,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         <aside class="side">
           <Sheet search={search} plan={plan} offer={offer} quote={quote} gone={reason === "taken"} />
         </aside>
-        <form class="form" noValidate onSubmit={send}>
+        <form class="form" id="book" noValidate onSubmit={send}>
           <h1 tabIndex={-1}>{say.title}</h1>
           <Field id="name" label={say.name} wrong={form.wrong("name")}>
             <Input form={form} id="name" autocomplete="name" maxLength={80} />
@@ -193,20 +195,18 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
             {trouble && <Failed trouble={trouble} netText={say.netText} downText={say.downText} />}
             {problem?.reason === "wait" && <Failed minutes={problem.minutes ?? 60} />}
           </div>
-          {reason !== "taken" && reason !== "closed" && reason !== "limit" && (
-            <>
-              <div class="only-wide">{button}</div>
-              <div class="bar">
-                <span class="num">
-                  <b>{rupees(quote.total)}</b>
-                  <span class="soft small">{say.pay}</span>
-                </span>
-                {button}
-              </div>
-            </>
-          )}
+          {canSend && <div class="only-wide">{button}</div>}
         </form>
       </div>
+      {canSend && (
+        <div class="bar">
+          <span class="num">
+            <b>{rupees(quote.total)}</b>
+            <span class="soft small">{say.pay}</span>
+          </span>
+          {button}
+        </div>
+      )}
     </main>
   );
 }
