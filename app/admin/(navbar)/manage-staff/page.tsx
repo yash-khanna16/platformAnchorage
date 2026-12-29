@@ -7,7 +7,7 @@ import Access from "./Access";
 import answerOf from "./answerOf";
 import Confirm from "./Confirm";
 import LinkDialog, { ReadyLink } from "./LinkDialog";
-import { labelOf, firstNameOf, lastSeen } from "./person";
+import { labelOf, lastSeen } from "./person";
 import StaffForm from "./StaffForm";
 
 type Popup =
@@ -131,7 +131,7 @@ export default function ManageStaff() {
           <p>
             Send <b>{labelOf(popup.person)}</b> a link for a new password?
           </p>
-          <p className="mt-2 text-sm text-gray-600">The old password stops working, and {firstNameOf(popup.person)} is signed out everywhere.</p>
+          <p className="mt-2 text-sm text-gray-600">The old password stops working, and {labelOf(popup.person)} is signed out everywhere.</p>
         </Confirm>
       )}
       {popup?.kind === "remove" && (
@@ -148,7 +148,7 @@ export default function ManageStaff() {
           <p>
             Are you sure you want to remove <b>{labelOf(popup.person)}</b>?
           </p>
-          <p className="mt-2 text-sm text-gray-600">{firstNameOf(popup.person)} is signed out everywhere at once.</p>
+          <p className="mt-2 text-sm text-gray-600">{labelOf(popup.person)} is signed out everywhere at once.</p>
         </Confirm>
       )}
       {popup?.kind === "link" && <LinkDialog {...popup} onClose={close} />}

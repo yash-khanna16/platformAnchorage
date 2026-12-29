@@ -51,7 +51,7 @@ export default function ChoosePassword({ link, who }: { link: string; who: LinkO
   return (
     <SignInCard title="Choose a password" onSubmit={submit}>
       <p className="text-center break-words">
-        {who.name ? `Hello ${who.name.split(" ")[0]}, you` : "You"} sign in with <b className="font-semibold">{who.email}</b>.
+        {who.name ? `Hello ${who.name}, you` : "You"} sign in with <b className="font-semibold">{who.email}</b>.
       </p>
       {trouble === "offline" && (
         <Alert color="danger" role="alert">

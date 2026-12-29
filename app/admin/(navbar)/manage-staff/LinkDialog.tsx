@@ -2,7 +2,7 @@
 import { ContentCopy, WhatsApp } from "@mui/icons-material";
 import { Alert, Button, DialogTitle, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import React, { useState } from "react";
-import { labelOf, firstNameOf } from "./person";
+import { labelOf } from "./person";
 
 // isNew: the first link of somebody who never had a password.
 export type ReadyLink = { person: { name: string; email: string }; link: string; sent: boolean; isNew: boolean };
@@ -15,8 +15,7 @@ export default function LinkDialog({ person, link, sent, isNew, onClose }: Ready
       () => setCopied("Link copied"),
       () => setCopied("Not copied. Use WhatsApp.")
     );
-  const hello = person.name ? `Hello ${firstNameOf(person)}` : "Hello";
-  const words = `${hello}, please choose ${isNew ? "your" : "a new"} password for the staff app. The link works once, within 7 days: ${link}`;
+  const words = `Hello${person.name && ` ${person.name}`}, please choose ${isNew ? "your" : "a new"} password for the staff app. The link works once, within 7 days: ${link}`;
 
   return (
     <Modal open onClose={onClose}>
