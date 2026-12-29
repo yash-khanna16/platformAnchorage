@@ -10,23 +10,21 @@ const heightOf = ({ width, height }: { width: number; height: number }) =>
   Math.round(Math.min(52, Math.max(22, Math.sqrt(3600 / (width / height)))) * 0.85);
 
 function Mark({ name, logo }: Company) {
-  const [broken, setBroken] = useState(false);
-  const image = useRef<HTMLImageElement>(null);
-  // It may have failed before React was there to hear it.
-  useEffect(() => {
-    if (image.current?.complete && image.current.naturalWidth === 0) setBroken(true);
-  }, []);
-  if (!logo || broken) return <span className="whitespace-nowrap font-semibold text-slate-600">{name}</span>;
+  const [picture, setPicture] = useState<"waits" | "loads" | "broken">("waits");
+  // The logos wait until the form works. On a bad line they would hold up the login.
+  useEffect(() => setPicture("loads"), []);
+  if (!logo || picture === "broken") return <span className="whitespace-nowrap font-semibold text-slate-600">{name}</span>;
   const height = heightOf(logo);
+  const width = Math.round((height * logo.width) / logo.height);
+  if (picture === "waits") return <span style={{ width, height }} />;
   return (
     <img
-      ref={image}
       src={`/admin/brand-logo/${logo.file}`}
       alt={name}
-      width={Math.round((height * logo.width) / logo.height)}
+      width={width}
       height={height}
       draggable={false}
-      onError={() => setBroken(true)}
+      onError={() => setPicture("broken")}
       className="max-w-none opacity-60 dark:invert dark:opacity-70"
     />
   );
@@ -76,6 +74,7 @@ export default function Companies({ companies }: { companies: Company[] }) {
       frame = requestAnimationFrame(step);
     });
     const down = (event: PointerEvent) => {
+      if (event.button || event.ctrlKey) return; // the browser opens its own menu and never tells when it's let go
       finger = { id: event.pointerId, x: event.clientX, time: event.timeStamp };
       push = 0;
       view.setPointerCapture(event.pointerId);
