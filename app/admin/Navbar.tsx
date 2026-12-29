@@ -24,19 +24,11 @@ import {
 } from "../../assets/icons";
 import { signOut } from "../actions/staff";
 import { PAGES, Route } from "../lib/staff/access";
-import logo from "../assets/anchorage_logo1.png";
-import logoDark from "../assets/anchorage_logo_dark.png";
+import Logo from "../components/Logo";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
-
-const Logo = () => (
-  <>
-    <img src={logo.src} alt="logo" className="h-10 dark:hidden" />
-    <img src={logoDark.src} alt="logo" className="hidden h-10 dark:block" />
-  </>
-);
 
 const icons: Record<Route, React.ReactNode> = {
   "search-guests": searchIcon,
@@ -88,7 +80,7 @@ function Navbar() {
   return (
     <div className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
       <div className="flex items-center font-medium text-xl max-lg:w-full">
-        <Logo />
+        <Logo className="h-10" />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
       </div>
       {/* On a low window the entries move together, so that the last ones stay in view. */}
@@ -146,7 +138,7 @@ function Navbar() {
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
         <div className="p-2">
           <div className="flex items-center my-3 font-medium text-xl max-lg:flex max-lg:items-center">
-            <Logo />
+            <Logo className="h-10" />
             <span className="ml-3">Anchorage Admin</span>
           </div>
           <div className="text-sm space-y-3 mt-10">
