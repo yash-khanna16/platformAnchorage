@@ -14,7 +14,7 @@ import {
   Typography,
   Divider,
 } from "@mui/joy";
-import { useRouter } from "next/navigation";
+import { useOpening } from "@/app/components/Opening";
 import React, { useState, useEffect } from "react";
 import { FormLabel } from "@mui/joy";
 import { getRole, addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRooms } from "@/app/actions/api";
@@ -30,7 +30,7 @@ type Room = {
 
 function CheckAvailableRooms() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const router = useRouter();
+  const { open: openPage } = useOpening();
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -316,7 +316,7 @@ function CheckAvailableRooms() {
             rooms.map((room, key) => (
               <div
                 onClick={() => {
-                  router.push(`/admin/manage-rooms/${encodeURIComponent(room.name)}`);
+                  openPage(`/admin/manage-rooms/${encodeURIComponent(room.name)}`, room.name);
                 }}
                 key={key}
                 className={`border bg-white relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}

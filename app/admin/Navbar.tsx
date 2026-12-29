@@ -29,6 +29,8 @@ import logoDark from "../assets/anchorage_logo_dark.png";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
+import { useOpening } from "../components/Opening";
+import { Button, DialogActions, DialogContent, DialogTitle, Modal, ModalDialog } from "@mui/joy";
 
 const Logo = () => (
   <>
@@ -44,11 +46,23 @@ function Navbar() {
   const router = useRouter();
   const params = usePathname();
 
-  const path = (params as string).split("/")[2];
+  const { open: openPage, address } = useOpening();
+  // The page that is on its way is already the picked one.
+  const path = (address ?? (params as string)).split("/")[2];
+  const [askLogout, setAskLogout] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
   async function handleLogout() {
-    await deleteAuthAdmin();
-    router.push("/");
+    setLeaving(true);
+    setLogoutFailed(false);
+    try {
+      await deleteAuthAdmin();
+      router.push("/");
+    } catch {
+      setLeaving(false);
+      setLogoutFailed(true);
+    }
   }
 
   useEffect(() => {
@@ -117,8 +131,10 @@ function Navbar() {
             <Link
             href={`/admin/${option.route}`}
               key={index}
-              onClick={() => {
-                router.push(`/admin/${option.route}`);
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab or window
+                event.preventDefault();
+                openPage(`/admin/${option.route}`, option.value);
               }}
               className={`flex space-x-3 font-medium rounded-xl ${
                 option.route === path ? "bg-picked" : ""
@@ -134,7 +150,7 @@ function Navbar() {
         })}
         <div className="flex items-center justify-between max-lg:hidden">
           <div
-            onClick={handleLogout}
+            onClick={() => setAskLogout(true)}
             className="flex flex-1 space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2"
           >
             <Logout />
@@ -180,7 +196,7 @@ function Navbar() {
                 <div
                   key={index}
                   onClick={() => {
-                    router.push(`/admin/${option.route}`);
+                    openPage(`/admin/${option.route}`, option.value);
                     setOpen(false);
                   }}
                   className={`flex space-x-3 font-medium rounded-xl ${
@@ -194,7 +210,10 @@ function Navbar() {
               );
             })}
             <div
-              onClick={handleLogout}
+              onClick={() => {
+                setOpen(false);
+                setAskLogout(true);
+              }}
               className="flex space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2 "
             >
               <Logout />
@@ -203,6 +222,20 @@ function Navbar() {
           </div>
         </div>
       </Drawer>
+      <Modal open={askLogout} onClose={() => !leaving && setAskLogout(false)}>
+        <ModalDialog variant="outlined" size="md">
+          <DialogTitle>Log out?</DialogTitle>
+          {logoutFailed && <DialogContent>That did not work. Please try again.</DialogContent>}
+          <DialogActions>
+            <Button variant="solid" color="danger" loading={leaving} onClick={handleLogout}>
+              Log out
+            </Button>
+            <Button variant="plain" color="neutral" disabled={leaving} onClick={() => setAskLogout(false)}>
+              Cancel
+            </Button>
+          </DialogActions>
+        </ModalDialog>
+      </Modal>
     </div>
   );
 }

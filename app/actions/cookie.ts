@@ -1,5 +1,6 @@
 "use server"
 import { cookies } from 'next/headers'
+import { loginCookie } from './loginCookie'
 
 
 export async function getAuthAdmin() {
@@ -9,7 +10,7 @@ export async function getAuthAdmin() {
 }
 
 export async function setAuthAdmin(token: string) {
-    cookies().set('admin', token )
+    cookies().set('admin', token, loginCookie)
 }
 
 export async function deleteAuthAdmin() {

@@ -70,3 +70,12 @@
     width: 0px;
   
 }
+
+.opening {
+  animation: opening 0.15s 0.2s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
+}
