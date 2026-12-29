@@ -7,7 +7,7 @@ const REST = 4000; // ms, after somebody touched it
 
 // Every logo gets the same area, so that a wide one doesn't look bigger than a square one.
 const heightOf = ({ width, height }: { width: number; height: number }) =>
-  Math.round(Math.min(44, Math.max(20, Math.sqrt(3000 / (width / height)))) * 0.85);
+  Math.round(Math.min(52, Math.max(22, Math.sqrt(3600 / (width / height)))) * 0.85);
 
 function Mark({ name, logo }: Company) {
   const [broken, setBroken] = useState(false);
@@ -114,7 +114,7 @@ export default function Companies({ companies }: { companies: Company[] }) {
             className={`flex shrink-0 items-center motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center ${moves ? "" : "mx-auto"}`}
           >
             {companies.map((company) => (
-              <li key={company.id} className="flex h-11 items-center px-5">
+              <li key={company.id} className="flex h-11 items-center px-5 motion-reduce:h-12">
                 <Mark {...company} />
               </li>
             ))}
