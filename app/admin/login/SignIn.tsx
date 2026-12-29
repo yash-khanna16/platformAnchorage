@@ -4,6 +4,7 @@ import { Alert, Button, FormControl, FormHelperText, FormLabel, Input } from "@m
 import React, { useState } from "react";
 import { signIn } from "@/app/actions/staff";
 import PasswordInput from "@/app/components/staff/PasswordInput";
+import type { Brand } from "@/app/lib/brand";
 import SignInCard, { CardLink, typed } from "@/app/components/staff/SignInCard";
 
 const NOTES = {
@@ -14,7 +15,7 @@ const NOTES = {
 
 type Trouble = keyof typeof NOTES | "wrong" | "";
 
-export default function SignIn({ signedOut }: { signedOut: boolean }) {
+export default function SignIn({ signedOut, brand }: { signedOut: boolean; brand: Brand | null }) {
   const [email, setEmail] = useState(typed.email);
   const [password, setPassword] = useState("");
   const [trouble, setTrouble] = useState<Trouble>(signedOut ? "out" : "");
@@ -34,7 +35,7 @@ export default function SignIn({ signedOut }: { signedOut: boolean }) {
   const note = trouble && trouble !== "wrong" ? NOTES[trouble] : null;
   const wrong = trouble === "wrong";
   return (
-    <SignInCard title="Login" onSubmit={submit}>
+    <SignInCard title="Login" onSubmit={submit} brand={brand}>
       {note && (
         <Alert color={note.color} role="alert">
           {note.text}

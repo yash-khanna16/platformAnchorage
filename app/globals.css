@@ -98,3 +98,9 @@
     opacity: 0;
   }
 }
+
+/* A row that moves by comes and goes softly at its ends. */
+.soft-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
