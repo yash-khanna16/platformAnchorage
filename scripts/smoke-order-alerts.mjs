@@ -2,7 +2,8 @@
 //
 //   node scripts/smoke-order-alerts.mjs http://localhost:3000
 //
-// It signs itself in with Secret_Key, so run it where the app's settings are.
+// deploy.sh brings CHECK_LOGIN, the login of somebody who really has one. A server from before the
+// staff logins has none to give and takes one signed here, so run it where the app's settings are.
 
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -10,7 +11,7 @@ const jwt = require("jsonwebtoken");
 const { io } = require("socket.io-client");
 
 const base = process.argv[2] ?? "http://localhost:3000";
-const { Secret_Key, NEXT_PUBLIC_BACKEND_URL } = process.env;
+const { CHECK_LOGIN, Secret_Key, NEXT_PUBLIC_BACKEND_URL } = process.env;
 let failed = 0;
 
 const check = (name, ok, detail) => {
@@ -48,7 +49,7 @@ check("orders need a login", stranger.status === 401, `got ${stranger.status}`);
 if (!Secret_Key || !NEXT_PUBLIC_BACKEND_URL) {
   check("the app has its settings", false, "Secret_Key or NEXT_PUBLIC_BACKEND_URL is missing");
 } else {
-  const token = jwt.sign({ email: "release-check", role: "admin" }, Secret_Key, { expiresIn: "3m" });
+  const token = CHECK_LOGIN || jwt.sign({ email: "release-check", role: "admin" }, Secret_Key, { expiresIn: "3m" });
   const { status, body } = await get("/admin/live-orders", { cookie: `admin=${token}` });
   check("staff can load the orders", status === 200 && Array.isArray(body.orders), `got ${status}. If it is 401, Secret_Key does not match JWT_SECRET_KEY on the server`);
   check("the browser is told where the server is", body.server?.url === NEXT_PUBLIC_BACKEND_URL, body.server?.url);
