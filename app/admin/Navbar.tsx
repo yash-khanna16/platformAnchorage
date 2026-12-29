@@ -27,6 +27,7 @@ import { PAGES, Route } from "../lib/staff/access";
 import logo from "../assets/anchorage_logo1.png";
 import logoDark from "../assets/anchorage_logo_dark.png";
 import OrdersBadge from "../components/orders/OrdersBadge";
+import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
 
@@ -105,6 +106,7 @@ function Navbar() {
             <div className="flex space-x-3  items-center">
               <div>{name}</div>{" "}
               {route === "orders" && <OrdersBadge />}
+              {route === "feedbacks" && <LowRatingsBadge />}
             </div>
           </Link>
         ))}
@@ -163,6 +165,7 @@ function Navbar() {
                 {icons[route]}
                 <div>{name}</div>
                 {route === "orders" && <OrdersBadge />}
+                {route === "feedbacks" && <LowRatingsBadge />}
               </div>
             ))}
             <div

@@ -1588,6 +1588,7 @@ export type OrderingSettings = {
   open: boolean;
   kitchen: OrderingHours;
   buffets: (OrderingHours & { name: string; days: string })[];
+  during_buffets: boolean;
 };
 
 export async function fetchOrderingSettings(token: string) {
