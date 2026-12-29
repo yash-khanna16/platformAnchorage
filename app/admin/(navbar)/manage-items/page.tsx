@@ -1,5 +1,5 @@
 "use client";
-import { deleteItem, fetchAllItems, putItem, updateItem, updateCategory } from "@/app/actions/api";
+import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateItem, updateCategory } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import {
   Autocomplete,
@@ -47,7 +47,12 @@ type MenuItem = {
   base_price: number;
   category_id: string;
   sequence: number;
+  day_and_night?: boolean;
 };
+
+// The kitchen's hours matter only for food with a price. Essentials can always be ordered, included meals never.
+const sellsByTheClock = (category: string, items: MenuItem[]) =>
+  category.trim().toLowerCase() !== "essentials" && items.some((item) => item.price > 0);
 
 type ItemsByCategory = Record<string, MenuItem[]>;
 
@@ -60,6 +65,7 @@ function Items() {
   const [categories, setCategories] = useState<string[]>([]);
   const [types, setTypes] = useState<string[]>(["veg", "nonveg"]);
   const [loading, setLoading] = useState(false);
+  const [switching, setSwitching] = useState("");
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
   const [edit, setEdit] = useState(false);
@@ -184,6 +190,26 @@ function Items() {
       // setItems(newItems);
     };
 
+  // Whether guests can order this dish while the full kitchen is closed.
+  const handleDayAndNight = async (item: MenuItem, dayAndNight: boolean) => {
+    setSwitching(item.item_id);
+    const answer = await saveDayAndNight(token, item.item_id, dayAndNight).catch(() => ({ ok: false as const, message: "Please check the internet and try again." }));
+    if (answer.ok) {
+      setItems((all) => ({
+        ...all,
+        [item.category]: all[item.category].map((other) => (other.item_id === item.item_id ? { ...other, day_and_night: dayAndNight } : other)),
+      }));
+    }
+    setSwitching("");
+    setAlert(true);
+    setMessage(!answer.ok ? answer.message : dayAndNight ? `${item.name} can be ordered day and night` : `${item.name} can be ordered in kitchen hours only`);
+  };
+
+  const closeEdit = () => {
+    setEdit(false);
+    setReload(!reload); // what was typed but not saved must not stay in the list
+  };
+
   const handleEditChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     value?: string
@@ -280,6 +306,7 @@ function Items() {
                     <th className="w-[10%] px-4 py-2 text-left">Time to Prepare</th>
                     <th className="w-[10%] px-4 py-2 text-center">Type</th>
                     <th className="w-[48%] min-w-40 px-4 py-2 text-left">Description</th>
+                    {sellsByTheClock(key, items[key]) && <th className="px-4 py-2 text-center whitespace-nowrap">Day and night</th>}
                     <th className="w-[12%] px-4 py-2 text-center">Actions</th>
                   </tr>
                 </thead>
@@ -300,6 +327,17 @@ function Items() {
                         />
                       </td>
                       <td className="w-[48%] min-w-40 px-4 py-2">{item.description}</td>
+                      {sellsByTheClock(key, items[key]) && (
+                        <td className="px-4 py-2 text-center">
+                          <Switch
+                            size="sm"
+                            checked={!!item.day_and_night}
+                            disabled={switching === item.item_id}
+                            onChange={(event) => handleDayAndNight(item, event.target.checked)}
+                            slotProps={{ input: { "aria-label": `${item.name}, day and night` } }}
+                          />
+                        </td>
+                      )}
                       <td className="w-[12%] px-4 py-2 ">
                         <div className="flex justify-around gap-x-3">
                           <Switch
@@ -421,7 +459,7 @@ function Items() {
                       onChange={(e) => {
                         setNewItem({ ...newItem, time_to_prepare: Number(e.target.value) });
                       }}
-                      type="25"
+                      type="number"
                       placeholder="Time To Prepare(in mins)"
                       autoFocus
                       required
@@ -485,7 +523,7 @@ function Items() {
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal open={edit} onClose={() => setEdit(false)}>
+      <Modal open={edit} onClose={closeEdit}>
         <ModalDialog size="lg" sx={{ width: 800, padding: 3 }}>
           <DialogTitle>
             <span className="text-2xl">Edit Item</span>

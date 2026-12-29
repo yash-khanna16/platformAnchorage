@@ -1530,65 +1530,6 @@ export async function fetchAllCoupons(token: string) {
     throw error;
   }
 }
-export async function addCoupon(
-  token: string,
-  formData: {
-    code: string;
-    description: string;
-    coupon_type: string;
-    coupon_type_description: string;
-    percentage_discount: number | null;
-    discount_value: number | null;
-    max_discount: number | null;
-    min_order_value: number | null;
-    start_date: string;
-    end_date: string;
-    usage_limit: number | null;
-    user_usage_limit: number | null;
-    free_items: {
-      item_id: string;
-      qty: number;
-      name: string;
-    }[];
-    applicable_categories: string[];
-    applicable_items: {
-      item_id: string;
-      qty: number;
-      name: string;
-    }[];
-    selectedGuests: {
-      booking_id: string;
-      email: string;
-    }[];
-    is_active: boolean;
-  }
-) {
-  try {
-    console.log("abc: ", formData.applicable_categories);
-    const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/addCoupon`, {
-      method: "POST",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-      },
-      body: JSON.stringify({
-        couponData: formData,
-      }),
-      cache: "no-cache",
-    });
-
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      throw new Error("Error adding coupon" + data);
-    }
-    return data;
-  } catch (error) {
-    console.log(error);
-    throw error;
-  }
-}
 export async function deleteCoupon(token: string, couponId: string) {
   try {
     const secret = await loadConfig();
@@ -1616,64 +1557,76 @@ export async function deleteCoupon(token: string, couponId: string) {
   }
 }
 
-export async function modifyCoupon(
-  token: string,
-  formData: {
-    code: string;
-    description: string;
-    coupon_type: string;
-    coupon_type_description: string;
-    percentage_discount: number | null;
-    discount_value: number | null;
-    max_discount: number | null;
-    min_order_value: number | null;
-    start_date: string;
-    end_date: string;
-    usage_limit: number | null;
-    user_usage_limit: number | null;
-    free_items: {
-      item_id: string;
-      qty: number;
-      name: string;
-    }[];
-    applicable_categories: string[];
-    applicable_items: {
-      item_id: string;
-      qty: number;
-      name: string;
-    }[];
-    selectedGuests: {
-      booking_id: string;
-      email: string;
-    }[];
-    is_active: boolean;
-  }
-) {
+// What the server refuses comes back as an answer with a message for the screen. A thrown error
+// would reach the browser without its text.
+type Refusal = { ok: false; message: string };
+
+async function askCosAdmin<T>(token: string, path: string, body?: object): Promise<{ ok: true; data: T } | Refusal> {
   try {
     const secret = await loadConfig();
-    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/updateCoupon`, {
-      method: "POST",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        token: token,
-      },
-      body: JSON.stringify({
-        couponData: formData,
-      }),
-      cache: "no-cache",
+    const response = await fetch(`${secret.BACKEND_URL}/api/admin/cos/${path}`, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "application/json", token },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      cache: "no-store",
     });
-
-    const data = await response.json(); // Parse the JSON response
-    if (!response.ok) {
-      throw new Error("Error adding coupon" + data);
-    }
-    return data;
+    const data = await response.json();
+    if (response.ok) return { ok: true, data };
+    return { ok: false, message: response.status === 400 ? data.message : "Something went wrong. Please try again." };
   } catch (error) {
-    console.log(error);
-    throw error;
+    console.log(`${path} failed: `, error);
+    return { ok: false, message: "The server did not answer. Please try again." };
   }
 }
+
+export type CouponToSave = {
+  coupon_id?: string;
+  code: string;
+  coupon_type: string;
+  coupon_type_description: string;
+  description: string;
+  discount_value: string;
+  percentage_discount: string;
+  max_discount: string;
+  min_order_value: string;
+  start_date: string;
+  end_date: string;
+  usage_limit: string;
+  user_usage_limit: string;
+  is_active: boolean;
+  free_items: { item_id: string; qty: string }[];
+  applicable_items: { item_id: string; qty: string }[];
+  applicable_categories: string[];
+  selectedGuests: { email: string }[];
+};
+
+// Adds the coupon, or changes the one with this coupon_id.
+export async function saveCoupon(token: string, coupon: CouponToSave) {
+  return askCosAdmin<unknown>(token, coupon.coupon_id ? "updateCoupon" : "addCoupon", { couponData: coupon });
+}
+
+export type OrderingHours = { from: string; to: string };
+export type OrderingSettings = {
+  open: boolean;
+  kitchen: OrderingHours;
+  buffets: (OrderingHours & { name: string; days: string })[];
+};
+
+export async function fetchOrderingSettings(token: string) {
+  return askCosAdmin<OrderingSettings>(token, "fetchOrderingSettings");
+}
+
+// Changes only the parts it is given, so that two screens don't undo each other's work.
+export async function saveOrderingSettings(token: string, change: Partial<OrderingSettings>) {
+  const now = await fetchOrderingSettings(token);
+  if (!now.ok) return now;
+  return askCosAdmin<OrderingSettings>(token, "saveOrderingSettings", { ...now.data, ...change });
+}
+
+export async function saveDayAndNight(token: string, item_id: string, day_and_night: boolean) {
+  return askCosAdmin<unknown>(token, "saveDayAndNight", { item_id, day_and_night });
+}
+
 export async function getAllRooms(token: string) {
   try {
     const secret = await loadConfig();
