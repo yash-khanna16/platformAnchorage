@@ -2,6 +2,7 @@
 import { fetchOrderingSettings, OrderingHours, OrderingSettings, saveOrderingSettings } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { Alert, Button, Input, Option, Select, Snackbar, Switch } from "@mui/joy";
+import { snowSwitched } from "@/app/snow/StaffSnow";
 import React, { useCallback, useEffect, useState } from "react";
 
 const DAYS = [
@@ -39,8 +40,8 @@ export default function Ordering() {
     if (token) load();
   }, [token, load]);
 
-  // The two switches are saved at once, without the times that may be half typed.
-  const saveSwitch = async (change: Pick<OrderingSettings, "open"> | Pick<OrderingSettings, "during_buffets">, done: string) => {
+  // The switches are saved at once, without the times that may be half typed.
+  const saveSwitch = async (change: Pick<OrderingSettings, "open"> | Pick<OrderingSettings, "during_buffets"> | Pick<OrderingSettings, "snow">, done: string) => {
     setBusy("switch");
     setProblem("");
     const answer = await saveOrderingSettings(token, change).catch(offline);
@@ -49,6 +50,7 @@ export default function Ordering() {
     setSaved((now) => now && { ...now, ...change });
     setForm((now) => now && { ...now, ...change });
     setMessage(done);
+    if ("snow" in change) snowSwitched();
   };
 
   const saveHours = async (event: React.FormEvent) => {
@@ -132,6 +134,19 @@ export default function Ordering() {
               </span>
             </div>
           </Box>
+          {form.snow !== undefined && (
+            <Box title="Falling snow">
+              <div className="flex items-center gap-3">
+                <Switch
+                  checked={form.snow}
+                  disabled={busy !== ""}
+                  onChange={({ target }) => saveSwitch({ snow: target.checked }, target.checked ? "It's snowing" : "The snow is off")}
+                  slotProps={{ input: { "aria-label": "Falling snow" } }}
+                />
+                <span>{form.snow ? "It snows in the guest app and here. Switch off when winter is over." : "No snow in the guest app and here."}</span>
+              </div>
+            </Box>
+          )}
           <div className="flex justify-end items-center gap-4">
             {changed && busy === "" && <span className="text-sm text-gray-600">The new times are not saved yet.</span>}
             <Button type="submit" size="lg" loading={busy === "hours"} disabled={!changed || busy !== ""}>

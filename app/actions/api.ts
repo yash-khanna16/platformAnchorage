@@ -1600,6 +1600,7 @@ export type OrderingSettings = {
   kitchen: OrderingHours;
   buffets: (OrderingHours & { name: string; days: string })[];
   during_buffets: boolean;
+  snow?: boolean; // missing on a server from before 30 December 2026
 };
 
 export async function fetchOrderingSettings(token: string) {

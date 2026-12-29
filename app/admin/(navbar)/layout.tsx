@@ -6,6 +6,7 @@ import LinkTrouble from "@/app/components/orders/LinkTrouble";
 import { OpeningProvider } from "@/app/components/Opening";
 import OrderAlerts from "@/app/components/orders/OrderAlerts";
 import AccessWatcher from "@/app/components/staff/AccessWatcher";
+import StaffSnow from "@/app/snow/StaffSnow";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,6 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </section>
+        <StaffSnow spacer className="inset-0 max-lg:top-20 lg:left-60 xl:left-80" />
         <MealNewsProvider>
           <OrderAlerts />
         </MealNewsProvider>
