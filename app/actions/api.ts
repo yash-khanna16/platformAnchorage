@@ -1603,6 +1603,8 @@ export type OrderingSettings = {
   snow?: boolean; // missing on a server from before 30 December 2026
 };
 
+// These two are only for Ordering pages that were open before 30 December 2026. The page itself uses
+// /admin/ordering-settings now. They can go some weeks later.
 export async function fetchOrderingSettings(token: string) {
   return askCosAdmin<OrderingSettings>(token, "fetchOrderingSettings");
 }
