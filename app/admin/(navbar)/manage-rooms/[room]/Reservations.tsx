@@ -592,7 +592,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         sortable: false,
         align: "center",
         headerAlign: "center",
-        width: 280,
+        width: 200,
         renderHeader: (params: GridColumnHeaderParams) => (
           <span
             className="text-[#0D141C] font-semibold pl-3 text-center"
@@ -602,10 +602,10 @@ const Reservations: React.FC<ReservationsProps> = ({
           </span>
         ),
         renderCell: (params) => (
-          <div className="flex justify-end gap-x-1">
+          <div className="flex h-full items-center justify-end">
             {params.row.orders.length > 0 && (
               <IconButton
-                className="w-[40px]"
+                className="w-[30px] px-0"
                 onClick={async () => {
                   console.log("orderdata: ", params.row.orders)
                   setPreviewReceiptOrderData(params.row.orders);
@@ -617,7 +617,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             )}
             {params.row.document_url && (
               <IconButton
-                className="w-[40px]"
+                className="w-[30px] px-0"
                 onClick={async () => {
                   const url_front = params.row.document_url
                     ? await fetchSignedDocumentUrl(token, params.row.document_url)
@@ -703,7 +703,7 @@ const Reservations: React.FC<ReservationsProps> = ({
               </IconButton>
             )}
             <IconButton
-              className="w-[40px]"
+              className="w-[30px] px-0"
               onClick={async () => {
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
@@ -728,7 +728,7 @@ const Reservations: React.FC<ReservationsProps> = ({
               <OpenInNew className="scale-75" />
             </IconButton>
             <IconButton
-              className="w-[40px]"
+              className="w-[30px] px-0"
               onClick={async () => {
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
@@ -752,13 +752,13 @@ const Reservations: React.FC<ReservationsProps> = ({
               <FileDownload className="scale-75" />
             </IconButton>
             <IconButton
-              className="w-[40px]"
+              className="w-[30px] px-0"
               onClick={() => handleEdit(params.row)} // Implement your edit logic here
             >
               <EditIcon className="scale-75" />
             </IconButton>
             <IconButton
-              className="w-[40px]"
+              className="w-[30px] px-0"
               onClick={() => {
                 setDel(true);
                 setDeleteId(params.row.booking_id);
@@ -947,6 +947,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                       columns={gridColumns}
                       pagination
                       rowHeight={70}
+                      columnBufferPx={4000} // keeps the fixed Actions column in the page
                       getRowId={(row) => row.booking_id}
                       paginationModel={paginationModel}
                       onPaginationModelChange={setPaginationModel}
@@ -964,6 +965,16 @@ const Reservations: React.FC<ReservationsProps> = ({
                         borderRadius: 3,
                         "& .MuiDataGrid-root": {
                           borderRadius: "inherit",
+                        },
+                        // The Actions stay in view on a computer. On a phone they would cover the table.
+                        "@media (min-width: 1024px)": {
+                          '& [data-field="edit"]': {
+                            position: "sticky",
+                            right: "calc(var(--DataGrid-hasScrollY, 0) * var(--DataGrid-scrollbarSize, 0px))",
+                            zIndex: 2,
+                            backgroundColor: "rgb(var(--bg-white, 255 255 255))",
+                            borderLeft: "1px solid var(--DataGrid-rowBorderColor)",
+                          },
                         },
                         "& .MuiDataGrid-columnHeaders": {
                           position: "sticky",

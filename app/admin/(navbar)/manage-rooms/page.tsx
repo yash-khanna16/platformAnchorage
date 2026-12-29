@@ -33,6 +33,7 @@ function CheckAvailableRooms() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [checkinDate, setCheckinDate] = useState<string>("");
   const [checkinTime, setCheckinTime] = useState<string>("");
   const [checkoutTime, setCheckoutTime] = useState<string>("");
@@ -203,6 +204,7 @@ function CheckAvailableRooms() {
           });
           console.log("new rooms: ", newRooms);
           setRooms(newRooms);
+          setSearched(false);
           console.log(res);
         })
         .catch((error) => {
@@ -233,6 +235,7 @@ function CheckAvailableRooms() {
           });
         });
         setRooms(newRooms);
+        setSearched(true);
         setLoading(false);
       } catch (error) {
         console.log(error);
@@ -277,8 +280,13 @@ function CheckAvailableRooms() {
       </div>
       <div className="px-8 w-[90%] max-lg:w-[70%] max-lg:mx-auto max-md:w-full max-lg:px-1">
         <div className="flex justify-between">
-          <div className={`text-2xl font-semibold mb-6 ${loading && "animate-pulse"}`}>Choose room</div>
-          {admin === "superadmin" && !loading && (
+          <div className={`text-2xl font-semibold mb-6 ${loading && "animate-pulse"}`}>{searched ? "Available rooms" : "Choose room"}</div>
+          {searched && !loading && (
+            <Button variant="outlined" color="neutral" className="h-9" onClick={() => setReload(!reload)}>
+              Show All Rooms
+            </Button>
+          )}
+          {admin === "superadmin" && !loading && !searched && (
             <div>
               <Button variant="outlined" onClick={() => setOpen(true)} color="neutral" startDecorator={<Add />}>
                 Add Room
@@ -300,6 +308,9 @@ function CheckAvailableRooms() {
                 </div>
               ))}
             </>
+          )}
+          {!loading && searched && rooms.length === 0 && (
+            <div className="w-full text-slate-500">No room is available for these dates.</div>
           )}
           {!loading &&
             rooms.map((room, key) => (

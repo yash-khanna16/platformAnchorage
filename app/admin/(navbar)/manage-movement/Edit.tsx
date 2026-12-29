@@ -1235,7 +1235,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
             Add Passenger
           </Button>
           <Button className="editBookingButton" loading={submitLoading} type="submit" size="lg" fullWidth>
-            Edit Booking
+            Save Movement
           </Button>
         </div>
       </form>
