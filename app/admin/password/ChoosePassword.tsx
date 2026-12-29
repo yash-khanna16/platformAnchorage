@@ -19,7 +19,8 @@ export default function ChoosePassword({ link, who }: { link: string; who: LinkO
     setTrouble("");
     setBusy(true);
     const answer = await choosePassword(link, password).catch(() => ({ ok: false as const, reason: "offline" as const, message: "" }));
-    if (answer.ok) return window.location.assign("/admin"); // a full page load, as after signing in
+    // Full page loads, as after signing in. No answer: the app went back to the version before, without this page.
+    if (!answer || answer.ok) return window.location.assign("/admin");
     setBusy(false);
     if (answer.reason === "wrong") setWrong(answer.message ?? "");
     else setTrouble(answer.reason);

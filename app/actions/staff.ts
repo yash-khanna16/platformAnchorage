@@ -5,7 +5,7 @@
 import { cookies } from "next/headers";
 import { openWith } from "@/app/lib/staff/access";
 import fetchAsStaff, { isLeaving } from "@/app/lib/staff/fetchAsStaff";
-import { forget, passwordHeaders, remember } from "@/app/lib/staff/session";
+import { passwordHeaders, remember } from "@/app/lib/staff/session";
 import loadConfig from "@/config/config";
 
 // offline: no answer, or the server is in trouble. wrong: something typed is not right, `message` says what.
@@ -50,10 +50,6 @@ export async function signIn(email: string, password: string): Promise<Answer<{}
     console.error("Signing in failed: ", error);
     return { ok: false, reason: "offline" };
   }
-}
-
-export async function signOut() {
-  forget(cookies());
 }
 
 export async function sendForgottenLink(email: string): Promise<Answer<{}>> {

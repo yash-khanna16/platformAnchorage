@@ -24,6 +24,7 @@ export default function SignIn({ signedOut }: { signedOut: boolean }) {
     if (!email.trim() || !password) return setTrouble("wrong");
     setBusy(true);
     const answer = await signIn(email, password).catch(() => ({ ok: false as const, reason: "offline" as const }));
+    if (!answer) return window.location.reload(); // the app went back to the version before, which has its own login page
     // A full page load: nothing of the person before stays in the browser's memory.
     if (answer.ok) return window.location.assign("/admin");
     setTrouble(answer.reason);
