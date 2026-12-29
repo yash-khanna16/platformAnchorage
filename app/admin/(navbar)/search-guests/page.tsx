@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import { searchAllGuests } from "@/app/actions/api";
@@ -235,7 +236,7 @@ type OrderDataType = {
         <CheckInFormPDF data={filteredRows[0]} />
       </PDFViewer> */}
       <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-        Search Reservations
+        <SnowText>Search Reservations</SnowText>
       </Typography>
         <Reservations
           reload={reload}

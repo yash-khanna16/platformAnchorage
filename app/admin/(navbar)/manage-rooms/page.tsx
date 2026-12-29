@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import {
   Button,
   DialogActions,
@@ -234,7 +235,7 @@ function CheckAvailableRooms() {
   return (
     <div className="mx-4 p-4 my-5 max-[1050px]:mx-0 flex h-[95vh] max-lg:h-auto max-md space-y-4 font-medium max-lg:flex-col">
       <div className="checkin-checkout-input flex flex-col w-[35vw] border-r h-full py-2 pr-6 space-y-2  max-lg:w-[70%] max-sm:w-full mx-auto max-lg:border-none">
-        <div className="text-2xl font-semibold mb-6">Check Available Rooms</div>
+        <div className="text-2xl font-semibold mb-6"><SnowText>Check Available Rooms</SnowText></div>
         <div>
           <form
             onSubmit={(e) => {

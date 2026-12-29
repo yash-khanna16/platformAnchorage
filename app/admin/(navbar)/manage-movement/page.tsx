@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "./MovementReservation";
 import { fetchMovement } from "@/app/actions/api";
@@ -145,7 +146,7 @@ function Movements() {
     <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
       <div className="mb-6">
         <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-          Search Movement
+          <SnowText>Search Movement</SnowText>
         </Typography>
       </div>
       <Reservations

@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import {
   Avatar,
   Badge,
@@ -170,7 +171,7 @@ function Movement() {
     <div className="flex py-5 px-5 h-screen overflow-hidden">
       <div className="w-[30%] p-2 overflow-auto h-screen max-lg:w-[40%]">
         <div className="text-3xl max-lg:text-2xl font-semibold text-center flex justify-between max-md:flex-col max-md:gap-y-4">
-          <div className={`${loading && "animate-pulse"}`}>Drivers</div>
+          <div className={`${loading && "animate-pulse"}`}><SnowText>Drivers</SnowText></div>
           {loading && <div className="h-9 animate-pulse bg-gray-200 w-32 rounded-md"></div>}
           {!loading && (
             <Button
@@ -214,7 +215,7 @@ function Movement() {
       </div>
       <div className="w-[70%] py-5 px-12 max-lg:p-2 overflow-auto h-screen border-l max-lg:w-[60%]">
         <div className="text-3xl max-lg:text-2xl font-semibold text-center flex justify-between max-md:flex-col max-md:gap-y-4">
-          <div className={`${loading && "animate-pulse"}`}>Cars</div>
+          <div className={`${loading && "animate-pulse"}`}><SnowText>Cars</SnowText></div>
           <div>
             {loading && <div className="h-9 animate-pulse bg-gray-200 w-32 rounded-md"></div>}
             {!loading && (

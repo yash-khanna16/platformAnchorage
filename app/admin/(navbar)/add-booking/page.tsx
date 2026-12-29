@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { addNewBooking, getAvailableRooms } from "@/app/actions/api";
 import {
   Button,
@@ -246,7 +247,7 @@ function NewBooking(): JSX.Element {
   return (
     <div className="mx-32 my-10 max-md:mx-10">
       <form onSubmit={handleSubmit} className="space-y-10 -w-full">
-        <div className="text-3xl font-semibold mb-6">Add New Booking</div>
+        <div className="text-3xl font-semibold mb-6"><SnowText>Add New Booking</SnowText></div>
         <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="space-y-1">
             <FormLabel className="text-ink font-medium">Name</FormLabel>

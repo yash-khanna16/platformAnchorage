@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { fetchOrderingSettings, OrderingHours, OrderingSettings, saveOrderingSettings } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { Alert, Button, Input, Option, Select, Snackbar, Switch } from "@mui/joy";
@@ -73,7 +74,7 @@ export default function Ordering() {
 
   return (
     <div className="m-10 max-xl:mx-5 max-w-3xl">
-      <h1 className="font-semibold text-slate-800 text-3xl">Ordering</h1>
+      <h1 className="font-semibold text-slate-800 text-3xl"><SnowText>Ordering</SnowText></h1>
       {!form && !problem && <div className="my-5 text-gray-600">Loading...</div>}
       {form && (
         <form onSubmit={saveHours} className="my-5 space-y-5">

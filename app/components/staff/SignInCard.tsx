@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { Link } from "@mui/joy";
 import NextLink from "next/link";
 import React from "react";
@@ -31,7 +32,7 @@ export default function SignInCard({ title, onSubmit, brand, children }: Props) 
     event.preventDefault();
     onSubmit?.();
   };
-  const heading = <h1 className="text-[32px] leading-10 font-medium text-center">{title}</h1>;
+  const heading = <h1 className="text-[32px] leading-10 font-medium text-center"><SnowText>{title}</SnowText></h1>;
 
   if (!brand) {
     return (
@@ -54,7 +55,7 @@ export default function SignInCard({ title, onSubmit, brand, children }: Props) 
         <div className="flex flex-col items-center justify-center pt-10 max-[450px]:pt-8 lg:bg-slate-50 lg:p-10">
           {/* The light picture has a white ground, which must not show on the grey. */}
           <Logo className="h-16 lg:h-24 mix-blend-multiply dark:mix-blend-normal" />
-          <p className="mt-3 text-xl font-semibold text-slate-800 lg:mt-6 lg:text-[32px] lg:leading-10">{name}</p>
+          <p className="mt-3 text-xl font-semibold text-slate-800 lg:mt-6 lg:text-[32px] lg:leading-10"><SnowText>{name}</SnowText></p>
           {since && <p className="text-gray-600 lg:mt-1 lg:text-lg">Since {since}</p>}
         </div>
         <form noValidate onSubmit={submit} className={`${FORM} justify-center px-10 pt-7 pb-8 max-[450px]:px-6 lg:row-span-2 lg:py-12`}>

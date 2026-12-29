@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateItem, updateCategory } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import {
@@ -261,7 +262,7 @@ function Items() {
 
   return (
     <div className="m-10 max-xl:mx-5">
-      <div className=" font-semibold text-slate-800 text-3xl">Menu Listing</div>
+      <div className=" font-semibold text-slate-800 text-3xl"><SnowText>Menu Listing</SnowText></div>
       <div className="text-order-text w-full my-5 ">
         <div className="w-full gap-x-3 flex justify-end">
           <Button

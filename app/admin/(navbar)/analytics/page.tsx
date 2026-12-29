@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useRef, useState } from "react";
 import Chart from "chart.js/auto";
 import { CategoryScale } from "chart.js";
@@ -452,7 +453,7 @@ function Analytics() {
   return (
     <div className="p-5 max-lg:p-1 ">
       <div className="text-4xl mx-5 px-5 flex justify-between items-center font-semibold max-lg:px-2 max-lg:mx-0">
-        <div className={`${loading && "animate-pulse"}`}>Analytics</div>
+        <div className={`${loading && "animate-pulse"}`}><SnowText>Analytics</SnowText></div>
         {loading && <div className="w-32 h-8 bg-gray-200 animate-pulse rounded-md "></div>}
         {!loading && (
           <FormControl sx={{ m: 1, minWidth: 120 }}>

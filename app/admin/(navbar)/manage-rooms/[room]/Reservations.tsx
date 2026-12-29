@@ -1,3 +1,4 @@
+import SnowText from "@/app/snow/SnowText";
 import React, { ReactEventHandler, SetStateAction, useEffect, useRef, useState } from "react";
 import SearchInput from "@/app/components/Search";
 import { searchIconSecondary } from "@/assets/icons";
@@ -737,7 +738,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         <div className="mb-6">
           {location === "movement" && (
             <Typography className="text-4xl" component="div" fontWeight="bold">
-              Search Reservations
+              <SnowText>Search Reservations</SnowText>
             </Typography>
           )}
         </div>

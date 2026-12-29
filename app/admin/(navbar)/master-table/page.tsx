@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import { searchAllGuests, fetchMasterMovement } from "@/app/actions/api";
@@ -322,7 +323,7 @@ function MasterTable() {
       </div>
       <div className="mx-5 mt-4 max-[1420px]:mx-10 max-lg:mx-5">
         <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-          Master Reservations
+          <SnowText>Master Reservations</SnowText>
         </Typography>
         <Reservations
           reload={reload}
@@ -340,7 +341,7 @@ function MasterTable() {
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
           <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-            Master Movements
+            <SnowText>Master Movements</SnowText>
           </Typography>
         </div>
         <Reservations
@@ -359,7 +360,7 @@ function MasterTable() {
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
           <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-            External Movements
+            <SnowText>External Movements</SnowText>
           </Typography>
         </div>
         <Reservations
