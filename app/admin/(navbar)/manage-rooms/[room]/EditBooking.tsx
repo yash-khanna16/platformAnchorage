@@ -130,6 +130,7 @@ function EditBooking({
     open: boolean;
     value: number;
     conflicts: BookingData[];
+    full?: boolean;
   }>({ open: false, value: 0, conflicts: [] });
 
   console.log("initial data: ", initialData);
@@ -261,6 +262,10 @@ function EditBooking({
         breakfast: formData.breakfast,
         originalEmail: formData.originalEmail,
         originalRoom: formData.room,
+        // Picking a full room showed the warning.
+        fullRoomAccepted: availableRooms.some(
+          (data: { room: string; full?: boolean }) => data.room === roomNumber && data.full === true
+        ),
       };
       try {
         console.log(formData);
@@ -329,8 +334,12 @@ function EditBooking({
 
   const handleChangeDropdown = (event: React.SyntheticEvent | null, newValue: string | null) => {
     if (newValue && newValue !== formData.room) {
-      const filteredRoom: { room: string; max_people: number; conflicts: BookingData[] }[] =
-        availableRooms.filter(
+      const filteredRoom: {
+        room: string;
+        max_people: number;
+        conflicts: BookingData[];
+        full?: boolean;
+      }[] = availableRooms.filter(
           (room: { room: string; max_people: number; conflicts: BookingData[] }) =>
             room.room === newValue
         );
@@ -339,6 +348,7 @@ function EditBooking({
           open: true,
           value: filteredRoom[0].max_people,
           conflicts: filteredRoom[0].conflicts,
+          full: filteredRoom[0].full,
         });
       }
     }
@@ -703,6 +713,12 @@ function EditBooking({
           <DialogTitle className="text-red-500">Caution</DialogTitle>
           <DialogContent className="h-fit ">
             <div className="flex flex-col overflow-hidden">
+              {openConflictModal.full && (
+                <div className="mb-2 font-semibold text-red-500">
+                  This room is full for part of the stay. With this guest there will be more than
+                  four.
+                </div>
+              )}
               <div className="font-semibold">
                 It will conflict with{" "}
                 {openConflictModal.conflicts.length > 1

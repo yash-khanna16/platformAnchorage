@@ -231,6 +231,7 @@ export async function editBooking(
     breakfast: number;
     originalEmail: string;
     originalRoom: string;
+    fullRoomAccepted: boolean;
   }
 ) {
   try {
