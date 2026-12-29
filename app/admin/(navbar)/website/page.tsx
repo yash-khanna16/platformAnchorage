@@ -78,7 +78,8 @@ export default function Website() {
       </Tabs>
 
       {sharing && settings.data && <ShareDialog {...settings.data.links} onClose={() => setSharing(false)} />}
-      <Snackbar open={message !== ""} autoHideDuration={4000} color="success" onClose={() => setMessage("")}>
+      {/* In the middle: on the right it would cover the Save button. */}
+      <Snackbar open={message !== ""} autoHideDuration={4000} color="success" anchorOrigin={{ vertical: "bottom", horizontal: "center" }} onClose={() => setMessage("")}>
         {message}
       </Snackbar>
     </div>

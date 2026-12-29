@@ -1,10 +1,10 @@
 "use client";
 import { Add } from "@mui/icons-material";
 import { Alert, Button, IconButton, Switch } from "@mui/joy";
-import React, { useMemo, useState } from "react";
-import { saveWebsiteSettings, switchWebsite, WebsiteSettings } from "@/app/actions/website";
+import React, { Fragment, useMemo, useState } from "react";
+import { Plan, saveWebsiteSettings, switchWebsite, WebsiteSettings } from "@/app/actions/website";
 import answerOf from "../manage-staff/answerOf";
-import { Form, formOf, savedForm, Typed } from "./form";
+import { Form, formOf, savedForm } from "./form";
 import OtherDays from "./OtherDays";
 import Price from "./Price";
 import RoomPicker from "./RoomPicker";
@@ -20,7 +20,7 @@ export default function Settings({ settings, onChange, say }: Props) {
 
   const before = useMemo(() => JSON.stringify(savedForm(formOf(settings))), [settings]);
   const changed = JSON.stringify(savedForm(form)) !== before;
-  const sells = Object.values(settings.types).some(({ rooms, prices }) => rooms.length > 0 && (prices.room || prices.breakfast));
+  const sells = Object.values(settings.types).some(({ rooms, prices }) => rooms.length > 0 && prices.room.length + prices.breakfast.length > 0);
 
   // Works at once and leaves alone what may be half typed.
   const flip = async (on: boolean) => {
@@ -47,7 +47,10 @@ export default function Settings({ settings, onChange, say }: Props) {
   };
 
   const setType = (id: string, change: Partial<Form["types"][string]>) => setForm({ ...form, types: { ...form.types, [id]: { ...form.types[id], ...change } } });
-  const setPrice = (id: string, change: Partial<Typed>) => setType(id, { prices: { ...form.types[id].prices, ...change } });
+  const setPrice = (id: string, plan: Plan, row: number, price: string) => {
+    const { prices } = form.types[id];
+    setType(id, { prices: { ...prices, [plan]: prices[plan].map((one, index) => (index === row ? price : one)) } });
+  };
 
   return (
     <form onSubmit={save} noValidate className="mt-5 max-w-[860px] space-y-5">
@@ -65,34 +68,54 @@ export default function Settings({ settings, onChange, say }: Props) {
       </Box>
 
       <Box title="Rooms and prices">
-        <div aria-hidden className={`${COLUMNS} max-md:hidden text-sm font-semibold text-gray-600`}>
-          <span>Type</span>
-          <span>Rooms on the website</span>
-          <span>Room only</span>
-          <span>With breakfast</span>
-        </div>
-        {roomTypes.map(({ id, name }) => (
-          <div key={id} role="group" aria-label={name} className={`${COLUMNS} max-md:border-t max-md:border-gray-200 max-md:pt-4`}>
-            <span className="font-semibold max-md:col-span-2">{name}</span>
-            <div className="flex flex-wrap gap-2 max-md:col-span-2">
-              {form.types[id].rooms.map((room) => (
-                <Button key={room} variant="soft" size="sm" className="max-md:min-h-[44px]" aria-label={`${name} room ${room}, change`} onClick={() => setPicking(id)}>
-                  {room}
-                </Button>
-              ))}
-              <IconButton variant="outlined" size="sm" className="max-md:min-h-[44px] max-md:min-w-[44px]" aria-label={`Choose ${name} rooms`} onClick={() => setPicking(id)}>
-                <Add />
-              </IconButton>
+        {roomTypes.map(({ id, name, takes }) => (
+          <div key={id} role="group" aria-label={name} className="grid md:grid-cols-[1fr_360px] gap-x-8 gap-y-4 border-t border-gray-200 pt-4">
+            <div>
+              <h3 className="font-semibold">{name}</h3>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {form.types[id].rooms.map((room) => (
+                  <Button key={room} variant="soft" size="sm" className="max-md:min-h-[44px]" aria-label={`${name} room ${room}, change`} onClick={() => setPicking(id)}>
+                    {room}
+                  </Button>
+                ))}
+                <IconButton variant="outlined" size="sm" className="max-md:min-h-[44px] max-md:min-w-[44px]" aria-label={`Choose ${name} rooms`} onClick={() => setPicking(id)}>
+                  <Add />
+                </IconButton>
+              </div>
             </div>
-            <Price of={name} plan="room" value={form.types[id].prices.room} empty="Not sold" onChange={(room) => setPrice(id, { room })} />
-            <Price of={name} plan="breakfast" value={form.types[id].prices.breakfast} empty="Not sold" onChange={(breakfast) => setPrice(id, { breakfast })} />
+            <div className="grid grid-cols-[62px_1fr_1fr] items-center gap-x-3 max-[359px]:gap-x-2 gap-y-2">
+              {["", ...PLANS.map((plan) => PLAN[plan])].map((title) => (
+                <span key={title} aria-hidden className="self-end text-sm font-semibold text-gray-600">
+                  {title}
+                </span>
+              ))}
+              {Array.from({ length: takes }, (_, row) => {
+                const guests = row === 0 ? "1 guest" : `${row + 1} guests`;
+                return (
+                  <Fragment key={row}>
+                    <span aria-hidden className="text-sm">
+                      {guests}
+                    </span>
+                    {PLANS.map((plan) => (
+                      <Price
+                        key={plan}
+                        label={`${name}, ${guests}, ${PLAN[plan].toLowerCase()}`}
+                        value={form.types[id].prices[plan][row]}
+                        empty="Not sold"
+                        onChange={(price) => setPrice(id, plan, row, price)}
+                      />
+                    ))}
+                  </Fragment>
+                );
+              })}
+            </div>
           </div>
         ))}
         <p className="text-sm text-gray-600">Per night, without GST. You can still give these rooms to anyone while they are free.</p>
       </Box>
 
       <Box title="Other prices on some days">
-        <OtherDays form={form} roomTypes={roomTypes} onChange={(change) => setForm({ ...form, ...change })} />
+        <OtherDays other={form.other} closed={form.closed} roomTypes={roomTypes} onChange={(change) => setForm({ ...form, ...change })} />
       </Box>
 
       {problem && (
@@ -121,7 +144,8 @@ export default function Settings({ settings, onChange, say }: Props) {
   );
 }
 
-const COLUMNS = "grid items-center gap-x-5 gap-y-3 max-md:gap-x-3 grid-cols-2 md:grid-cols-[100px_1fr_134px_134px]";
+const PLANS = ["room", "breakfast"] as const;
+const PLAN: Record<Plan, string> = { room: "Room only", breakfast: "With breakfast" };
 
 const Box = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="bg-white border border-gray-200 rounded-2xl p-5 max-md:p-4 space-y-4">

@@ -53,16 +53,16 @@ export async function cancelWebsiteBooking(code: string, password: string) {
 }
 
 export type Plan = "room" | "breakfast";
-export type Prices = Record<Plan, number | null>; // for a night, without GST. null: not sold, or for other days: the usual price
+export type Prices = Record<Plan, (number | null)[]>; // for a night, without GST: for one guest, for two, and so on. null: not sold
 export type Days = { from: string; to: string }; // both included
 
 export type WebsiteSettings = {
   open: boolean;
   types: Record<string, { rooms: string[]; prices: Prices }>;
-  other: (Days & { type: string; prices: Prices })[];
+  other: (Days & { type: string; change: number | null })[]; // a night costs so much more, or less. null: nothing typed yet
   closed: Days[];
   saved: string | null; // which version this is. The server refuses a change to an older one.
-  roomTypes: { id: string; name: string }[];
+  roomTypes: { id: string; name: string; takes: number }[]; // `takes`: guests in a room
   allRooms: string[];
   links: { website: string; guests: number; nights: number; daysAhead: number }; // what a link can hold
 };
