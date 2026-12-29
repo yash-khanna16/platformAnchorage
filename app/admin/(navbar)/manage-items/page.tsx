@@ -2,6 +2,7 @@
 import SnowText from "@/app/snow/SnowText";
 import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateItem, updateCategory } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Autocomplete,
   Button,
@@ -163,6 +164,7 @@ function Items() {
 
   const handleAvailabilityChange =
     (category: string, index: number) => async (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (sayViewOnly()) return;
       const newItems = { ...items };
       newItems[category][index].available = event.target.checked;
       try {
@@ -193,6 +195,7 @@ function Items() {
 
   // Whether guests can order this dish while the full kitchen is closed.
   const handleDayAndNight = async (item: MenuItem, dayAndNight: boolean) => {
+    if (sayViewOnly()) return;
     setSwitching(item.item_id);
     const answer = await saveDayAndNight(token, item.item_id, dayAndNight).catch(() => ({ ok: false as const, message: "Please check the internet and try again." }));
     if (answer.ok) {
@@ -385,6 +388,7 @@ function Items() {
               className=""
               onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
+                if (sayViewOnly()) return;
                 // console.log("submit: ", newItem);
                 try {
                   setLoading(true);
@@ -534,6 +538,7 @@ function Items() {
             <form
               onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
+                if (sayViewOnly()) return;
                 try {
                   if (getItem(editId)) {
                     setLoading(true);
@@ -719,6 +724,7 @@ function Items() {
               color="danger"
               loading={loading}
               onClick={async () => {
+                if (sayViewOnly()) return;
                 try {
                   setLoading(true);
                   await deleteItem(token, delId);
@@ -772,6 +778,7 @@ function Items() {
             <form
               onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
+                if (sayViewOnly()) return;
                 try {
                   setLoading(true);
                   const reorderedCategories = updateCategorySequences(originalCategory.category, newCategory.sequence);

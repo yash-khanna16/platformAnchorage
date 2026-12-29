@@ -1,5 +1,6 @@
 import SnowText from "@/app/snow/SnowText";
 import { addNewBooking } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Button, DialogContent, DialogTitle, FormControl, FormLabel, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import Input from "@mui/joy/Input";
 import { FormHelperText, Snackbar } from "@mui/joy";
@@ -182,6 +183,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
 
     if (selectedCheckoutDateTime > selectedCheckinDateTime) {
       setErrors({});
+      if (sayViewOnly()) return;
       const apiFormData = {
         checkin: selectedCheckinDateTime,
         checkout: selectedCheckoutDateTime,

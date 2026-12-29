@@ -7,6 +7,7 @@ import { roadIcon } from "@/assets/icons";
 import { Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
 import { deleteCar } from "@/app/actions/api";
 import type { OpenTrips } from "@/app/actions/movement";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import TripWarning from "./TripWarning";
 
 type PropsType = {
@@ -29,6 +30,7 @@ const Car: React.FC<PropsType> = ({ name, distance, status, time, number, token,
   useEffect(() => setWarned(open), [open]);
 
   async function handleDelete() {
+    if (sayViewOnly()) return;
     setLoading(true);
     try {
       const res = await deleteCar(token, number, warned.trips ?? 0);

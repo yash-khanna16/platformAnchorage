@@ -24,6 +24,7 @@ import { Add, Close, Info } from "@mui/icons-material";
 import { addCar, addDriver } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { fetchCarsAndDrivers, type CarType, type DriverType } from "@/app/actions/movement";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Modal } from "@mui/joy";
 
 function Movement() {
@@ -108,6 +109,7 @@ function Movement() {
   }
 
   async function handleAddCar() {
+    if (sayViewOnly()) return;
     if (token) {
       try {
         setLoading(true);
@@ -130,6 +132,7 @@ function Movement() {
     }
   }
   async function handleAddDriver() {
+    if (sayViewOnly()) return;
     if (token) {
       try {
         setLoading(true);

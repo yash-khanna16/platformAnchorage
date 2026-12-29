@@ -7,6 +7,7 @@ import { Dispatch, SetStateAction, useState } from "react";
 import CouponForm from "./CouponForm";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, FormControl, FormLabel } from "@mui/joy";
 import { deleteCoupon } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 function Card({
   coupon,
@@ -44,6 +45,7 @@ function Card({
   };
 
   const handleDelete = async () => {
+    if (sayViewOnly()) return;
     setLoading(true);
     setDeleteFailed(false);
     try {
@@ -63,7 +65,7 @@ function Card({
       }}
       className={`border ${
         coupon.is_active === false && "grayscale dark:grayscale-0 dark:[&>*]:grayscale"
-      }  w-[400px] h-[200px]  rounded-2xl cursor-pointer  hover:shadow-xl shadow-md transition-all duration-500 bg-white relative`}
+      }  w-[400px] max-w-full h-[200px]  rounded-2xl cursor-pointer  hover:shadow-xl shadow-md transition-all duration-500 bg-white relative`}
     >
       <div
         onClick={(event) => {

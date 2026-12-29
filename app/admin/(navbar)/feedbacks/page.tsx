@@ -6,6 +6,7 @@ import { Snackbar, Table } from "@mui/joy";
 import { fetchAllFeedback } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { lowRatingsChanged } from "@/app/components/feedbacks/LowRatingsBadge";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import FollowUp from "./FollowUp";
 import SortHeader from "./SortHeader";
 import { FeedbackType, Sort, newestFirst, sortFeedbacks } from "./sortFeedbacks";
@@ -111,6 +112,7 @@ function Feedback() {
   };
 
   const mark = async (feedback: FeedbackType, done: boolean) => {
+    if (sayViewOnly()) return;
     const response = await fetch("/admin/low-ratings", {
       method: "POST",
       body: JSON.stringify({ rated: feedback.rated, done }),

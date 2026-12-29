@@ -18,6 +18,16 @@ export function useAccess() {
   return (need: string) => open.includes(need);
 }
 
+// Somebody with "View only" sees and opens everything. The last step of whatever changes something
+// starts with `if (sayViewOnly()) return;`, which stops them there and says why, see ViewOnlyNote.
+// The lock is the server: it refuses every change of theirs, also where this line is missing.
+export const VIEW_ONLY = "view-only";
+export function sayViewOnly(what: "changed" | "downloaded" = "changed") {
+  if (!read().split(" ").includes("view")) return false;
+  window.dispatchEvent(new CustomEvent(VIEW_ONLY, { detail: `View only. Nothing was ${what}.` }));
+  return true;
+}
+
 let asking = new AbortController();
 
 // Asks what is open now. Leaves when nobody is signed in any more, or when the page that is open

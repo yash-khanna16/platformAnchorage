@@ -2,15 +2,21 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, DialogActions, DialogContent, DialogTitle, Modal, ModalDialog } from "@mui/joy";
 import { MealNews, mealName } from "@/app/lib/meals";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import MealLabel from "./MealLabel";
 import { useMealNews } from "./MealNewsProvider";
 
 // It can appear just as someone clicks on the page behind it, see OrderAlerts.
 const IGNORE_CLICKS_FOR = 700;
 
+type Props = {
+  question: MealNews["requests"][number];
+  onPutAway: () => void; // by somebody with "View only": the guest still waits for the front desk
+};
+
 // A guest stands at the buffet and is not on the list. There is no cross: closed without an
 // answer, the guest would wait for nothing.
-export default function MealQuestion({ question }: { question: MealNews["requests"][number] }) {
+export default function MealQuestion({ question, onPutAway }: Props) {
   const { answer } = useMealNews();
   const [busy, setBusy] = useState<"add" | "not" | null>(null);
   const [failed, setFailed] = useState(false);
@@ -22,6 +28,7 @@ export default function MealQuestion({ question }: { question: MealNews["request
 
   const say = async (add: boolean) => {
     if (!ready.current || busy) return;
+    if (sayViewOnly()) return onPutAway();
     setBusy(add ? "add" : "not");
     setFailed(false);
     const arrived = await answer(question.id, add);

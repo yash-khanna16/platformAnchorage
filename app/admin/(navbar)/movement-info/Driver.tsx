@@ -1,6 +1,7 @@
 "use client";
 import { deleteDriver } from "@/app/actions/api";
 import type { OpenTrips } from "@/app/actions/movement";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import TripWarning from "./TripWarning";
 import { Cancel, WarningRounded } from "@mui/icons-material";
 import { Avatar, Badge, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog, Typography } from "@mui/joy";
@@ -24,6 +25,7 @@ const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onE
   useEffect(() => setWarned(open), [open]);
 
   async function handleDelete() {
+    if (sayViewOnly()) return;
     setLoading(true);
     try {
       const res = await deleteDriver(token, name, warned.trips ?? 0);

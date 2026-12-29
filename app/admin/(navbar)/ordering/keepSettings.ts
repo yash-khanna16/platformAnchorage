@@ -8,6 +8,7 @@
 // There is one for the open portal, not one for each visit to the page: what could not be saved is
 // still there when somebody comes back.
 import { OrderingHours, OrderingSettings } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 export type Fields = Partial<OrderingHours & { days: string }>;
 type Switches = Partial<Pick<OrderingSettings, "open" | "during_buffets" | "snow">>;
@@ -141,8 +142,16 @@ function keepSettings() {
     if (!edits[part]) return;
     const problem = view.settings && problemOf(part, rowOf(view.settings, part) ?? {});
     if (problem) return note(part, { kind: "problem", text: `Not saved. ${problem}` });
+    if (sayViewOnly()) return drop(part);
     note(part, { kind: "saving" });
     next(() => deliver(part));
+  }
+
+  // Back to what is saved.
+  function drop(part: string) {
+    clearTimeout(pauses[part]);
+    edits = { ...edits, [part]: undefined };
+    note(part);
   }
 
   async function deliver(part: string) {
@@ -201,12 +210,7 @@ function keepSettings() {
     save,
     // Leaving the page: what is finished goes out now.
     leave: () => Object.keys(edits).forEach((part) => view.notes[part]?.kind !== "saving" && view.notes[part]?.kind !== "slow" && save(part)),
-    // Back to what is saved.
-    drop(part: string) {
-      clearTimeout(pauses[part]);
-      edits = { ...edits, [part]: undefined };
-      note(part);
-    },
+    drop,
     undo(part: string) {
       const last = view.undos[part]?.at(-1);
       if (!last || edits[part]) return;

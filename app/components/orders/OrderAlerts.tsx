@@ -9,6 +9,7 @@ import MealReminder from "@/app/components/meals/MealReminder";
 import { useMealNews } from "@/app/components/meals/MealNewsProvider";
 import { mealName } from "@/app/lib/meals";
 import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
 import { DelayForm, ReasonForm } from "./OrderForms";
 import OrderItems from "./OrderItems";
@@ -28,7 +29,8 @@ const IGNORE_CLICKS_FOR = 700;
 // have been delivered. A guest who stands at the buffet and is not on the list comes first.
 export default function OrderAlerts() {
   const { orders, loaded, changedHere } = useLiveOrders();
-  const { requests } = useMealNews();
+  const [putAway, setPutAway] = useState<string[]>([]);
+  const requests = useMealNews().requests.filter(({ id }) => !putAway.includes(id));
   const time = useServerTime();
   const page = usePathname();
   const [hiddenUntil, setHiddenUntil] = useState<Record<string, number>>({});
@@ -77,7 +79,7 @@ export default function OrderAlerts() {
 
   return (
     <>
-      {question && <MealQuestion key={question.id} question={question} />}
+      {question && <MealQuestion key={question.id} question={question} onPutAway={() => setPutAway((all) => [...all, question.id])} />}
       {order && !question && (
         <Modal
           open
@@ -143,7 +145,7 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
   };
 
   const run = async (step: "accept" | "deliver", done: string) => {
-    if (!ready.current || busy) return;
+    if (!ready.current || busy || sayViewOnly()) return;
     setBusy(true);
     setProblem("");
     const result = await takeStep(step, order);

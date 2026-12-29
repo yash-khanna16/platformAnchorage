@@ -5,6 +5,7 @@ import { Alert } from "@mui/joy";
 import { IconButton } from "@mui/material";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import { dayAndTime, dueAt, isMealOrder, placedAt, stageOf } from "@/app/lib/orders/rules";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
 import OrderItems from "./OrderItems";
 
@@ -21,7 +22,7 @@ export function OpenOrderCard({ order, onAsk, onMessage }: OpenCardProps) {
   const accepted = order.status === "Accepted";
 
   const run = async (step: "accept" | "deliver", done: string) => {
-    if (busy) return;
+    if (busy || sayViewOnly()) return;
     setBusy(true);
     const result = await takeStep(step, order);
     setBusy(false);

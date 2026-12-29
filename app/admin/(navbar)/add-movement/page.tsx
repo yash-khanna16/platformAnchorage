@@ -9,7 +9,7 @@ import {
   fetchAvailableDrivers,
 } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { useAccess } from "@/app/lib/staff/useAccess";
+import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
 import { useRouter } from "next/navigation";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import {
@@ -273,6 +273,7 @@ function AddMovement() {
         passengerNumber: "",
       });
     }
+    if (sayViewOnly()) return;
     setLoading(true);
     if (selectedPassenger.length === 0) {
       const newManualPassenger = manualPassenger.map((entry: PassengerType) => {
