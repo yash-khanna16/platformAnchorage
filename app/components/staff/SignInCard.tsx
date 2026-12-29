@@ -27,7 +27,7 @@ export default function SignInCard({ title, onSubmit, children }: Props) {
           event.preventDefault();
           onSubmit?.();
         }}
-        className="flex flex-col bg-white rounded-3xl shadow-xl border max-[450px]:rounded-none max-[450px]:border-0 shadow-slate-400 dark:shadow-black items-stretch space-y-7 md:space-y-8 pt-16 pb-10 px-10 max-[450px]:px-6 max-[450px]:w-full max-[450px]:min-h-[100dvh] w-[470px] max-w-full"
+        className="flex flex-col bg-white rounded-3xl shadow-xl border max-[450px]:rounded-none max-[450px]:border-0 shadow-slate-400 dark:shadow-black items-stretch space-y-7 md:space-y-8 pt-16 pb-10 px-10 max-[450px]:pt-10 max-[450px]:px-6 max-[450px]:w-full max-[450px]:min-h-[100dvh] w-[470px] max-w-full"
       >
         <div className="flex justify-center -mb-3 md:-mb-4">
           <Logo className="h-20" />
