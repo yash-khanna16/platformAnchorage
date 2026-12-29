@@ -9,7 +9,8 @@ const REST = 4000; // ms, after somebody touched it
 const heightOf = ({ width, height }: { width: number; height: number }) =>
   Math.round(Math.min(52, Math.max(22, Math.sqrt(3600 / (width / height)))) * 0.85);
 
-function Mark({ name, logo }: Company) {
+// `src`: a picture that isn't saved yet.
+export function Mark({ name, logo, src }: Pick<Company, "name" | "logo"> & { src?: string }) {
   const [picture, setPicture] = useState<"waits" | "loads" | "broken">("waits");
   // The logos wait until the form works. On a bad line they would hold up the login.
   useEffect(() => setPicture("loads"), []);
@@ -19,7 +20,7 @@ function Mark({ name, logo }: Company) {
   if (picture === "waits") return <span style={{ width, height }} />;
   return (
     <img
-      src={`/admin/brand-logo/${logo.file}`}
+      src={src ?? `/admin/brand-logo/${logo.file}`}
       alt={name}
       width={width}
       height={height}

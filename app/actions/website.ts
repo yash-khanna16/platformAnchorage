@@ -3,6 +3,7 @@
 // The Website page: the bookings guests made there, and what it sells.
 import fetchAsStaff, { isLeaving } from "@/app/lib/staff/fetchAsStaff";
 import { passwordHeaders } from "@/app/lib/staff/session";
+import type { Company } from "@/app/lib/brand";
 import loadConfig from "@/config/config";
 
 // `message` is there when the server says what is not right.
@@ -77,4 +78,20 @@ export async function saveWebsiteSettings(settings: Pick<WebsiteSettings, "types
 
 export async function switchWebsite(open: boolean) {
   return ask<WebsiteSettings>("switchWebsite", { body: { open } });
+}
+
+// The companies on the website and on the login page. Each of these answers with the new list.
+export async function fetchCompanies() {
+  return ask<Company[]>("fetchCompanies");
+}
+
+// `logo`: a new one, null takes it away, without it the old one stays.
+export type CompanyChange = { id: string; name: string; logo?: { picture: string; width: number; height: number } | null };
+
+export async function saveCompany(change: CompanyChange) {
+  return ask<Company[]>("saveCompany", { body: change });
+}
+
+export async function removeCompany(id: string) {
+  return ask<Company[]>("removeCompany", { body: { id } });
 }
