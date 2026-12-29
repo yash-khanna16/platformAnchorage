@@ -6,8 +6,8 @@ import { cookies } from "next/headers";
 
 export default async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  const adminRoutes = ["/admin/search-guests","/admin/manage-rooms","/admin/send-email","/admin/add-guest","/admin/analytics", "/admin/add-booking", "/admin/manage-meals", "/admin/add-movement", "/admin/manage-movement", "/admin/movement-info", "/admin/master-table", "/admin/ordering"] ;
-  const isAdminRoute = adminRoutes.includes(path);
+  const adminRoutes = ["/admin/search-guests","/admin/manage-rooms","/admin/send-email","/admin/add-guest","/admin/analytics", "/admin/add-booking", "/admin/manage-meals", "/admin/add-movement", "/admin/manage-movement", "/admin/movement-info", "/admin/master-table", "/admin/ordering", "/admin/orders", "/admin/manage-items", "/admin/coupons", "/admin/feedbacks", "/admin/emails", "/admin/check-logs", "/admin/audit-logs"] ;
+  const isAdminRoute = adminRoutes.includes(path) || path.startsWith("/admin/manage-rooms/");
   const adminCookie = await validate(cookies().get("admin")?.value);
 
 

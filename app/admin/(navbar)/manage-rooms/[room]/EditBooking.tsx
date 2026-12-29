@@ -260,6 +260,7 @@ function EditBooking({
         guestId: formData.id,
         breakfast: formData.breakfast,
         originalEmail: formData.originalEmail,
+        originalRoom: formData.room,
       };
       try {
         console.log(formData);

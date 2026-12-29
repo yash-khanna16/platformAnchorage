@@ -230,6 +230,7 @@ export async function editBooking(
     rank: string;
     breakfast: number;
     originalEmail: string;
+    originalRoom: string;
   }
 ) {
   try {

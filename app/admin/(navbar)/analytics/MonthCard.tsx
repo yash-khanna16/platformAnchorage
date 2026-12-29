@@ -109,7 +109,7 @@ function MonthCard({
                   )}
                 </div>
               </div>
-              {totalProfit && (
+              {!!totalProfit && (
                           <div className="flex mt-5 space-x-2 items-center">
                           <div className=" text-gray-400 font-medium text-sm">Current {cardType}:</div>
                           <div className=" font-bold ">{totalProfit}</div>

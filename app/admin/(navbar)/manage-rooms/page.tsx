@@ -138,14 +138,18 @@ function CheckAvailableRooms() {
   };
 
   async function handleAddRoom() {
+    if (room.trim() === "") return;
     setLoading(true);
     try {
       const response = await addNewRoom(token, room);
       setAlert(true);
       setMessage(response.message);
-      setReload(!reload);
       setLoading(false);
-      setOpen(false);
+      if (response.message === "Room added successfully") {
+        setReload(!reload);
+        setOpen(false);
+        setRoom("");
+      }
     } catch (error) {
       setAlert(true);
       setLoading(false);
@@ -301,7 +305,7 @@ function CheckAvailableRooms() {
             rooms.map((room, key) => (
               <div
                 onClick={() => {
-                  router.push(`/admin/manage-rooms/${room.name}`);
+                  router.push(`/admin/manage-rooms/${encodeURIComponent(room.name)}`);
                 }}
                 key={key}
                 className={`border relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
@@ -356,7 +360,7 @@ function CheckAvailableRooms() {
           <form
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();
-              setOpen(false);
+              handleAddRoom();
             }}
           >
             <Stack spacing={2}>
@@ -371,7 +375,7 @@ function CheckAvailableRooms() {
                   required
                 />
               </FormControl>
-              <Button onClick={handleAddRoom} loading={loading} type="submit">
+              <Button loading={loading} type="submit">
                 Submit
               </Button>
             </Stack>

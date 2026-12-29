@@ -206,7 +206,7 @@ function MasterTable() {
       setFilteredRowsTransport(externalPassenger);
       setLoading(false);
     } catch (error) {
-      setLoadingMovement(false);
+      setLoading(false);
       console.log(error);
     }
   }
@@ -262,6 +262,14 @@ function MasterTable() {
   useEffect(() => {
     handleSearch();
   }, [search, rows]);
+
+  useEffect(() => {
+    handleSearchMovement();
+  }, [searchMovement, rowsMovement]);
+
+  useEffect(() => {
+    handleSearchTransport();
+  }, [searchTransport, rowsTransport]);
 
   const exportToExcel = (data: any[], columns: string[], filename: string) => {
     const worksheet = XLSX.utils.json_to_sheet(data, { header: columns });

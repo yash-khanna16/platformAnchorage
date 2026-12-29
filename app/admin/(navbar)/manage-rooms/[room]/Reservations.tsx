@@ -973,7 +973,6 @@ const Reservations: React.FC<ReservationsProps> = ({
                         },
                       }}
                     />
-                    ;
                   </div>
                 )}
               </>
