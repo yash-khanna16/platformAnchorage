@@ -89,6 +89,9 @@ interface FormDataReservation {
   room: string;
 }
 
+// On a wide window these share the room that is left, so the Actions end at the right edge.
+const GROWS: Record<string, number> = { name: 6, guest_email: 6, remarks: 5, additional_info: 5, phone: 5 };
+
 const Reservations: React.FC<ReservationsProps> = ({
   rowsData,
   columns,
@@ -727,6 +730,12 @@ const Reservations: React.FC<ReservationsProps> = ({
         ),
       },
     ];
+  }
+
+  if (hasActions) {
+    gridColumns = gridColumns.map((column) =>
+      column.field in GROWS ? { ...column, flex: GROWS[column.field], minWidth: column.width } : column
+    );
   }
 
   const handleEdit = (id: any) => {
