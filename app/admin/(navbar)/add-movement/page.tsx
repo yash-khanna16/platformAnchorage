@@ -168,6 +168,7 @@ function AddMovement() {
   const [availableCars, setAvailableCars] = useState([]);
 
   useEffect(() => {
+    let outdated = false;
     const getValues = async () => {
       if (
         formData.pickUpDate !== "" &&
@@ -175,22 +176,32 @@ function AddMovement() {
         formData.returnTime !== "" &&
         formData.pickUpTime !== ""
       ) {
-        const pickUpDateTime = `${formData.pickUpDate}T${formData.pickUpTime}`;
-        const returnDateTime = `${formData.returnDate}T${formData.returnTime}`;
+        const pickUpDateTime = new Date(`${formData.pickUpDate}T${formData.pickUpTime}`);
+        const returnDateTime = new Date(`${formData.returnDate}T${formData.returnTime}`);
         if (pickUpDateTime < returnDateTime) {
           const newErrors: Partial<ErrorType> = {};
           setErrors(newErrors);
           try {
-            const cars = await fetchAvailableCars(token, pickUpDateTime, returnDateTime);
-            const drivers = await fetchAvailableDrivers(token, pickUpDateTime, returnDateTime);
-            console.log(cars, drivers);
+            const from = pickUpDateTime.toISOString();
+            const to = returnDateTime.toISOString();
+            const cars = await fetchAvailableCars(token, from, to);
+            const drivers = await fetchAvailableDrivers(token, from, to);
+            if (outdated) return;
             const carsNumber = cars.map((data: { name: string; number: string }) => data.number);
             const driverName = drivers.map((data: { name: string; phone: string }) => data.name);
             setAvailableCars(carsNumber);
             setAvailableDrivers(driverName);
+            // A driver or car picked earlier has to be free at the new times too.
+            setFormData((prevData) => ({
+              ...prevData,
+              driverName: ["default", ...driverName].includes(prevData.driverName)
+                ? prevData.driverName
+                : "",
+              carName: ["default", ...carsNumber].includes(prevData.carName) ? prevData.carName : "",
+            }));
             setDriverCar(false);
           } catch {
-            setDriverCar(true);
+            if (!outdated) setDriverCar(true);
           }
         } else {
           const newErrors: Partial<ErrorType> = {};
@@ -202,6 +213,9 @@ function AddMovement() {
     };
     setDriverCar(true);
     getValues();
+    return () => {
+      outdated = true;
+    };
   }, [formData.pickUpDate, formData.returnDate, formData.returnTime, formData.pickUpTime]);
 
   useEffect(() => {
@@ -284,9 +298,12 @@ function AddMovement() {
         setAlert(true);
         if (result.message === "Movement added successfully!") {
           setOpenConfirm(true);
+        } else {
+          setLoading(false);
         }
       } catch {
         console.log("something went wrong");
+        setLoading(false);
         setAlert(true);
         setMessage("Something went wrong! Please try again later.");
       }
@@ -316,9 +333,12 @@ function AddMovement() {
         setAlert(true);
         if (result.message === "Movement added successfully!") {
           setOpenConfirm(true);
+        } else {
+          setLoading(false);
         }
       } catch {
         console.log("something went wrong");
+        setLoading(false);
         setAlert(true);
         setMessage("Something went wrong! Please try again later.");
       }
@@ -359,9 +379,12 @@ function AddMovement() {
         setAlert(true);
         if (result.message === "Movement added successfully!") {
           setOpenConfirm(true);
+        } else {
+          setLoading(false);
         }
       } catch {
         console.log("something went wrong");
+        setLoading(false);
         setAlert(true);
         setMessage("Something went wrong! Please try again later.");
       }

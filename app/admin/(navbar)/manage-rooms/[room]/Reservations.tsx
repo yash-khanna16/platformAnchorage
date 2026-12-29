@@ -995,10 +995,13 @@ const Reservations: React.FC<ReservationsProps> = ({
           <DialogContent className="">
             {editId && (
               <EditBooking
-                setReload={setReload}
-                reload={reload}
-                setOpenModal={setEdit}
                 initialData={editId}
+                onSaved={(message) => {
+                  setEdit(false);
+                  setMessage(message);
+                  setAlert(true);
+                  setReload(!reload);
+                }}
               />
             )}
           </DialogContent>

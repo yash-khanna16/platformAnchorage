@@ -279,12 +279,13 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   }, []);
 
   useEffect(() => {
+    let outdated = false;
     const getDriverCar = async () => {
-      const pickUpDateTime = `${formData.pickup_date}T${formData.pickup_time}`;
-      const returnDateTime = `${formData.return_date}T${formData.return_time}`;
-      const cars = await fetchAvailableCars(token, pickUpDateTime, returnDateTime);
-      const drivers = await fetchAvailableDrivers(token, pickUpDateTime, returnDateTime);
-      console.log(cars, drivers);
+      const from = new Date(`${formData.pickup_date}T${formData.pickup_time}`).toISOString();
+      const to = new Date(`${formData.return_date}T${formData.return_time}`).toISOString();
+      const cars = await fetchAvailableCars(token, from, to);
+      const drivers = await fetchAvailableDrivers(token, from, to);
+      if (outdated) return;
       const carsNumber = cars.map((data: { name: string; number: string }) => data.number);
       const driverName = drivers.map((data: { name: string; phone: string }) => data.name);
       setAvailableCars(carsNumber);
@@ -300,6 +301,9 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       setNewDriver(formData.driver);
       setNewCar(formData.car_number);
     }
+    return () => {
+      outdated = true;
+    };
   }, [checkBox]);
 
   useEffect(() => {
@@ -906,7 +910,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               }}
             >
               <Option value={formData.driver}>{formData.driver}</Option>
-              {availableDrivers.map((data: string) => (
+              {availableDrivers.filter((data) => data !== formData.driver).map((data: string) => (
                 <Option key={data} value={data}>
                   {data}
                 </Option>
@@ -932,7 +936,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               }}
             >
               <Option value={formData.car_number}>{formData.car_number}</Option>
-              {availableCars.map((data: string) => (
+              {availableCars.filter((data) => data !== formData.car_number).map((data: string) => (
                 <Option key={data} value={data}>
                   {data}
                 </Option>

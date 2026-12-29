@@ -18,7 +18,7 @@ import { useParams, useRouter } from "next/navigation";
 import Checkbox from "@mui/joy/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Lottie from "lottie-web";
-import React, { SetStateAction, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle, CleaningServices, Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { getMigrationRooms } from "@/app/actions/api";
@@ -67,14 +67,10 @@ type BookingData = {
 
 function EditBooking({
   initialData,
-  setOpenModal,
-  setReload,
-  reload,
+  onSaved,
 }: {
   initialData: FormData;
-  setOpenModal: React.Dispatch<SetStateAction<boolean>>;
-  setReload: React.Dispatch<SetStateAction<boolean>>;
-  reload: boolean;
+  onSaved: (message: string) => void;
 }): JSX.Element {
   const params = useParams();
   const router = useRouter();
@@ -140,7 +136,10 @@ function EditBooking({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setCheckBox(false);
+    // Other dates have other free rooms, so the room has to be chosen again.
+    if (["checkinDate", "checkinTime", "checkoutDate", "checkoutTime"].includes(name)) {
+      setCheckBox(false);
+    }
     // For the Phone Number field, restrict input to numbers only
     // if (name === "phoneNumber") {
     //   // Replace non-numeric characters with an empty string
@@ -241,9 +240,6 @@ function EditBooking({
       return;
     }
     // console.log("here")
-    if (roomNumber !== formData.room) {
-      formData.room = roomNumber;
-    }
     if (selectedCheckoutDateTime > selectedCheckinDateTime) {
       setErrors({});
       const apiFormData = {
@@ -255,7 +251,7 @@ function EditBooking({
         meal_non_veg: formData.nonVeg,
         remarks: formData.remarks,
         additional: formData.additionalInfo,
-        room: formData.room,
+        room: roomNumber,
         name: formData.name,
         phone: formData.phoneNumber,
         company: formData.companyName,
@@ -270,10 +266,12 @@ function EditBooking({
         setLoading(true);
         const res = await editBooking(token, apiFormData);
         setLoading(false);
-        setAlert(true);
-        setMessage(res.message);
-        setReload(!reload);
-        console.log("res: ", res);
+        if (res.message === "Edited Successfully!") {
+          onSaved(res.message);
+        } else {
+          setAlert(true);
+          setMessage(res.message);
+        }
       } catch (error) {
         setLoading(false);
         setAlert(true);
@@ -322,6 +320,9 @@ function EditBooking({
     if (checkBox) {
       setRoomNumberLoading(true);
       fetchRooms();
+    } else {
+      // Without the tick the guest stays in the current room, also when another one was picked.
+      setRoomNumber(formData.room);
     }
   }, [checkBox]);
 
