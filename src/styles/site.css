@@ -86,8 +86,9 @@
 .address { margin-top: 12px; font-size: 17px; text-wrap: balance; }
 .sign { margin-top: 64px; padding: 0 20px 52px; background: var(--marble); text-align: center; }
 .sign .flag { display: block; margin: 0 auto 26px; filter: none; }
-.sign dl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 420px; margin: 30px auto 0; }
-.sign dl div { padding: 2px 6px; border-left: 1px solid #DDD5C6; }
+.sign dl { display: flex; max-width: 420px; margin: 30px auto 0; }
+.sign dl div { flex: 1; padding: 2px 6px; border-left: 1px solid #DDD5C6; }
+.sign dl div:nth-child(2):nth-last-child(2) { flex: 1.35; } /* the long number of three, so that all have the same air */
 .sign dl div:first-child { border: 0; }
 .sign dt { font-size: min(14px, 4.4vw); color: var(--grey); }
 .sign dd { margin-top: 4px; font-family: var(--serif); font-size: min(28px, 8vw); line-height: 1.2; color: var(--navy); }
