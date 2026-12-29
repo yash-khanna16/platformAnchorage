@@ -15,6 +15,13 @@
   :where([data-theme="dark"]) :where(input:not([type]), input[type="text"], textarea) {
     background-color: rgb(var(--bg-white));
   }
+  /* Fields filled in by the browser: Safari paints them yellow with black text and does not let
+     a page change that, so the field's own colour goes on top. */
+  [data-theme="dark"] input:-webkit-autofill {
+    box-shadow: inset 0 0 0 100px rgb(var(--bg-white));
+    -webkit-text-fill-color: rgb(var(--text-black));
+    caret-color: rgb(var(--text-black));
+  }
 }
 
 /* What is not open for somebody is not shown. <html data-access> says what is, see app/lib/staff. */
@@ -82,4 +89,13 @@
 .scrollNone::-webkit-scrollbar{
     width: 0px;
   
+}
+
+.opening {
+  animation: opening 0.15s 0.2s both;
+}
+@keyframes opening {
+  from {
+    opacity: 0;
+  }
 }

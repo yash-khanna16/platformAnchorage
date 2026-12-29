@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
+import { useOpening } from "@/app/components/Opening";
 import { Button, FormControl, FormHelperText, FormLabel } from "@mui/joy";
 import Input from "@mui/joy/Input";
 import NewBooking from "./NewBooking";
@@ -62,7 +63,7 @@ function Room() {
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<ReservationType[]>([]);
   const [reload, setReload] = useState(false);
-  const router = useRouter();
+  const { open } = useOpening();
   const [filteredRows, setFilteredRows] = useState<ReservationType[]>([]);
   const [token, setToken] = useState("")
 
@@ -163,7 +164,7 @@ function Room() {
         <div className="flex space-x-2 font-medium">
           <div
             onClick={() => {
-              router.push("/admin/manage-rooms");
+              open("/admin/manage-rooms", "Manage Rooms");
             }}
             className="text-link-quiet cursor-pointer hover:underline"
           >

@@ -1,4 +1,5 @@
 // The login of whoever uses the staff app. For everything that runs on this app's server.
+import { loginCookie } from "@/app/actions/loginCookie";
 import { validate } from "@/app/actions/utils";
 import loadConfig from "@/config/config";
 import { openWith } from "./access";
@@ -18,9 +19,8 @@ export function tokenIn(jar: Pick<Jar, "get">) {
 }
 
 export function remember(jar: Jar, { token, open }: { token?: string; open?: string[] }) {
-  const lasts = { path: "/", maxAge: 30 * 24 * 60 * 60, sameSite: "lax", secure: true };
-  if (token) jar.set(LOGIN, token, { ...lasts, httpOnly: true });
-  if (open) jar.set(OPEN, open.join("."), lasts);
+  if (token) jar.set(LOGIN, token, loginCookie);
+  if (open) jar.set(OPEN, open.join("."), { ...loginCookie, httpOnly: false });
 }
 
 export function forget(jar: Jar) {

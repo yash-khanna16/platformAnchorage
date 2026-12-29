@@ -1,6 +1,6 @@
 "use client";
-import React from "react";
-import { useRouter, usePathname } from "next/navigation";
+import React, { useState } from "react";
+import { usePathname } from "next/navigation";
 import { Logout, ManageAccounts } from "@mui/icons-material";
 import Drawer from "@mui/joy/Drawer";
 import {
@@ -24,11 +24,14 @@ import {
 } from "../../assets/icons";
 import { signOut } from "../actions/staff";
 import { PAGES, Route } from "../lib/staff/access";
+import { stopAsking } from "../lib/staff/useAccess";
 import Logo from "../components/Logo";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
+import { useOpening } from "../components/Opening";
+import { Button, DialogActions, DialogContent, DialogTitle, Modal, ModalDialog } from "@mui/joy";
 
 const icons: Record<Route, React.ReactNode> = {
   "search-guests": searchIcon,
@@ -53,15 +56,27 @@ const icons: Record<Route, React.ReactNode> = {
 };
 
 function Navbar() {
-  const router = useRouter();
   const params = usePathname();
 
-  const path = (params as string).split("/")[2];
+  const { open: openPage, address } = useOpening();
+  // The page that is on its way is already the picked one.
+  const path = (address ?? (params as string)).split("/")[2];
+  const [askLogout, setAskLogout] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
-  // A full page load, so that nothing of this person stays in the browser's memory.
   async function handleLogout() {
-    await signOut();
-    window.location.assign("/admin/login");
+    setLeaving(true);
+    setLogoutFailed(false);
+    stopAsking();
+    try {
+      await signOut();
+      // A full page load, so that nothing of this person stays in the browser's memory.
+      window.location.assign("/admin/login");
+    } catch {
+      setLeaving(false);
+      setLogoutFailed(true);
+    }
   }
 
   const [open, setOpen] = React.useState(false);
@@ -90,6 +105,11 @@ function Navbar() {
             href={`/admin/${route}`}
             key={route}
             data-needs={needs}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // a new tab or window
+              event.preventDefault();
+              openPage(`/admin/${route}`, name);
+            }}
             className={`flex space-x-3 font-medium rounded-xl ${
               route === path ? "bg-picked" : ""
             } cursor-pointer items-center px-3  py-2 max-lg:hidden`}
@@ -104,7 +124,7 @@ function Navbar() {
         ))}
         <div className="flex items-center justify-between max-lg:hidden">
           <div
-            onClick={handleLogout}
+            onClick={() => setAskLogout(true)}
             className="flex flex-1 space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2"
           >
             <Logout />
@@ -147,7 +167,7 @@ function Navbar() {
                 key={route}
                 data-needs={needs}
                 onClick={() => {
-                  router.push(`/admin/${route}`);
+                  openPage(`/admin/${route}`, name);
                   setOpen(false);
                 }}
                 className={`flex space-x-3 font-medium rounded-xl ${
@@ -161,7 +181,10 @@ function Navbar() {
               </div>
             ))}
             <div
-              onClick={handleLogout}
+              onClick={() => {
+                setOpen(false);
+                setAskLogout(true);
+              }}
               className="flex space-x-3 font-medium rounded-xl text-red-600 cursor-pointer items-center px-3 py-2 "
             >
               <Logout />
@@ -170,6 +193,20 @@ function Navbar() {
           </div>
         </div>
       </Drawer>
+      <Modal open={askLogout} onClose={() => !leaving && setAskLogout(false)}>
+        <ModalDialog variant="outlined" size="md">
+          <DialogTitle>Log out?</DialogTitle>
+          {logoutFailed && <DialogContent>That did not work. Please try again.</DialogContent>}
+          <DialogActions>
+            <Button variant="solid" color="danger" loading={leaving} onClick={handleLogout}>
+              Log out
+            </Button>
+            <Button variant="plain" color="neutral" disabled={leaving} onClick={() => setAskLogout(false)}>
+              Cancel
+            </Button>
+          </DialogActions>
+        </ModalDialog>
+      </Modal>
     </div>
   );
 }
