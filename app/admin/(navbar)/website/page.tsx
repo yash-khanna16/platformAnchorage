@@ -1,0 +1,125 @@
+"use client";
+import { InsertLink } from "@mui/icons-material";
+import { Alert, Button, Snackbar, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
+import React, { useCallback, useEffect, useState } from "react";
+import { Answer, fetchWebsiteBookings, fetchWebsiteSettings } from "@/app/actions/website";
+import answerOf from "../manage-staff/answerOf";
+import Bookings from "./Bookings";
+import Settings from "./Settings";
+import ShareDialog from "./ShareDialog";
+
+export default function Website() {
+  const bookings = useAnswer(fetchWebsiteBookings);
+  const settings = useAnswer(fetchWebsiteSettings);
+  const [sharing, setSharing] = useState(false);
+  const [message, setMessage] = useState("");
+
+  // Guests book while this page is open.
+  const loadBookings = bookings.load;
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState === "visible") loadBookings();
+    };
+    const everyMinute = setInterval(look, 60 * 1000);
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearInterval(everyMinute);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [loadBookings]);
+
+  return (
+    <div className="m-10 max-xl:mx-5 max-md:mx-4 max-md:my-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 min-h-[44px]">
+        <h1 className="font-semibold text-slate-800 text-3xl max-md:text-[28px]">Website</h1>
+        <Button
+          variant="outlined"
+          color="neutral"
+          startDecorator={<InsertLink />}
+          className="max-md:min-h-[44px]"
+          disabled={!settings.data}
+          onClick={() => setSharing(true)}
+        >
+          Share a booking link
+        </Button>
+      </div>
+
+      <Tabs defaultValue="bookings" className="mt-5 max-md:mt-3" sx={{ bgcolor: "transparent" }}>
+        <TabList
+          sx={{
+            "& [role=tab]": { minHeight: 44, fontWeight: 600, color: "text.tertiary" },
+            "& [role=tab][aria-selected=true]": { color: "primary.plainColor", bgcolor: "transparent" },
+          }}
+        >
+          <Tab value="bookings">Bookings</Tab>
+          <Tab value="rooms">Rooms and prices</Tab>
+        </TabList>
+        <TabPanel value="bookings" sx={{ p: 0 }}>
+          {bookings.data ? (
+            <Bookings
+              bookings={bookings.data}
+              onCancelled={(left, code) => {
+                bookings.setData(left);
+                setMessage(`${code} cancelled`);
+              }}
+            />
+          ) : (
+            <Waiting failed={bookings.failed} text="The bookings could not be loaded." again={bookings.load} />
+          )}
+        </TabPanel>
+        {/* Stays while the bookings are open, so that nothing half typed is lost. */}
+        <TabPanel value="rooms" keepMounted sx={{ p: 0 }}>
+          {settings.data ? (
+            <Settings settings={settings.data} onChange={settings.setData} say={setMessage} />
+          ) : (
+            <Waiting failed={settings.failed} text="The rooms and prices could not be loaded." again={settings.load} />
+          )}
+        </TabPanel>
+      </Tabs>
+
+      {sharing && settings.data && <ShareDialog {...settings.data.links} onClose={() => setSharing(false)} />}
+      <Snackbar open={message !== ""} autoHideDuration={4000} color="success" onClose={() => setMessage("")}>
+        {message}
+      </Snackbar>
+    </div>
+  );
+}
+
+// Asks once when the page opens. What is on the screen stays when a later try fails.
+function useAnswer<Data>(ask: () => Promise<Answer<Data>>) {
+  const [data, setData] = useState<Data | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(async () => {
+    setFailed(false);
+    const answer = await answerOf(ask());
+    if (answer.ok) setData(answer.data);
+    else setFailed(true);
+  }, [ask]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  return { data, setData, failed, load };
+}
+
+function Waiting({ failed, text, again }: { failed: boolean; text: string; again: () => void }) {
+  if (failed) {
+    return (
+      <Alert color="danger" role="alert" className="mt-5" endDecorator={<Button size="sm" color="danger" onClick={again}>Try again</Button>}>
+        {text}
+      </Alert>
+    );
+  }
+  return (
+    <div role="status" aria-label="Loading" className="mt-5 border rounded-lg">
+      {[90, 130, 110, 120].map((width) => (
+        <div key={width} className="flex items-center gap-10 px-5 py-4 border-b last:border-b-0 animate-pulse">
+          <div className="h-4 w-14 rounded-lg bg-gray-200" />
+          <div className="space-y-2">
+            <div className="h-4 rounded-lg bg-gray-200" style={{ width }} />
+            <div className="h-3 rounded-lg bg-gray-200" style={{ width: width + 20 }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

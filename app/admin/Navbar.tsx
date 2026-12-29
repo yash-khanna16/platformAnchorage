@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Logout, ManageAccounts } from "@mui/icons-material";
+import { Language, Logout, ManageAccounts } from "@mui/icons-material";
 import Drawer from "@mui/joy/Drawer";
 import {
   addNewBooking,
@@ -37,6 +37,7 @@ const icons: Record<Route, React.ReactNode> = {
   "search-guests": searchIcon,
   "add-booking": addNewBooking,
   "manage-rooms": calenderIcon,
+  website: <Language sx={{ fontSize: 22 }} />,
   "manage-meals": mealIcon,
   "add-movement": addMovementIcon,
   "manage-movement": table,
@@ -98,8 +99,11 @@ function Navbar() {
         <Logo className="h-10" />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
       </div>
-      {/* On a low window the entries move together, so that the last ones stay in view. */}
-      <div className="flex flex-col gap-[clamp(0px,calc((100vh-820px)/20),8px)] text-sm w-full px-2 max-lg:hidden">
+      {/* On a low window the entries move together, so that the last ones stay in view. Each needs 38 px. */}
+      <div
+        className="flex flex-col text-sm w-full px-2 max-lg:hidden"
+        style={{ gap: `clamp(0px, calc((100vh - ${100 + PAGES.length * 38}px) / ${PAGES.length}), 8px)` }}
+      >
         {PAGES.map(({ route, name, needs }) => (
           <Link
             href={`/admin/${route}`}

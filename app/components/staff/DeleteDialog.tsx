@@ -8,10 +8,12 @@ type Props = {
   remove: (password: string) => Promise<{ ok: boolean; message: string } | undefined>;
   onDeleted: (message: string) => void;
   onClose: () => void;
+  yes?: string; // on the red button
+  no?: string;
 };
 
 // Asks for the person's own password before something is deleted. After a wrong one it stays open.
-export default function DeleteDialog({ children, remove, onDeleted, onClose }: Props) {
+export default function DeleteDialog({ children, remove, onDeleted, onClose, yes = "Delete", no = "Cancel" }: Props) {
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,10 +59,10 @@ export default function DeleteDialog({ children, remove, onDeleted, onClose }: P
         </FormControl>
         <DialogActions>
           <Button type="submit" color="danger" className="max-md:min-h-[44px]" loading={busy}>
-            Delete
+            {yes}
           </Button>
           <Button variant="plain" color="neutral" className="max-md:min-h-[44px]" disabled={busy} onClick={onClose}>
-            Cancel
+            {no}
           </Button>
         </DialogActions>
       </ModalDialog>

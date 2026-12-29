@@ -15,6 +15,7 @@ export const PAGES = [
   { route: "search-guests", name: "Search Reservations", needs: "bookings" },
   { route: "add-booking", name: "Add Booking", needs: "bookings" },
   { route: "manage-rooms", name: "Manage Rooms", needs: "bookings" },
+  { route: "website", name: "Website", needs: "bookings" },
   { route: "manage-meals", name: "Manage Meals", needs: "meals" },
   { route: "add-movement", name: "Add Movement", needs: "transport" },
   { route: "manage-movement", name: "Manage Movement", needs: "transport" },
