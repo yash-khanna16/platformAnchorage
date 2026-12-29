@@ -17,7 +17,17 @@ export const config = {
 const LOOK_AFTER_THEMSELVES = ["access", "live-meals", "live-orders", "low-ratings", "forgot", "password"];
 
 export default async function middleware(req: NextRequest) {
-  const at = req.nextUrl.pathname.split("/")[2];
+  const { pathname, search } = req.nextUrl;
+  // Someone opens or reloads a page, instead of moving on inside the open portal.
+  const pageLoad = req.method === "GET" && (req.headers.get("accept") ?? "").includes("text/html");
+
+  // A login on www. does not count without it, so everyone uses the address without it.
+  const host = req.headers.get("host") ?? "";
+  if (pageLoad && host.startsWith("www.")) {
+    return NextResponse.redirect(`https://${host.slice(4)}${pathname}${search}`, 307);
+  }
+
+  const at = pathname.split("/")[2];
   if (LOOK_AFTER_THEMSELVES.includes(at)) return NextResponse.next();
   const goTo = (path: string) => NextResponse.redirect(new URL(path, req.nextUrl));
 
@@ -38,6 +48,7 @@ export default async function middleware(req: NextRequest) {
   } else if (page && open && !open.includes(page.needs)) {
     response = goTo("/admin/no-access");
   }
-  if (staff.state === "in") remember(response.cookies, staff);
+  // A new token only comes with a page load: an answer that arrives late can then never undo a logout.
+  if (staff.state === "in") remember(response.cookies, pageLoad ? staff : { open: staff.open });
   return response;
 }

@@ -1,8 +1,9 @@
 "use client";
 import React, { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Close, Warning } from "@mui/icons-material";
 import { Button, IconButton, Snackbar } from "@mui/joy";
+import { useOpening } from "../Opening";
 import { useMealNews } from "./MealNewsProvider";
 
 const PAGE = "/admin/manage-meals";
@@ -10,7 +11,7 @@ const PAGE = "/admin/manage-meals";
 // At the bottom of every other page, as long as the kitchen doesn't know the list.
 export default function MealReminder() {
   const { reminder } = useMealNews();
-  const router = useRouter();
+  const { open } = useOpening();
   const page = usePathname();
   const [closed, setClosed] = useState<string[]>([]);
 
@@ -27,7 +28,7 @@ export default function MealReminder() {
       startDecorator={<Warning />}
       endDecorator={
         <>
-          <Button size="sm" color="warning" onClick={() => router.push(`${PAGE}?day=${day}`)}>
+          <Button size="sm" color="warning" onClick={() => open(`${PAGE}?day=${day}`, "Manage Meals")}>
             Open list
           </Button>
           <IconButton size="sm" color="warning" variant="plain" aria-label="Close" onClick={() => setClosed((all) => [...all, id])}>

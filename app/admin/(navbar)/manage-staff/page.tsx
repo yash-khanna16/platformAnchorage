@@ -131,7 +131,11 @@ export default function ManageStaff() {
           <p>
             Send <b>{labelOf(popup.person)}</b> a link for a new password?
           </p>
-          <p className="mt-2 text-sm text-gray-600">The old password stops working, and {labelOf(popup.person)} is signed out everywhere.</p>
+          <p className="mt-2 text-sm text-gray-600">
+            {popup.person.access.includes("full")
+              ? "The old password works until they choose the new one."
+              : `The old password stops working, and ${labelOf(popup.person)} is signed out everywhere.`}
+          </p>
         </Confirm>
       )}
       {popup?.kind === "remove" && (
