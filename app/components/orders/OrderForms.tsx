@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { Button, Input } from "@mui/joy";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import { delayAfter, stageOf } from "@/app/lib/orders/rules";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { StepResult, useLiveOrders } from "./LiveOrdersProvider";
 
 type FormProps = {
@@ -16,7 +17,7 @@ function useStep(onDone: FormProps["onDone"]) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   const run = async (step: () => Promise<StepResult>, done: string) => {
-    if (busy) return;
+    if (busy || sayViewOnly()) return;
     setBusy(true);
     setProblem("");
     const result = await step();

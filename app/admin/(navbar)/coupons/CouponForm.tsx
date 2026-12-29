@@ -1,5 +1,6 @@
 "use client";
 import { fetchAllItems, saveCoupon, searchAllGuests } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Alert,
   Autocomplete,
@@ -97,6 +98,7 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
     if (!everyone && emails.length === 0) return setProblem("Please choose at least one guest, or let everyone use it.");
     const gone = onlyCategories.find((category) => !categoryIds.has(category));
     if (gone) return setProblem(`The category ${gone} has no items any more. Please remove it.`);
+    if (sayViewOnly()) return;
 
     setSaving(true);
     setProblem("");

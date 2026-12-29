@@ -1,6 +1,7 @@
 "use client";
 import SnowText from "@/app/snow/SnowText";
 import { addNewBooking, getAvailableRooms } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Button,
   DialogContent,
@@ -196,6 +197,7 @@ function NewBooking(): JSX.Element {
 
     if (selectedCheckoutDateTime > selectedCheckinDateTime) {
       setErrors({});
+      if (sayViewOnly()) return;
       const apiFormData = {
         checkin: selectedCheckinDateTime,
         checkout: selectedCheckoutDateTime,

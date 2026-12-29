@@ -33,7 +33,7 @@ import { GridRowSelectionModel } from "@mui/x-data-grid";
 import { deleteMovementByMovementId } from "@/app/actions/api";
 import { stopIcon } from "@/assets/icons";
 import DeleteDialog from "@/app/components/staff/DeleteDialog";
-import { useAccess } from "@/app/lib/staff/useAccess";
+import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
 
 type MovementType = {
   movement_id: string;
@@ -515,6 +515,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
         passengerNumber: "",
       });
     }
+    if (sayViewOnly()) return;
     setSubmitLoading(true);
     const dataSend = {
       movement_id: formData.movement_id,
@@ -618,6 +619,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       setMessage("This trip is already over");
       setAlert(true);
     } else if (pickupDateTime < currentTime) {
+      if (sayViewOnly()) return;
       const currentStringTime = formatDate(currentTime.toString());
       const [newReturnDate, newReturnTime] = currentStringTime.split(" ");
       const dataSend = {
@@ -658,6 +660,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   };
 
   const handleDelay = async (delay: number) => {
+    if (sayViewOnly()) return;
     const returnTime = `${formData.return_date}T${formData.return_time}`;
     let returnDateTime = new Date(returnTime);
     returnDateTime.setHours(returnDateTime.getHours() + delay);

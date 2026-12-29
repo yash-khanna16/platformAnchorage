@@ -42,6 +42,7 @@ import {
 } from "@/app/actions/api";
 import { useRouter } from "next/navigation";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import CheckInForm from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInForm";
 import { data } from "autoprefixer";
 import CheckInFormPDF from "./CheckInFormPDF";
@@ -484,6 +485,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             <IconButton
               style={{ marginRight: 5 }}
               onClick={async () => {
+                if (sayViewOnly("downloaded")) return;
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
                 const occupancy = await fetchOccupancy(params.row.booking_id);
@@ -609,6 +611,7 @@ const Reservations: React.FC<ReservationsProps> = ({
               <IconButton
                 className="w-[30px] px-0"
                 onClick={async () => {
+                  if (sayViewOnly("downloaded")) return;
                   const url_front = params.row.document_url
                     ? await fetchSignedDocumentUrl(token, params.row.document_url)
                     : null;
@@ -696,6 +699,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             <IconButton
               className="w-[30px] px-0"
               onClick={async () => {
+                if (sayViewOnly("downloaded")) return;
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
                 const occupancy = await fetchOccupancy(params.row.booking_id);

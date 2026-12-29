@@ -7,6 +7,7 @@ import { Dispatch, SetStateAction, useState } from "react";
 import CouponForm from "./CouponForm";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, FormControl, FormLabel } from "@mui/joy";
 import { deleteCoupon } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 function Card({
   coupon,
@@ -44,6 +45,7 @@ function Card({
   };
 
   const handleDelete = async () => {
+    if (sayViewOnly()) return;
     setLoading(true);
     setDeleteFailed(false);
     try {

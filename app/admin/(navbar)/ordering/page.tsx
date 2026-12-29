@@ -1,6 +1,7 @@
 "use client";
 import SnowText from "@/app/snow/SnowText";
 import { OrderingHours } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Alert, Button, Input, Link, Option, Select, Snackbar, Switch } from "@mui/joy";
 import { snowSwitched } from "@/app/snow/StaffSnow";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -34,6 +35,7 @@ export default function Ordering() {
   }, []);
 
   const saveSwitch = async (change: Parameters<typeof keeper.flip>[0], done: string) => {
+    if (sayViewOnly()) return;
     setIsBusy(true);
     setProblem("");
     try {

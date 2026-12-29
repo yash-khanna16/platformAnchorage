@@ -5,6 +5,7 @@ import Reservations from "../manage-rooms/[room]/Reservations";
 import { searchAllGuests, fetchMasterMovement } from "@/app/actions/api";
 import { useDebouncedCallback } from "use-debounce";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Typography, Button } from "@mui/material";
 import * as XLSX from 'xlsx'; // Import xlsx library
 
@@ -273,6 +274,7 @@ function MasterTable() {
   }, [searchTransport, rowsTransport]);
 
   const exportToExcel = (data: any[], columns: string[], filename: string) => {
+    if (sayViewOnly("downloaded")) return;
     const worksheet = XLSX.utils.json_to_sheet(data, { header: columns });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");

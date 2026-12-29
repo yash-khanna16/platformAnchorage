@@ -3,6 +3,7 @@ import { Alert, Button, Checkbox, DialogTitle, Divider, FormControl, FormHelperT
 import React, { useEffect, useRef, useState } from "react";
 import { addCaretaker, addStaff, changeStaff, renameCaretaker } from "@/app/actions/staff";
 import { openWith, PAGES, TICKS } from "@/app/lib/staff/access";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import Access from "./Access";
 import answerOf from "./answerOf";
 import type { ReadyLink } from "./LinkDialog";
@@ -20,17 +21,18 @@ type Props = {
   onRenew?: () => Promise<string | void> | void; // comes back with words when it did not work
 };
 type Problems = { name?: string; ticks?: string; email?: string; all?: string };
+type Kind = "meals" | "full" | "view" | "pages"; // meals: a caretaker, with a link in place of a login
 
 const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 const NOT_SAVED = "Not saved. Check the internet and try again.";
 
 export default function StaffForm({ person, asMain = false, onClose, onInvited, onMealLink, onSaved, onOutdated, onRenew }: Props) {
   const [caretaker, login] = !person ? [] : isCaretaker(person) ? [person] : [undefined, person];
-  const [onlyMeals, setOnlyMeals] = useState(!!caretaker); // a caretaker, with a link in place of a login
+  const had = login?.access ?? [];
+  const [kind, setKind] = useState<Kind>(caretaker ? "meals" : had.includes("full") ? "full" : had.includes("view") ? "view" : "pages");
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
-  const [full, setFull] = useState(!!login?.access.includes("full"));
-  const [ticks, setTicks] = useState<string[]>(login ? openWith(login.access).filter((one) => one !== "staff") : []); // an owner who loses full access starts with all of them
+  const [ticks, setTicks] = useState<string[]>(had.includes("full") ? openWith(had).filter((one) => one !== "staff") : had); // an owner who loses full access starts with all of them
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
@@ -39,8 +41,8 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
   // Only after the first try, and gone as soon as it is right.
   const typed: Problems = {
     name: name.trim() ? undefined : "Enter a name.",
-    ticks: onlyMeals || full || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
-    email: onlyMeals || person || isEmail(email) ? undefined : email.trim() ? "This is not a full email address." : "Enter an email address.",
+    ticks: kind !== "pages" || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
+    email: kind === "meals" || person || isEmail(email) ? undefined : email.trim() ? "This is not a full email address." : "Enter an email address.",
   };
   const wrong: Problems = tries > 0 ? { ...answered, ...Object.fromEntries(Object.entries(typed).filter(([, text]) => text)) } : {};
   useEffect(() => {
@@ -48,22 +50,23 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
   }, [tries]);
 
   const save = async () => {
+    const access = kind === "pages" ? ticks : [kind];
     if (person) {
       const answer = await answerOf(
         isCaretaker(person)
           ? renameCaretaker(person.id, name)
-          : changeStaff(person.email, { name, access: person.you ? person.access : full ? ["full"] : ticks }, { name: person.name, access: person.access })
+          : changeStaff(person.email, { name, access: person.you ? person.access : access }, { name: person.name, access: person.access })
       );
       if (answer.ok) return onSaved?.(name.trim());
       if (answer.reason !== "changed" && answer.reason !== "gone") return { all: answer.message ?? NOT_SAVED };
       onOutdated?.();
       return { all: answer.reason === "gone" ? "This person was removed meanwhile." : "Somebody else changed this meanwhile. Close it and open it again." };
     }
-    if (onlyMeals) {
+    if (kind === "meals") {
       const answer = await answerOf(addCaretaker(name));
       return answer.ok ? onMealLink?.({ name: name.trim(), link: answer.link }) : { all: answer.message ?? NOT_SAVED };
     }
-    const answer = await answerOf(addStaff({ name, email, access: ticks }));
+    const answer = await answerOf(addStaff({ name, email, access }));
     if (answer.ok) return onInvited?.({ ...answer, person: { name: name.trim(), email: email.trim().toLowerCase() }, isNew: true });
     if (answer.reason === "taken") return { email: "This email already has a login." };
     return { all: answer.message ?? NOT_SAVED };
@@ -72,6 +75,7 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
     event.preventDefault();
     setAnswered({});
     if (!Object.values(typed).some(Boolean)) {
+      if (sayViewOnly()) return;
       setBusy("save");
       const problems = await save();
       if (!problems) return; // saved, and this is closed
@@ -81,6 +85,7 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
     setTries((before) => before + 1);
   };
   const renew = async () => {
+    if (person && isWaiting(person) && sayViewOnly()) return; // for the others a question comes first
     setBusy("renew");
     const trouble = await onRenew?.();
     if (!trouble) return;
@@ -123,50 +128,40 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
         {!caretaker && !login?.you && (
           <div>
             <Label>Access</Label>
-            {!person && (
-              <RadioGroup aria-label="Access" className="mt-2.5" value={onlyMeals ? "meals" : "pages"} onChange={(event) => setOnlyMeals(event.target.value === "meals")}>
-                <Radio value="meals" {...about("Today's meal list", "For caretakers. Opens with a link on their phone, no password.")} />
-                <Radio value="pages" {...about("Selected pages", "Only what you tick.")} />
-              </RadioGroup>
-            )}
-            {!onlyMeals && (
-              <div role="group" aria-label={person ? "Access" : "Pages"} className={person ? "mt-3" : "mt-4 ml-[30px]"}>
+            <RadioGroup aria-label="Access" className="mt-2.5" value={kind} onChange={(event) => setKind(event.target.value as Kind)}>
+              {!person && <Radio value="meals" {...about("Today's meal list", "For caretakers. Opens with a link on their phone, no password.")} />}
+              {login && asMain && <Radio value="full" {...about("Full access", "Everything, and Manage Staff.")} />}
+              <Radio value="view" {...about("View only", "Sees every page and option, can't change anything.")} />
+              <Radio value="pages" {...about("Selected pages", "Only what you tick.")} />
+            </RadioGroup>
+            {kind === "pages" && (
+              <div role="group" aria-label="Pages" className="mt-4 ml-[30px]">
                 {wrong.ticks && (
                   <p role="alert" className="mb-3 text-sm text-red-600">
                     {wrong.ticks}
                   </p>
                 )}
-                {login && asMain && (
-                  <>
-                    <Checkbox checked={full} onChange={() => setFull(!full)} {...about("Full access", "Everything, and Manage Staff.")} />
-                    {!full && <Divider sx={{ my: "16px" }} />}
-                  </>
-                )}
-                {!full && (
-                  <>
-                    <div className="grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
-                      {TICKS.map(({ key, name }) => (
-                        <Checkbox
-                          key={key}
-                          checked={ticks.includes(key)}
-                          onChange={() => tick(key)}
-                          {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
-                        />
-                      ))}
-                    </div>
-                    <Divider sx={{ my: "16px" }} />
+                <div className="grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
+                  {TICKS.map(({ key, name }) => (
                     <Checkbox
-                      checked={ticks.includes("delete")}
-                      onChange={() => tick("delete")}
-                      {...about("Delete bookings and trips", "Asks for their own password each time.")}
+                      key={key}
+                      checked={ticks.includes(key)}
+                      onChange={() => tick(key)}
+                      {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
                     />
-                  </>
-                )}
+                  ))}
+                </div>
+                <Divider sx={{ my: "16px" }} />
+                <Checkbox
+                  checked={ticks.includes("delete")}
+                  onChange={() => tick("delete")}
+                  {...about("Delete bookings and trips", "Asks for their own password each time.")}
+                />
               </div>
             )}
           </div>
         )}
-        {!person && !onlyMeals && (
+        {!person && kind !== "meals" && (
           <FormControl error={!!wrong.email}>
             <FormLabel>Email</FormLabel>
             <Input
@@ -209,7 +204,7 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
           </Alert>
         )}
         <Button type="submit" className="max-md:min-h-[44px] md:self-end" disabled={busy === "renew"} loading={busy === "save"}>
-          {person ? "Save" : onlyMeals ? "Make link" : "Send invitation"}
+          {person ? "Save" : kind === "meals" ? "Make link" : "Send invitation"}
         </Button>
       </ModalDialog>
     </Modal>

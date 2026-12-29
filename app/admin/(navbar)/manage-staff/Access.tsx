@@ -19,6 +19,11 @@ export default function Access({ person }: { person: Anyone }) {
           Full access
         </Chip>
       )}
+      {access.includes("view") && (
+        <Chip variant="outlined" color="neutral">
+          View only
+        </Chip>
+      )}
       {TICKS.filter(({ key }) => access.includes(key)).map(({ key, name }) => (
         <Chip key={key} variant="outlined" color="neutral">
           {name}

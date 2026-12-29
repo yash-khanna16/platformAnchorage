@@ -2,6 +2,7 @@
 import SnowText from "@/app/snow/SnowText";
 import { editEmailTemplate, getEmailTemplate } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Button, Snackbar } from "@mui/joy";
 import React, { useEffect } from "react";
 
@@ -37,6 +38,7 @@ function SendEmails() {
 
   function handleEdit(e: React.FormEvent) {
     e.preventDefault();
+    if (sayViewOnly()) return;
     setLoading(true);
     editEmailTemplate(token, "welcome", content, subject)
       .then((result) => {

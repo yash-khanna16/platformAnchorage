@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Input } from "@mui/joy";
 import { Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type guestType = {
   guestEmail: string;
@@ -50,6 +51,7 @@ function AddGuest() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sayViewOnly()) return;
     try {
       console.log(formData);
       if (formData.guestPhone) {

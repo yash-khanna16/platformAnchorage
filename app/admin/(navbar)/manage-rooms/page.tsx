@@ -22,6 +22,7 @@ import { addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRoo
 import { CircularProgress, Skeleton } from "@mui/material";
 import { Add, Cancel, Close, DeleteForever, Info, WarningRounded } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Room = {
   name: string;
@@ -105,6 +106,7 @@ function CheckAvailableRooms() {
   }, []);
 
   async function handleDelete() {
+    if (sayViewOnly()) return;
     try {
       setLoading(true);
       const res = await deleteRoom(token, delId);
@@ -127,7 +129,7 @@ function CheckAvailableRooms() {
   };
 
   async function handleAddRoom() {
-    if (room.trim() === "") return;
+    if (room.trim() === "" || sayViewOnly()) return;
     setLoading(true);
     try {
       const response = await addNewRoom(token, room);
