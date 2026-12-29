@@ -39,7 +39,7 @@ export default function StaffSnow({ spacer }: { spacer?: boolean }) {
   return (
     <>
       {on && spacer && <div aria-hidden="true" className="h-6 print:hidden" />}
-      <Snow on={on} page={path} highest={22} className="inset-0 z-[55]" />
+      <Snow on={on} page={path} highest={22} layer="z-[55]" className="inset-x-0 bottom-0 top-[20%]" />
     </>
   );
 }
