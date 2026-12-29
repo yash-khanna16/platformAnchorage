@@ -1,4 +1,5 @@
 set -x; mkdir -p out
+X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); [ -n "$X" ] && export DEVELOPER_DIR=$X/Contents/Developer; echo $X
 xcrun simctl list runtimes; xcrun simctl list devices available | grep -E "^--|iPhone" | tee out/devices.txt
 D=$(xcrun simctl list devices available -j | python3 -c "
 import json,sys
