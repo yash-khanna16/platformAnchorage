@@ -1,21 +1,12 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import RatingCard from "./RatingCard";
 import { Dashboard, EventAvailable, MeetingRoom, RamenDining } from "@mui/icons-material";
 import { Table } from "@mui/joy";
 import { fetchAllFeedback } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-
-type FeedbackType = {
-  type: string;
-  sno: number;
-  name: string;
-  room: string;
-  rating: number;
-  comment: string;
-  date: string;
-  order_id?: number;
-};
+import SortHeader from "./SortHeader";
+import { FeedbackType, Sort, newestFirst, sortFeedbacks } from "./sortFeedbacks";
 
 function Feedback() {
   const [token, setToken] = useState("");
@@ -28,8 +19,8 @@ function Feedback() {
   const [orderCount, setOrderCount] = useState(0);
   const [expCount, setExpCount] = useState(0);
   const [timelineCount, setTimelineCount] = useState(0);
-  const [filteredFeedbacks, setFilteredFeedbacks] = useState<FeedbackType[]>([]);
   const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [sort, setSort] = useState<Sort>(newestFirst);
 
   function formatDateToDDMMYYYYHHMM(isoDate: string): string {
     const date = new Date(isoDate);
@@ -60,9 +51,8 @@ function Feedback() {
           let orderTotal = 0,
             orderCount = 0;
 
-          feedback.forEach((feedback: any, index: number) => {
-            feedback.sno = index + 1;
-            feedback.date = formatDateToDDMMYYYYHHMM(feedback.last_modified);
+          feedback.forEach((feedback: any) => {
+            feedback.date = feedback.last_modified ? formatDateToDDMMYYYYHHMM(feedback.last_modified) : "";
             if (feedback.type === "stay") {
               feedback.type = "Anchorage";
               anchorageTotal += Number(feedback.rating);
@@ -105,15 +95,16 @@ function Feedback() {
   const handleCardClick = (type: string) => {
     if (selectedType === type) {
       setSelectedType(null); // Remove filter if the same card is clicked
-      setFilteredFeedbacks([]); // Reset filtered feedbacks
     } else {
       setSelectedType(type);
-      setFilteredFeedbacks(allFeedbacks.filter((feedback) => feedback.type === type));
     }
   };
 
   // Determine which feedback to display in the table
-  const displayedFeedbacks = selectedType ? filteredFeedbacks : allFeedbacks;
+  const displayedFeedbacks = useMemo(
+    () => sortFeedbacks(selectedType ? allFeedbacks.filter((feedback) => feedback.type === selectedType) : allFeedbacks, sort),
+    [allFeedbacks, selectedType, sort]
+  );
 
   return (
     <div className="m-5 mx-8">
@@ -164,34 +155,22 @@ function Feedback() {
                 <th>
                   <div className="p-2">S.No </div>
                 </th>
-                <th>
-                  <div className="p-2">Name </div>
-                </th>
-                <th>
-                  <div className="p-2">Type </div>
-                </th>
-                <th>
-                  <div className="p-2">Order ID</div>
-                </th>
-                <th>
-                  <div className="p-2">Room </div>
-                </th>
-                <th>
-                  <div className="p-2">Rating </div>
-                </th>
+                <SortHeader title="Name" by="name" sort={sort} onSort={setSort} />
+                <SortHeader title="Type" by="type" sort={sort} onSort={setSort} />
+                <SortHeader title="Order ID" by="order_id" sort={sort} onSort={setSort} />
+                <SortHeader title="Room" by="room" sort={sort} onSort={setSort} />
+                <SortHeader title="Rating" by="rating" sort={sort} onSort={setSort} />
                 <th>
                   <div className="p-2">Comment </div>
                 </th>
-                <th>
-                  <div className="p-2">Date </div>
-                </th>
+                <SortHeader title="Date" by="last_modified" sort={sort} onSort={setSort} />
               </tr>
             </thead>
             <tbody>
               {displayedFeedbacks.map((feedback, index) => (
                 <tr key={index}>
                   <td>
-                    <div className="p-2 ">{feedback.sno}</div>
+                    <div className="p-2 ">{index + 1}</div>
                   </td>
                   <td>
                     <div className="p-2 ">{feedback.name}</div>
