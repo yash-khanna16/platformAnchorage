@@ -2,22 +2,26 @@
 import { Add, DeleteOutline, Edit } from "@mui/icons-material";
 import { Alert, Button, IconButton, Snackbar, Table } from "@mui/joy";
 import React, { useCallback, useEffect, useState } from "react";
-import { fetchStaff, Person, removeStaff, sendNewLink } from "@/app/actions/staff";
+import { Caretaker, fetchStaff, Person, removeCaretaker, removeStaff, renewMealLink, sendNewLink } from "@/app/actions/staff";
 import Access from "./Access";
 import answerOf from "./answerOf";
 import Confirm from "./Confirm";
 import LinkDialog, { ReadyLink } from "./LinkDialog";
-import { labelOf, lastSeen } from "./person";
+import MealLinkDialog, { MealLink } from "./MealLinkDialog";
+import { Anyone, isCaretaker, isWaiting, keyOf, labelOf, lastSeen } from "./person";
 import StaffForm from "./StaffForm";
 
 type Popup =
   | { kind: "add" }
-  | { kind: "edit" | "renew" | "remove"; person: Person }
+  | { kind: "edit" | "renew" | "remove"; person: Anyone }
   | ({ kind: "link" } & ReadyLink)
+  | ({ kind: "meal link" } & MealLink)
   | null;
 
+const GONE = "This person was removed meanwhile.";
+
 export default function ManageStaff() {
-  const [people, setPeople] = useState<Person[] | null>(null);
+  const [people, setPeople] = useState<Anyone[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState("");
@@ -26,7 +30,7 @@ export default function ManageStaff() {
   const load = useCallback(async () => {
     setFailed(false);
     const answer = await answerOf(fetchStaff());
-    if (answer.ok) setPeople(answer.people);
+    if (answer.ok) setPeople([...answer.people, ...answer.caretakers]);
     else setFailed(true);
   }, []);
   useEffect(() => {
@@ -42,12 +46,22 @@ export default function ManageStaff() {
     setPopup({ kind: "link", ...ready });
     load();
   };
+  const showMealLink = (ready: MealLink) => {
+    setPopup({ kind: "meal link", ...ready });
+    load();
+  };
   // For somebody who waits for a first password, and for somebody who needs a new one.
-  const renew = async (person: Person) => {
+  const sendAgain = async (person: Person) => {
     const answer = await answerOf(sendNewLink(person.email));
-    if (!answer.ok) return answer.reason === "gone" ? "This person was removed meanwhile." : "Not sent. Check the internet and try again.";
+    if (!answer.ok) return answer.reason === "gone" ? GONE : "Not sent. Check the internet and try again.";
     showLink({ ...answer, person, isNew: !person.last_seen });
   };
+  const makeAgain = async ({ id, name }: Caretaker) => {
+    const answer = await answerOf(renewMealLink(id));
+    if (!answer.ok) return answer.reason === "gone" ? GONE : "No new link. Check the internet and try again.";
+    showMealLink({ name, link: answer.link });
+  };
+  const renew = (person: Anyone) => (isCaretaker(person) ? makeAgain(person) : sendAgain(person));
 
   return (
     <div className="m-10 max-xl:mx-5 max-md:mx-4 max-md:my-5">
@@ -70,13 +84,13 @@ export default function ManageStaff() {
               <tr>
                 <th className="w-[28%]">Name</th>
                 <th>Access</th>
-                <th className="w-[17%]">Last seen</th>
+                <th className="w-[19%]">Last seen</th>
                 <th className="w-[124px]" aria-label="Change" />
               </tr>
             </thead>
             <tbody>
               {people.map((person) => (
-                <tr key={person.email}>
+                <tr key={keyOf(person)}>
                   <td>
                     <Who person={person} />
                   </td>
@@ -95,7 +109,7 @@ export default function ManageStaff() {
           </Table>
           <ul className="md:hidden mt-4 space-y-3">
             {people.map((person) => (
-              <li key={person.email} className="bg-white border rounded-2xl p-4 pt-3">
+              <li key={keyOf(person)} className="bg-white border rounded-2xl p-4 pt-3">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0 pt-1">
                     <Who person={person} />
@@ -116,23 +130,27 @@ export default function ManageStaff() {
         </>
       )}
 
-      {popup?.kind === "add" && <StaffForm onClose={close} onInvited={(ready) => showLink(ready)} />}
+      {popup?.kind === "add" && <StaffForm onClose={close} onInvited={showLink} onMealLink={showMealLink} />}
       {popup?.kind === "edit" && (
         <StaffForm
           person={popup.person}
           onClose={close}
           onSaved={(name) => done(`${name} saved`)}
           onOutdated={load}
-          onRenew={() => (popup.person.invited_at ? renew(popup.person) : setPopup({ kind: "renew", person: popup.person }))}
+          onRenew={() => (isWaiting(popup.person) ? renew(popup.person) : setPopup({ kind: "renew", person: popup.person }))}
         />
       )}
       {popup?.kind === "renew" && (
-        <Confirm yes="Send link" onYes={() => renew(popup.person)} onClose={close}>
+        <Confirm yes={isCaretaker(popup.person) ? "Make link" : "Send link"} onYes={() => renew(popup.person)} onClose={close}>
           <p>
-            Send <b>{labelOf(popup.person)}</b> a link for a new password?
+            {isCaretaker(popup.person) ? "Make a new link for " : "Send "}
+            <b>{labelOf(popup.person)}</b>
+            {isCaretaker(popup.person) ? "?" : " a link for a new password?"}
           </p>
           <p className="mt-2 text-sm text-gray-600">
-            {popup.person.access.includes("full")
+            {isCaretaker(popup.person)
+              ? `The old link stops working, and ${popup.person.name}'s phone is signed out.`
+              : popup.person.access.includes("full")
               ? "The old password works until they choose the new one."
               : `The old password stops working, and ${labelOf(popup.person)} is signed out everywhere.`}
           </p>
@@ -143,19 +161,23 @@ export default function ManageStaff() {
           yes="Remove"
           danger
           onYes={async () => {
-            const answer = await answerOf(removeStaff(popup.person.email));
+            const { person } = popup;
+            const answer = await answerOf(isCaretaker(person) ? removeCaretaker(person.id) : removeStaff(person.email));
             if (!answer.ok) return "Not removed. Check the internet and try again.";
-            done(`${labelOf(popup.person)} removed`);
+            done(`${labelOf(person)} removed`);
           }}
           onClose={close}
         >
           <p>
             Are you sure you want to remove <b>{labelOf(popup.person)}</b>?
           </p>
-          <p className="mt-2 text-sm text-gray-600">{labelOf(popup.person)} is signed out everywhere at once.</p>
+          <p className="mt-2 text-sm text-gray-600">
+            {isCaretaker(popup.person) ? "The link stops working at once." : `${labelOf(popup.person)} is signed out everywhere at once.`}
+          </p>
         </Confirm>
       )}
       {popup?.kind === "link" && <LinkDialog {...popup} onClose={close} />}
+      {popup?.kind === "meal link" && <MealLinkDialog {...popup} onClose={close} />}
       <Snackbar open={message !== ""} autoHideDuration={4000} color="success" onClose={() => setMessage("")}>
         {message}
       </Snackbar>
@@ -163,19 +185,19 @@ export default function ManageStaff() {
   );
 }
 
-function Who({ person }: { person: Person }) {
+function Who({ person }: { person: Anyone }) {
   return (
     <div className="break-words">
       <div className="font-semibold max-md:text-base">
         {labelOf(person)}
-        {person.you && <span className="font-normal text-gray-600"> (you)</span>}
+        {!isCaretaker(person) && person.you && <span className="font-normal text-gray-600"> (you)</span>}
       </div>
-      {person.name && <div className="text-sm text-slate-500">{person.email}</div>}
+      {person.name && <div className="text-sm text-slate-500">{isCaretaker(person) ? "Caretaker" : person.email}</div>}
     </div>
   );
 }
 
-function Seen({ person, withLabel = false }: { person: Person; withLabel?: boolean }) {
+function Seen({ person, withLabel = false }: { person: Anyone; withLabel?: boolean }) {
   const { text, waiting } = lastSeen(person);
   if (waiting) return <span className="text-waiting">{text}</span>;
   return withLabel ? (
@@ -187,13 +209,13 @@ function Seen({ person, withLabel = false }: { person: Person; withLabel?: boole
   );
 }
 
-function Tools({ person, open }: { person: Person; open: (popup: Popup) => void }) {
+function Tools({ person, open }: { person: Anyone; open: (popup: Popup) => void }) {
   return (
     <div className="flex gap-1">
       <IconButton aria-label={`Edit ${labelOf(person)}`} title="Edit" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "edit", person })}>
         <Edit />
       </IconButton>
-      {!person.access.includes("full") && (
+      {(isCaretaker(person) || !person.access.includes("full")) && (
         <IconButton color="danger" aria-label={`Remove ${labelOf(person)}`} title="Remove" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "remove", person })}>
           <DeleteOutline />
         </IconButton>

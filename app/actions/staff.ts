@@ -83,9 +83,13 @@ export type Person = {
 };
 export type NewLink = { link: string; sent: boolean }; // sent: by email
 
-export async function fetchStaff(): Promise<Answer<{ people: Person[] }>> {
-  const people = await ask("people", { signedIn: true });
-  return Array.isArray(people) ? { ok: true, people } : people;
+// They have no login. A link opens today's meal list on their phone.
+export type Caretaker = { id: string; name: string; last_seen: string | null };
+
+export async function fetchStaff(): Promise<Answer<{ people: Person[]; caretakers: Caretaker[] }>> {
+  const [people, caretakers] = await Promise.all([ask("people", { signedIn: true }), ask("caretakers", { signedIn: true })]);
+  if (!Array.isArray(people)) return people;
+  return Array.isArray(caretakers) ? { ok: true, people, caretakers } : caretakers;
 }
 
 export async function addStaff(person: { name: string; email: string; access: string[] }): Promise<Answer<NewLink, "taken">> {
@@ -104,4 +108,20 @@ export async function sendNewLink(email: string): Promise<Answer<NewLink, "gone"
 
 export async function removeStaff(email: string): Promise<Answer<{}>> {
   return ask("remove", { body: { email }, signedIn: true });
+}
+
+export async function addCaretaker(name: string): Promise<Answer<{ link: string }>> {
+  return ask("caretakers/add", { body: { name }, signedIn: true });
+}
+
+export async function renameCaretaker(id: string, name: string): Promise<Answer<{}, "gone">> {
+  return ask("caretakers/change", { body: { id, name }, signedIn: true });
+}
+
+export async function renewMealLink(id: string): Promise<Answer<{ link: string }, "gone">> {
+  return ask("caretakers/newlink", { body: { id }, signedIn: true });
+}
+
+export async function removeCaretaker(id: string): Promise<Answer<{}>> {
+  return ask("caretakers/remove", { body: { id }, signedIn: true });
 }
