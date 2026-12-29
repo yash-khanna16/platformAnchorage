@@ -27,6 +27,7 @@ import { parseJwt } from "../actions/utils";
 import logo from "../assets/anchorage_logo1.png";
 import logoDark from "../assets/anchorage_logo_dark.png";
 import OrdersBadge from "../components/orders/OrdersBadge";
+import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
 
@@ -128,6 +129,7 @@ function Navbar() {
               <div className="flex space-x-3  items-center">
                 <div>{option.value}</div>{" "}
                 {option.value === "Orders" && <OrdersBadge />}
+                {option.value === "Feedbacks" && <LowRatingsBadge />}
               </div>
             </Link>
           );
@@ -190,6 +192,7 @@ function Navbar() {
                   {option.icon}
                   <div>{option.value}</div>
                   {option.value === "Orders" && <OrdersBadge />}
+                  {option.value === "Feedbacks" && <LowRatingsBadge />}
                 </div>
               );
             })}

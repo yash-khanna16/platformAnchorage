@@ -7,6 +7,9 @@ export type FeedbackType = {
   date: string;
   last_modified: string | null;
   order_id?: number;
+  phone?: string | null;
+  rated?: string; // which rating it is, such as "order:44"
+  follow_up?: "open" | "done" | null; // only low ratings that came in since staff can follow them up
 };
 
 export type SortKey = "name" | "type" | "order_id" | "room" | "rating" | "last_modified";

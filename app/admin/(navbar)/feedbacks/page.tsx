@@ -1,9 +1,11 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { Dashboard, EventAvailable, MeetingRoom, RamenDining, Star } from "@mui/icons-material";
-import { Table } from "@mui/joy";
+import { Snackbar, Table } from "@mui/joy";
 import { fetchAllFeedback } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { lowRatingsChanged } from "@/app/components/feedbacks/LowRatingsBadge";
+import FollowUp from "./FollowUp";
 import SortHeader from "./SortHeader";
 import { FeedbackType, Sort, newestFirst, sortFeedbacks } from "./sortFeedbacks";
 
@@ -20,6 +22,8 @@ function Feedback() {
   const [timelineCount, setTimelineCount] = useState(0);
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
+  const [toFollowUp, setToFollowUp] = useState(false);
+  const [trouble, setTrouble] = useState(false);
   const [low, setLow] = useState(false);
   const [commented, setCommented] = useState(false);
   const [sort, setSort] = useState<Sort>(newestFirst);
@@ -55,6 +59,7 @@ function Feedback() {
 
           feedback.forEach((feedback: any) => {
             feedback.date = feedback.last_modified ? formatDateToDDMMYYYYHHMM(feedback.last_modified) : "";
+            feedback.rating = Number(feedback.rating) || null; // some old ones hold no stars
             if (feedback.type === "stay") {
               feedback.type = "Anchorage";
               anchorageTotal += Number(feedback.rating);
@@ -104,11 +109,24 @@ function Feedback() {
     }
   };
 
+  const mark = async (feedback: FeedbackType, done: boolean) => {
+    const response = await fetch("/admin/low-ratings", {
+      method: "POST",
+      body: JSON.stringify({ rated: feedback.rated, done }),
+    }).catch(() => null);
+    if (!response?.ok) return setTrouble(true);
+    setAllFeedbacks((all) => all.map((f) => (f.rated === feedback.rated ? { ...f, follow_up: done ? "done" : "open" } : f)));
+    lowRatingsChanged();
+  };
+
   const ofType = allFeedbacks.filter((f) => !selectedType || f.type === selectedType);
   // 3 stars or fewer
   const isLow = (f: FeedbackType) => f.rating !== null && Number(f.rating) <= 3;
   const hasComment = (f: FeedbackType) => !!f.comment?.trim();
-  const shown = sortFeedbacks(ofType.filter((f) => (!low || isLow(f)) && (!commented || hasComment(f))), sort);
+  const isOpen = (f: FeedbackType) => f.follow_up === "open";
+  const open = ofType.filter(isOpen).length;
+  const onlyOpen = toFollowUp && open > 0;
+  const shown = sortFeedbacks(ofType.filter((f) => (!onlyOpen || isOpen(f)) && (!low || isLow(f)) && (!commented || hasComment(f))), sort);
   const cards = [
     { type: "Anchorage", rating: averageAnchorage, count: anchorageCount, tint: "bg-tint-room", icon: <MeetingRoom className="text-room" /> },
     { type: "Orders", rating: orderAverage, count: orderCount, tint: "bg-tint-meal", icon: <RamenDining className="text-meal" /> },
@@ -117,7 +135,7 @@ function Feedback() {
   ];
   const chip = (on: boolean) =>
     `rounded-full border px-4 py-2 text-sm font-medium ${on ? "border-blue-600 bg-blue-50 text-blue-700" : "border-gray-300 bg-white text-gray-700"}`;
-  const stars = (f: FeedbackType) => (
+  const stars = (f: FeedbackType) => f.rating !== null && (
     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold ${isLow(f) ? "bg-red-50 text-red-700" : "bg-gray-100 text-gray-800"}`}>
       {f.rating}
       <Star style={{ fontSize: 16 }} />
@@ -157,6 +175,16 @@ function Feedback() {
         ))}
       </div>
       <div className="my-5 flex flex-wrap items-center gap-2">
+        {open > 0 && (
+          <button
+            type="button"
+            aria-pressed={onlyOpen}
+            className={`rounded-full border px-4 py-2 text-sm font-medium ${onlyOpen ? "border-red-600 bg-red-600 text-white" : "border-red-300 bg-red-50 text-red-700"}`}
+            onClick={() => setToFollowUp(!onlyOpen)}
+          >
+            To follow up ({open})
+          </button>
+        )}
         <button type="button" aria-pressed={low} className={chip(low)} onClick={() => setLow(!low)}>
           Low ratings ({ofType.filter(isLow).length})
         </button>
@@ -177,7 +205,7 @@ function Feedback() {
       </div>
       <div className="space-y-3 lg:hidden">
         {shown.map((f, i) => (
-          <div key={i} className="rounded-xl border bg-white p-4">
+          <div key={f.rated ?? i} className="rounded-xl border bg-white p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="font-semibold">{f.name}</div>
@@ -187,6 +215,7 @@ function Feedback() {
             </div>
             {hasComment(f) && <div className="mt-2 text-gray-800">{f.comment}</div>}
             <div className="mt-2 text-sm text-gray-500">{f.date}</div>
+            <FollowUp feedback={f} onMark={(done) => mark(f, done)} />
           </div>
         ))}
       </div>
@@ -204,10 +233,15 @@ function Feedback() {
           </thead>
           <tbody>
             {shown.map((f, i) => (
-              <tr key={i}>
+              <tr key={f.rated ?? i}>
                 <td><div className="p-2 text-gray-600">{f.date}</div></td>
                 <td><div className="p-1">{stars(f)}</div></td>
-                <td><div className="p-2">{f.comment}</div></td>
+                <td>
+                  <div className="p-2">
+                    {f.comment}
+                    <FollowUp feedback={f} onMark={(done) => mark(f, done)} />
+                  </div>
+                </td>
                 <td><div className="p-2">{f.name}</div></td>
                 <td><div className="p-2">{f.room}</div></td>
                 <td><div className="p-2">{f.type}{f.order_id ? ` ${f.order_id}` : ""}</div></td>
@@ -221,6 +255,9 @@ function Feedback() {
           {state === "failed" ? "Feedbacks could not be loaded. Please reload the page." : "No feedbacks"}
         </div>
       )}
+      <Snackbar open={trouble} autoHideDuration={4000} color="danger" onClose={() => setTrouble(false)}>
+        That was not saved. Please try again.
+      </Snackbar>
     </div>
   );
 }
