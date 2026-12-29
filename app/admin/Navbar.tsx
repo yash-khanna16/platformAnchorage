@@ -20,6 +20,7 @@ import {
   manageItems,
   feedbackIcon,
   couponIcon,
+  clockIcon,
 } from "../../assets/icons";
 import { deleteAuthAdmin, getAuthAdmin } from "../actions/cookie";
 import { parseJwt } from "../actions/utils";
@@ -72,6 +73,7 @@ function Navbar() {
     { icon: addPersonIcon, route: "add-guest", value: "Add Guest" },
     { icon: foodIcon, route: "orders", value: "Orders" },
     { icon: manageItems, route: "manage-items", value: "Manage Items" },
+    { icon: clockIcon, route: "ordering", value: "Ordering" },
     { icon: couponIcon, route: "coupons", value: "Coupons" },
     { icon: mailIcon, route: "emails", value: "Emails" },
     { icon: searchIcon, route: "check-logs", value: "Check Logs" },

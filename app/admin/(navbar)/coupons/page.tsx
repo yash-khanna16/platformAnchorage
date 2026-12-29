@@ -1,23 +1,23 @@
 "use client";
 import { Add } from "@mui/icons-material";
-import { Button, Modal, ModalDialog } from "@mui/joy";
+import { Alert, Button, Modal } from "@mui/joy";
 import CouponCard from "./CouponCard";
 import { useEffect, useState } from "react";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { fetchAllCoupons } from "@/app/actions/api";
-import AddCoupon from "./AddCoupon";
+import CouponForm from "./CouponForm";
 
 export type Coupon = {
   coupon_id: string;
   code: string;
   description: string;
   coupon_type: "free_item" | "percentage_discount" | "flat_discount";
-  discount_value: string;
+  discount_value: string | null;
   max_discount: number | null;
-  min_order_value: number;
-  start_date: string;
-  end_date: string;
-  usage_limit: number;
+  min_order_value: number | null;
+  start_date: string | null;
+  end_date: string | null;
+  usage_limit: number | null;
   is_active: boolean;
   created_at: string | null;
   modified_at: string | null;
@@ -67,6 +67,7 @@ export default function Coupon() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [addCoupon, setAddCoupon] = useState(false);
   const [reload, setReload] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     getAuthAdmin().then((auth) => {
@@ -76,14 +77,12 @@ export default function Coupon() {
 
   useEffect(() => {
     if (token !== "") {
-      fetchAllCoupons(token).then((coupons: Coupon[]) => {
-        coupons.map((coupon: Coupon) => {
-          coupon.start_date = coupon.start_date.split("T")[0];
-          coupon.end_date = coupon.end_date.split("T")[0];
-        });
-        setCoupons(coupons);
-        console.log("coupons: ", coupons);
-      });
+      fetchAllCoupons(token)
+        .then((coupons: Coupon[]) => {
+          setCoupons(coupons);
+          setFailed(false);
+        })
+        .catch(() => setFailed(true));
     }
   }, [token, reload]);
 
@@ -102,10 +101,15 @@ export default function Coupon() {
           Add Coupon
         </Button>
       </div>
+      {failed && (
+        <Alert color="danger" className="mt-5">
+          The coupons could not be loaded. Please reload the page.
+        </Alert>
+      )}
       <div className="my-5 flex flex-wrap gap-5">
-        {coupons.map((coupon: Coupon, index: number) => (
+        {coupons.map((coupon: Coupon) => (
           <CouponCard
-            key={index}
+            key={coupon.coupon_id}
             coupon={coupon}
             token={token}
             reload={reload}
@@ -115,11 +119,12 @@ export default function Coupon() {
       </div>
 
       <Modal open={addCoupon} onClose={() => setAddCoupon(false)}>
-        <AddCoupon
+        <CouponForm
           token={token}
-          setAddCoupon={setAddCoupon}
-          reload={reload}
-          setReload={setReload}
+          onSaved={() => {
+            setAddCoupon(false);
+            setReload(!reload);
+          }}
         />
       </Modal>
     </div>

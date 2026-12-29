@@ -3,8 +3,8 @@
 import { Cancel, Close, WarningRounded } from "@mui/icons-material";
 import { Chip, Modal, ModalDialog } from "@mui/joy";
 import { Coupon } from "./page";
-import { Dispatch, SetStateAction, use, useEffect, useState } from "react";
-import ModifyCoupon from "./ModifyCoupon";
+import { Dispatch, SetStateAction, useState } from "react";
+import CouponForm from "./CouponForm";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, FormControl, FormLabel } from "@mui/joy";
 import { deleteCoupon } from "@/app/actions/api";
 
@@ -27,6 +27,7 @@ function Card({
   const [openModifyModal, setOpenModifyModal] = useState(false);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const colors = {
     free_item: {
       background: "#f0fdf4",
@@ -42,24 +43,22 @@ function Card({
     },
   };
 
-  useEffect(() => {
-    console.log("first: ", openModifyModal);
-  }, [openModifyModal]);
-
   const handleDelete = async () => {
     setLoading(true);
-    const result = await deleteCoupon(token, coupon.coupon_id);
+    setDeleteFailed(false);
+    try {
+      await deleteCoupon(token, coupon.coupon_id);
+      setOpenDeleteModal(false);
+      setReload(!reload);
+    } catch {
+      setDeleteFailed(true);
+    }
     setLoading(false);
-    setReload(!reload);
-    setOpenDeleteModal(false);
   };
-
-  console.log("coupon: ", coupon);
 
   return (
     <div
       onClick={() => {
-        console.log("clicked on coupon");
         setOpenModifyModal(true);
       }}
       className={`border ${
@@ -70,7 +69,6 @@ function Card({
         onClick={(event) => {
           event.stopPropagation();
           setOpenDeleteModal(true);
-          console.log("clicked delete coupon");
         }}
         className="absolute -right-[16px] rounded-full z-20 -top-[20px] text-slate-400 scale-[70%] hover:bg-red-50 p-2 "
       >
@@ -97,6 +95,7 @@ function Card({
         <div className="my-1 text-slate-700 font-medium">{coupon.coupon_type_description}</div>
         <div className="text-sm text-slate-600 italic my-2 w-3/4">{coupon.description}</div>
         <div className="flex flex-wrap my-3 gap-2">
+          {coupon.coupon_type === "flat_discount" && <Chip size="sm">₹{coupon.discount_value} OFF</Chip>}
           {coupon.min_order_value && <Chip size="sm">Min Order Value: ₹{coupon.min_order_value}</Chip>}
 
           {coupon.max_discount && <Chip size="sm">Max Discount: ₹{coupon.max_discount}</Chip>}
@@ -118,7 +117,14 @@ function Card({
           setOpenModifyModal(false);
         }}
       >
-        <ModifyCoupon coupon={coupon} reload={reload} setReload={setReload} setOpenModifyModal={setOpenModifyModal} />
+        <CouponForm
+          token={token}
+          coupon={coupon}
+          onSaved={() => {
+            setOpenModifyModal(false);
+            setReload(!reload);
+          }}
+        />
       </Modal>
       <Modal
         open={openDeleteModal}
@@ -134,6 +140,7 @@ function Card({
           </DialogTitle>
           <Divider />
           <div>Are you sure you want to delete Coupon ?</div>
+          {deleteFailed && <div className="text-red-600 text-sm">The coupon was not deleted. Please try again.</div>}
           <DialogActions>
             <Button
               loading={loading}
