@@ -765,7 +765,7 @@ export async function addDriver(token: string, name: string, phone: string) {
     throw error;
   }
 }
-export async function deleteCar(token: string, number: string) {
+export async function deleteCar(token: string, number: string, seenTrips: number) {
   try {
     const secret = await loadConfig();
     const response = await fetch(`${secret.BACKEND_URL}/api/movement/deleteCar`, {
@@ -775,6 +775,7 @@ export async function deleteCar(token: string, number: string) {
         "Content-Type": "application/json",
         token: token,
         number: number,
+        trips: String(seenTrips),
       },
       cache: "no-cache",
     });
@@ -786,7 +787,7 @@ export async function deleteCar(token: string, number: string) {
     throw error;
   }
 }
-export async function deleteDriver(token: string, name: string) {
+export async function deleteDriver(token: string, name: string, seenTrips: number) {
   try {
     const secret = await loadConfig();
     const response = await fetch(`${secret.BACKEND_URL}/api/movement/deleteDriver`, {
@@ -796,6 +797,7 @@ export async function deleteDriver(token: string, name: string) {
         "Content-Type": "application/json",
         token: token,
         name: name,
+        trips: String(seenTrips),
       },
       cache: "no-cache",
     });

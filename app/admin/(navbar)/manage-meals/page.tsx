@@ -1,15 +1,16 @@
 "use client";
-import { fetchMeals, fetchMealsByDate, searchAllGuests, updateMeals } from "@/app/actions/api";
+import { fetchMealsByDate } from "@/app/actions/api";
+import { saveMeals } from "@/app/actions/meals";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { Button, Chip, Input, Snackbar, Table } from "@mui/joy";
-import React, { use, useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import veg from "@/app/assets/veg.svg";
 import nonveg from "@/app/assets/nonveg.svg";
 import Image from "next/image";
 import { Add, Check, CheckCircle, Close, KeyboardArrowLeft, KeyboardArrowRight, Remove, Warning } from "@mui/icons-material";
-import { useDebounce } from "use-debounce";
 import SearchInput from "@/app/components/Search";
 import { searchIconSecondary } from "@/assets/icons";
+import { mealFields, withChanges, type MealChange, type MealField, type MealRow } from "@/app/lib/meals";
 
 // Define a type for meal counts
 type ReservationType = {
@@ -29,31 +30,33 @@ type ReservationType = {
   status: string;
 };
 
-type MealsAPIType = {
-  booking_id: string;
-  date: string;
-  breakfast_veg: number;
-  breakfast_nonveg: number;
-  lunch_veg: number;
-  lunch_nonveg: number;
-  dinner_veg: number;
-  dinner_nonveg: number;
-};
-
 type MealType = "breakfast" | "lunch" | "dinner";
+
+const SAVE_DELAY = 1000;
+const FAILED = "Something went wrong.. Please try again!";
+
+const dayOf = (row: { date: string }) => row.date.split("T")[0];
+const showChanges = (row: ReservationType, changes: MealChange[]) =>
+  withChanges(
+    row,
+    changes.filter((change) => change.day === dayOf(row))
+  );
 
 function Meals() {
   const [date, setDate] = useState(new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOString().split("T")[0]);
   const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [rows, setRows] = useState<ReservationType[]>([]);
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
-  const [values] = useDebounce(rows, 1000);
   const [alertType, setAlertType] = useState<"danger" | "neutral" | "success" | "warning">("neutral");
-  const isFirstRender = useRef(true);
   const [search, setSearch] = useState("");
-  const [allRows, setAllRows] = useState<ReservationType[]>([]);
+  // The counts as they are in the database, and what was changed here since
+  const [savedRows, setSavedRows] = useState<ReservationType[]>([]);
+  const [changes, setChanges] = useState<MealChange[]>([]);
+  const unsaved = useRef<MealChange[]>([]);
+  const saveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const saving = useRef<Promise<void> | null>(null);
+  const latestLoad = useRef(0);
 
   useEffect(() => {
     getAuthAdmin().then((auth) => {
@@ -79,58 +82,103 @@ function Meals() {
 
   const [dummy, setDummy] = useState(generatePredefinedData());
 
-  useEffect(() => {
-    if (values.length === 0 || isFirstRender.current) {
-      console.log("here");
-      // isFirstRender.current = false;
-      return;
-    }
+  const notify = (type: "danger" | "neutral" | "success", text: string) => {
+    setAlertType(type);
+    setMessage(text);
+    setAlert(true);
+  };
 
-    if (token) {
-      setAlert(true);
-      setMessage("Auto Saving Changes...");
-      setAlertType("neutral");
+  const updateUnsaved = (next: MealChange[]) => {
+    unsaved.current = next;
+    setChanges(next);
+  };
 
-      let body: MealsAPIType[] = [];
-      values.map((value) => {
-        body.push({
-          booking_id: value.booking_id,
-          date: value.date.split("T")[0],
-          breakfast_veg: value.breakfast_veg,
-          breakfast_nonveg: value.breakfast_nonveg,
-          lunch_veg: value.lunch_veg,
-          lunch_nonveg: value.lunch_nonveg,
-          dinner_veg: value.dinner_veg,
-          dinner_nonveg: value.dinner_nonveg,
-        });
-      });
-      console.log("values ", body);
+  async function fetchDay(day: string): Promise<ReservationType[]> {
+    const result = await fetchMealsByDate(token!, day);
+    if (!Array.isArray(result)) throw new Error("Meals could not be loaded");
+    return result;
+  }
 
-      updateMeals(token, body)
-        .then((result) => {
-          setAlertType("success");
-          setMessage(result.message);
-          setAlert(true);
+  const showCounts = (day: string, counts: MealRow[]) => {
+    const byBooking = new Map(counts.map((row) => [row.booking_id, row]));
+    setSavedRows((prevRows) =>
+      prevRows
+        .filter((row) => dayOf(row) !== day || byBooking.has(row.booking_id))
+        .map((row) => {
+          if (dayOf(row) !== day) return row;
+          const newRow = { ...row };
+          mealFields.forEach((field) => (newRow[field] = byBooking.get(row.booking_id)![field]));
+          return newRow;
         })
-        .catch((error) => {
-          setAlertType("danger");
-          setMessage("Something went wrong.. Please try again!");
-          setAlert(true);
-        });
+    );
+  };
+
+  async function saveDay(day: string, batch: MealChange[]) {
+    const finish = () => updateUnsaved(unsaved.current.filter((change) => !batch.includes(change)));
+    try {
+      notify("neutral", "Auto Saving Changes...");
+      const result = await saveMeals(token!, day, batch);
+      finish();
+      showCounts(day, result.rows);
+      // A booking that was deleted meanwhile has nothing to save
+      if (result.message) notify("success", result.message);
+      else notify("danger", FAILED);
+    } catch (error) {
+      console.log(error);
+      // Show what is really saved, so that trying again does not count twice
+      const current = await fetchDay(day).catch(() => null);
+      finish();
+      if (current) showCounts(day, current);
+      notify("danger", FAILED);
     }
-  }, [values]);
+  }
+
+  // One save at a time, until nothing is left
+  function saveChanges(): Promise<void> {
+    clearTimeout(saveTimer.current);
+    if (!saving.current) {
+      saving.current = (async () => {
+        while (unsaved.current.length > 0) {
+          const day = unsaved.current[0].day;
+          await saveDay(
+            day,
+            unsaved.current.filter((change) => change.day === day)
+          );
+        }
+      })().finally(() => {
+        saving.current = null;
+      });
+    }
+    return saving.current;
+  }
+
+  const addChange = (change: MealChange) => {
+    updateUnsaved([...unsaved.current, change]);
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(saveChanges, SAVE_DELAY);
+  };
+
+  // Leaving the page saves at once, closing the tab asks first
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (unsaved.current.length > 0) e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      saveChanges();
+    };
+  }, [token]);
 
   const handlePrevDate = () => {
     const currentDate = new Date(date);
     currentDate.setDate(currentDate.getDate() - 1);
-    isFirstRender.current = true;
     setDate(currentDate.toISOString().split("T")[0]);
   };
 
   const handleNextDate = () => {
     const currentDate = new Date(date);
     currentDate.setDate(currentDate.getDate() + 1);
-    isFirstRender.current = true;
     setDate(currentDate.toISOString().split("T")[0]);
   };
 
@@ -145,13 +193,18 @@ function Meals() {
   };
 
   async function getGuests() {
-    if (token) {
+    const load = ++latestLoad.current;
+    if (!date) {
+      setSavedRows([]);
+      setLoading(false);
+    } else if (token) {
       try {
         setLoading(true);
-        console.log("fetching for date: ", date);
-        let fetchedRows = await fetchMealsByDate(token, date);
+        await saveChanges();
+        let fetchedRows = await fetchDay(date);
+        // Another day was picked while this one was loading
+        if (load !== latestLoad.current) return;
         const currentTime = new Date();
-        console.log("fetched rows: ", fetchedRows);
         fetchedRows = fetchedRows.map((row: ReservationType) => {
           const checkinTime = new Date(row.checkin);
           const checkoutTime = new Date(row.checkout);
@@ -172,13 +225,15 @@ function Meals() {
             status: status,
           };
         });
-        console.log(fetchedRows);
-        setRows(fetchedRows);
-        setAllRows(fetchedRows);
+        setSavedRows(fetchedRows);
         setLoading(false);
       } catch (error) {
-        setLoading(false);
         console.log(error);
+        if (load !== latestLoad.current) return;
+        // Never show the guests of another day under this date
+        setSavedRows([]);
+        setLoading(false);
+        notify("danger", FAILED);
       }
     }
   }
@@ -189,141 +244,37 @@ function Meals() {
     }
   }, [token, date]);
 
+  const columns = ["room", "name", "status"];
+
+  const rows = useMemo(() => {
+    const allRows = savedRows.map((row) => showChanges(row, changes));
+    if (search.trim() === "") return allRows;
+    const lowercasedSearch = search.toLowerCase();
+    return allRows.filter((row) =>
+      columns.some((column) => row[column as keyof ReservationType]?.toString().toLowerCase().includes(lowercasedSearch))
+    );
+  }, [savedRows, changes, search]);
+
+  const fieldOf = (mealType: MealType, isVeg: boolean): MealField => (isVeg ? `${mealType}_veg` : `${mealType}_nonveg`);
+
   const handleIncrement = (index: number, mealType: MealType, isVeg: boolean) => {
-    isFirstRender.current = false;
-    setRows((prevRows) => {
-      const newRows = [...prevRows];
-      if (isVeg) {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_veg`]: newRows[index][`${mealType}_veg`] + 1,
-        };
-      } else {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_nonveg`]: newRows[index][`${mealType}_nonveg`] + 1,
-        };
-      }
-      return newRows;
-    });
-
-    setAllRows((prevAllRows) => {
-      const newAllRows = prevAllRows.map((row) => {
-        if (row.booking_id === rows[index].booking_id) {
-          if (isVeg) {
-            return {
-              ...row,
-              [`${mealType}_veg`]: row[`${mealType}_veg`] + 1,
-            };
-          } else {
-            return {
-              ...row,
-              [`${mealType}_nonveg`]: row[`${mealType}_nonveg`] + 1,
-            };
-          }
-        }
-        return row;
-      });
-      return newAllRows;
-    });
-  };
-  const handleMeals = (index: number, mealType: MealType, isVeg: boolean, e: React.ChangeEvent<HTMLInputElement>) => {
-    isFirstRender.current = false;
-    setRows((prevRows) => {
-      const newRows = [...prevRows];
-      if (isVeg) {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_veg`]: e.target.value,
-        };
-      } else {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_nonveg`]: e.target.value,
-        };
-      }
-      return newRows;
-    });
-
-    setAllRows((prevAllRows) => {
-      const newAllRows = prevAllRows.map((row) => {
-        if (row.booking_id === rows[index].booking_id) {
-          if (isVeg) {
-            return {
-              ...row,
-              [`${mealType}_veg`]: e.target.value,
-            };
-          } else {
-            return {
-              ...row,
-              [`${mealType}_nonveg`]: e.target.value,
-            };
-          }
-        }
-        return row;
-      });
-      return newAllRows;
-    });
+    const row = rows[index];
+    addChange({ booking_id: row.booking_id, day: dayOf(row), field: fieldOf(mealType, isVeg), add: 1 });
   };
 
   const handleDecrement = (index: number, mealType: MealType, isVeg: boolean) => {
-    isFirstRender.current = false;
-    setRows((prevRows) => {
-      const newRows = [...prevRows];
-      if (isVeg) {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_veg`]: Math.max(newRows[index][`${mealType}_veg`] - 1, 0),
-        };
-      } else {
-        newRows[index] = {
-          ...newRows[index],
-          [`${mealType}_nonveg`]: Math.max(newRows[index][`${mealType}_nonveg`] - 1, 0),
-        };
-      }
-      return newRows;
-    });
-
-    setAllRows((prevAllRows) => {
-      const newAllRows = prevAllRows.map((row) => {
-        if (row.booking_id === rows[index].booking_id) {
-          if (isVeg) {
-            return {
-              ...row,
-              [`${mealType}_veg`]: Math.max(row[`${mealType}_veg`] - 1, 0),
-            };
-          } else {
-            return {
-              ...row,
-              [`${mealType}_nonveg`]: Math.max(row[`${mealType}_nonveg`] - 1, 0),
-            };
-          }
-        }
-        return row;
-      });
-      return newAllRows;
-    });
+    const row = rows[index];
+    const field = fieldOf(mealType, isVeg);
+    if (row[field] > 0) addChange({ booking_id: row.booking_id, day: dayOf(row), field, add: -1 });
   };
 
-  const columns = ["room", "name", "status"];
-
-  const handleSearch = () => {
-    console.log("searching...");
-    isFirstRender.current = true;
-    if (search.trim() === "") {
-      setRows(allRows);
-    } else {
-      const lowercasedSearch = search.toLowerCase();
-      const filtered = allRows.filter((row) =>
-        columns.some((column) => row[column as keyof ReservationType]?.toString().toLowerCase().includes(lowercasedSearch))
-      );
-      setRows(filtered);
-    }
+  const handleMeals = (index: number, mealType: MealType, isVeg: boolean, e: React.ChangeEvent<HTMLInputElement>) => {
+    const row = rows[index];
+    const field = fieldOf(mealType, isVeg);
+    // Only whole numbers, and an emptied field is 0
+    const count = Number(e.target.value.replace(/\D/g, ""));
+    if (count !== row[field]) addChange({ booking_id: row.booking_id, day: dayOf(row), field, set: count });
   };
-
-  useEffect(() => {
-    handleSearch();
-  }, [search]);
 
   return (
     <div>

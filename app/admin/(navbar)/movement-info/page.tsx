@@ -20,20 +20,10 @@ import Image from "next/image";
 import Car from "./Car";
 import Driver from "./Driver";
 import { Add, Close, Info } from "@mui/icons-material";
-import { addCar, addDriver, fetchAllCars, fetchAllDrivers } from "@/app/actions/api";
+import { addCar, addDriver } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { fetchCarsAndDrivers, type CarType, type DriverType } from "@/app/actions/movement";
 import { Modal } from "@mui/joy";
-
-type CarType = {
-  name: string;
-  number: string;
-  status: number;
-};
-type DriverType = {
-  name: string;
-  phone: string;
-  status: number;
-};
 
 function Movement() {
   const [token, setToken] = useState<string | null>(null);
@@ -48,7 +38,7 @@ function Movement() {
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
-  const [reload, setReload] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   function generatePredefinedData() {
     const predefinedNames = [
@@ -102,77 +92,69 @@ function Movement() {
   // const [carLoading, setCarLoading] = useState(false)
   // const [driverLoading, setDriverLoading] = useState(false)
 
+  async function load(token: string) {
+    try {
+      setLoading(true);
+      const { cars, drivers } = await fetchCarsAndDrivers(token);
+      setCars(cars);
+      setDrivers(drivers);
+      setFailed(false);
+    } catch (error) {
+      setFailed(true);
+      console.log("Error fetching cars and drivers", error);
+    }
+    setLoading(false);
+  }
+
   async function handleAddCar() {
     if (token) {
       try {
         setLoading(true);
-        await addCar(token, newCar, newCarNumber);
-        const fetchedCars = await fetchAllCars(token);
-        setCars(fetchedCars);
-        setLoading(false);
-        setAddCarModal(false);
-        setNewCar("");
-        setNewCarNumber("");
-        setAlert(true);
-        setMessage("Car added successfully!");
+        const res = await addCar(token, newCar, newCarNumber);
+        // One that exists already keeps the form open, so that what was typed is not lost
+        if (!res.exists) {
+          if (res.message !== "Car added successfully!") throw new Error(res.message);
+          setAddCarModal(false);
+          setNewCar("");
+          setNewCarNumber("");
+          await load(token);
+        }
+        setMessage(res.message);
       } catch (error) {
         setAddCarModal(false);
-        setLoading(false);
-        setAlert(true);
         setMessage("Error adding car!");
-        console.log("Error adding car!");
       }
+      setLoading(false);
+      setAlert(true);
     }
   }
   async function handleAddDriver() {
     if (token) {
       try {
         setLoading(true);
-        await addDriver(token, newDriver, newDriverNumber);
-        const fetchedDrivers = await fetchAllDrivers(token);
-        setDrivers(fetchedDrivers);
-        setLoading(false);
-        setNewDriver("");
-        setAlert(true);
-        setMessage("Driver added successfully!");
-        setNewDriverNumber("");
-        setAddDriverModal(false);
+        const res = await addDriver(token, newDriver, newDriverNumber);
+        // One that exists already keeps the form open, so that what was typed is not lost
+        if (!res.exists) {
+          if (res.message !== "Driver added successfully!") throw new Error(res.message);
+          setAddDriverModal(false);
+          setNewDriver("");
+          setNewDriverNumber("");
+          await load(token);
+        }
+        setMessage(res.message);
       } catch (error) {
         setAddDriverModal(false);
-        setAlert(true);
         setMessage("Error Adding Driver!");
-        console.log("Error adding driver!");
       }
+      setLoading(false);
+      setAlert(true);
     }
   }
 
-  useEffect(() => {
-    if (token) {
-      setLoading(true);
-      fetchAllCars(token)
-        .then((cars) => {
-          // console.log("cars: ", cars);
-          setLoading(false);
-          setCars(cars);
-          console.log('car',cars);
-        })
-        .catch((error) => {
-          setLoading(false);
-          console.log("Error fetching cars", error);
-        });
-      fetchAllDrivers(token)
-        .then((drivers) => {
-          setLoading(false);
-          // console.log("Drivers: ", drivers);
-          setDrivers(drivers);
-        })
-        .catch((error) => {
-          setLoading(false);
-          console.log("Error fetching drivers", error);
-        });
-      
-    }
-  }, [reload]);
+  function handleDeleteError() {
+    setAlert(true);
+    setMessage("Something went wrong, Please try again later!");
+  }
 
   useEffect(() => {
     getAuthAdmin().then((auth) => {
@@ -181,32 +163,9 @@ function Movement() {
   }, []);
 
   useEffect(() => {
-    if (token) {
-      setLoading(true);
-      fetchAllCars(token)
-        .then((cars) => {
-          // console.log("cars: ", cars);
-          setLoading(false);
-          setCars(cars);
-          console.log("car",cars);
-        })
-        .catch((error) => {
-          setLoading(false);
-          console.log("Error fetching cars", error);
-        });
-      fetchAllDrivers(token)
-        .then((drivers) => {
-          setLoading(false);
-          // console.log("Drivers: ", drivers);
-          setDrivers(drivers);
-        })
-        .catch((error) => {
-          setLoading(false);
-          console.log("Error fetching drivers", error);
-        });
-        
-    }
+    if (token) load(token);
   }, [token]);
+
   return (
     <div className="flex py-5 px-5 h-screen overflow-hidden">
       <div className="w-[30%] p-2 overflow-auto h-screen max-lg:w-[40%]">
@@ -236,13 +195,16 @@ function Movement() {
             ))}
           </div>
         )}
-        {!loading && (
+        {!loading && failed && <div className="my-10">Something went wrong. Please try again.</div>}
+        {!loading && !failed && (
           <div className="flex flex-wrap justify-around gap-x-5 my-10 gap-y-10 max">
-            {drivers.map((driver, index) => (
+            {drivers.map((driver) => (
               <Driver
-                reload={reload}
-                setReload={setReload}
-                key={index}
+                key={driver.name}
+                token={token ?? ""}
+                open={driver}
+                onDeleted={() => load(token ?? "")}
+                onError={handleDeleteError}
                 status={driver.status === 1 ? "green" : "red"}
                 name={driver.name}
               />
@@ -282,13 +244,16 @@ function Movement() {
             ))}
           </div>
         )}
-        {!loading && (
+        {!loading && failed && <div className="my-10">Something went wrong. Please try again.</div>}
+        {!loading && !failed && (
           <div className="flex gap-x-8 gap-y-5 flex-wrap my-10">
-            {cars.map((car, index) => (
+            {cars.map((car) => (
               <Car
-                key={index}
-                reload={reload}
-                setReload={setReload}
+                key={car.number}
+                token={token ?? ""}
+                open={car}
+                onDeleted={() => load(token ?? "")}
+                onError={handleDeleteError}
                 name={`${car.name}`}
                 status={car.status }
                 number={car.number}
@@ -307,7 +272,6 @@ function Movement() {
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();
               handleAddCar();
-              setAddCarModal(false);
             }}
           >
             <Stack spacing={2}>

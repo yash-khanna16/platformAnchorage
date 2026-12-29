@@ -1,34 +1,45 @@
 "use client";
 import { deleteDriver } from "@/app/actions/api";
-import { getAuthAdmin } from "@/app/actions/cookie";
+import type { OpenTrips } from "@/app/actions/movement";
+import TripWarning from "./TripWarning";
 import { Cancel, WarningRounded } from "@mui/icons-material";
 import { Avatar, Badge, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog, Typography } from "@mui/joy";
-import React, { SetStateAction, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
-const Driver: React.FC<{ name: string; status: string, reload: boolean, setReload: React.Dispatch<SetStateAction<boolean>> }> = ({ name, status, reload, setReload }) => {
+type PropsType = {
+  name: string;
+  status: string;
+  token: string;
+  open: OpenTrips;
+  onDeleted: () => void;
+  onError: () => void;
+};
+
+const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onError }) => {
   const [del, setDel] = useState(false);
   const [loading, setLoading] = useState(false)
-  const [token, setToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    getAuthAdmin().then((auth) => {
-      if (auth) setToken(auth.value);
-    });
-  }, []);
+  // What the staff member is warned about. The server refuses if there are more trips by then.
+  const [warned, setWarned] = useState(open);
+  useEffect(() => setWarned(open), [open]);
 
   async function handleDelete() {
-    if (token) {
-      setLoading(true)
-      try {
-        await deleteDriver(token, name)
-        setDel(false)
-        setReload(!reload)
-        setLoading(false)
-      } catch(error) {
-        setDel(false)
-        setLoading(false)
+    setLoading(true);
+    try {
+      const res = await deleteDriver(token, name, warned.trips ?? 0);
+      if (res.trips) {
+        setWarned({ trips: res.trips, next_trip: res.next_trip });
+      } else if (res.message === "Driver deleted successfully!") {
+        setDel(false);
+        onDeleted();
+      } else {
+        throw new Error(res.message);
       }
+    } catch (error) {
+      setDel(false);
+      onError();
     }
+    setLoading(false);
   }
 
   return (
@@ -80,6 +91,7 @@ const Driver: React.FC<{ name: string; status: string, reload: boolean, setReloa
           <div>
             Are you sure you want to delete driver <strong>{name}</strong>?
           </div>
+          <TripWarning what="driver" open={warned} />
           <DialogActions>
             <Button variant="solid" color="danger" loading={loading} onClick={handleDelete}>
               Confirm
