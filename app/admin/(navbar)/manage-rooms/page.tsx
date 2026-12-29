@@ -282,7 +282,7 @@ function CheckAvailableRooms() {
           )}
           {loading && <div className="h-9 animate-pulse bg-gray-200 w-32 rounded-md"></div>}
         </div>
-        <div className={` justify-start max-sm:justify-around items-center  flex gap-x-4 gap-y-4 flex-wrap`}>
+        <div className={` justify-start max-sm:justify-around items-center  flex gap-x-4 gap-y-4 flex-wrap lg:pb-6`}>
           {loading && (
             <>
               {dummyData.map((room, key) => (

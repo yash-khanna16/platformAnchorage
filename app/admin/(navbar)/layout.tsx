@@ -20,7 +20,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </section>
-        <StaffSnow spacer className="inset-0 max-lg:top-20 lg:left-60 xl:left-80" />
+        <StaffSnow spacer />
         <MealNewsProvider>
           <OrderAlerts />
         </MealNewsProvider>

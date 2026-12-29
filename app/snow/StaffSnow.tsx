@@ -6,11 +6,11 @@ import Snow from "./Snow";
 const SWITCHED = "snow-switched";
 export const snowSwitched = () => window.dispatchEvent(new Event(SWITCHED));
 
-// Below the menu, the windows and the messages, see the z-index there. It is asked again with
+// Over the page and the menu, below the windows and the messages. It is asked again with
 // every page and whenever somebody comes back to the screen, so the switch reaches every computer.
 //
-// `spacer`: on a phone some pages end with a button at the very bottom. They get a little room there.
-export default function StaffSnow({ className, spacer }: { className: string; spacer?: boolean }) {
+// `spacer`: some pages end at the very bottom, so they get a little room for the pile.
+export default function StaffSnow({ spacer }: { spacer?: boolean }) {
   const path = usePathname();
   const [on, setOn] = useState(false);
 
@@ -38,8 +38,8 @@ export default function StaffSnow({ className, spacer }: { className: string; sp
 
   return (
     <>
-      {on && spacer && <div aria-hidden="true" className="h-3 lg:hidden print:hidden" />}
-      <Snow on={on} page={path} highest={12} className={`z-30 ${className}`} />
+      {on && spacer && <div aria-hidden="true" className="h-6 print:hidden" />}
+      <Snow on={on} page={path} highest={22} className="inset-0 z-[55]" />
     </>
   );
 }

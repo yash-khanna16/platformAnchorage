@@ -9,7 +9,7 @@ export default function Page({ searchParams }: { searchParams: { out?: string } 
   return (
     <>
       <SignIn signedOut={searchParams.out !== undefined} />
-      <StaffSnow className="inset-0" />
+      <StaffSnow />
     </>
   );
 }
