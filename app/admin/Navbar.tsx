@@ -22,7 +22,7 @@ import {
   couponIcon,
   clockIcon,
 } from "../../assets/icons";
-import { signOut } from "../actions/staff";
+import { deleteAuthAdmin } from "../actions/cookie";
 import { PAGES, Route } from "../lib/staff/access";
 import { stopAsking } from "../lib/staff/useAccess";
 import Logo from "../components/Logo";
@@ -70,7 +70,7 @@ function Navbar() {
     setLogoutFailed(false);
     stopAsking();
     try {
-      await signOut();
+      await deleteAuthAdmin();
       // A full page load, so that nothing of this person stays in the browser's memory.
       window.location.assign("/admin/login");
     } catch {

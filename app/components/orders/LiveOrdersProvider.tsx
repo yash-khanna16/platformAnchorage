@@ -106,6 +106,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
     return () => {
       running.stop();
       feed.current = null;
+      setLink("connecting"); // nobody waits for orders any more, so no warning may stay
       clear();
     };
   }, [allowed, show, clear]);

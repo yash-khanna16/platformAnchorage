@@ -27,7 +27,7 @@ const IGNORE_CLICKS_FOR = 700;
 // Pops up on every staff page for a new order, and again when an accepted order should
 // have been delivered. A guest who stands at the buffet and is not on the list comes first.
 export default function OrderAlerts() {
-  const { orders, changedHere } = useLiveOrders();
+  const { orders, loaded, changedHere } = useLiveOrders();
   const { requests } = useMealNews();
   const time = useServerTime();
   const page = usePathname();
@@ -68,11 +68,12 @@ export default function OrderAlerts() {
   useEffect(() => {
     const before = shownBefore.current;
     shownBefore.current = order ? { id: order.order_id, stage: stageOf(order, time) } : null;
+    if (!loaded) return; // signed out, or no access to the orders any more: the order itself still waits
     if (before?.stage !== "waiting" || changedHere(before.id)) return;
     const now = orders.find((one) => one.order_id === before.id);
     if (now && stageOf(now, time) === "waiting") return;
     say(`Order ${before.id} ${now ? "accepted" : "closed"}`);
-  }, [order, orders, time, changedHere]);
+  }, [order, orders, loaded, time, changedHere]);
 
   return (
     <>
