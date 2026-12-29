@@ -1,12 +1,13 @@
 "use client";
 import { AccessTime, Cancel, WarningRounded } from "@mui/icons-material";
 import Image from "next/image";
-import React, { SetStateAction, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import car from "@/app/assets/car-white.webp";
 import { roadIcon } from "@/assets/icons";
-import { getAuthAdmin } from "@/app/actions/cookie";
 import { Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
 import { deleteCar } from "@/app/actions/api";
+import type { OpenTrips } from "@/app/actions/movement";
+import TripWarning from "./TripWarning";
 
 type PropsType = {
   name: string;
@@ -14,32 +15,36 @@ type PropsType = {
   time: string;
   number: string;
   status: number;
-  reload: boolean;
-  setReload: React.Dispatch<SetStateAction<boolean>>;
+  token: string;
+  open: OpenTrips;
+  onDeleted: () => void;
+  onError: () => void;
 };
 
-const Car: React.FC<PropsType> = ({ name, distance, status, time, number, reload, setReload }) => {
-  const [token, setToken] = useState<string | null>(null);
+const Car: React.FC<PropsType> = ({ name, distance, status, time, number, token, open, onDeleted, onError }) => {
   const [del, setDel] = useState(false);
   const [loading, setLoading] = useState(false);
-  useEffect(() => {
-    getAuthAdmin().then((auth) => {
-      if (auth) setToken(auth.value);
-    });
-  }, []);
+  // What the staff member is warned about. The server refuses if there are more trips by then.
+  const [warned, setWarned] = useState(open);
+  useEffect(() => setWarned(open), [open]);
+
   async function handleDelete() {
-    if (token) {
-      setLoading(true);
-      try {
-        await deleteCar(token, number);
-        setReload(!reload);
-        setLoading(false);
+    setLoading(true);
+    try {
+      const res = await deleteCar(token, number, warned.trips ?? 0);
+      if (res.trips) {
+        setWarned({ trips: res.trips, next_trip: res.next_trip });
+      } else if (res.message === "Car deleted successfully!") {
         setDel(false);
-      } catch (error) {
-        setDel(false);
-        setLoading(false);
+        onDeleted();
+      } else {
+        throw new Error(res.message);
       }
+    } catch (error) {
+      setDel(false);
+      onError();
     }
+    setLoading(false);
   }
   return (
     <div className="p-4 cursor-pointer relative shadow-md rounded-3xl bg-[#fff] border w-[300px]">
@@ -97,6 +102,7 @@ const Car: React.FC<PropsType> = ({ name, distance, status, time, number, reload
             </strong>{" "}
             ?
           </div>
+          <TripWarning what="car" open={warned} />
           <DialogActions>
             <Button variant="solid" color="danger" loading={loading} onClick={handleDelete}>
               Confirm
