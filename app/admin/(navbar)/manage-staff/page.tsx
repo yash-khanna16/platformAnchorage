@@ -26,6 +26,7 @@ export default function ManageStaff() {
   const [popup, setPopup] = useState<Popup>(null);
   const [message, setMessage] = useState("");
   const close = () => setPopup(null);
+  const asMain = !!people?.some((one) => !isCaretaker(one) && one.you && one.access.includes("main"));
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -101,7 +102,7 @@ export default function ManageStaff() {
                     <Seen person={person} />
                   </td>
                   <td>
-                    <Tools person={person} open={setPopup} />
+                    <Tools person={person} asMain={asMain} open={setPopup} />
                   </td>
                 </tr>
               ))}
@@ -115,7 +116,7 @@ export default function ManageStaff() {
                     <Who person={person} />
                   </div>
                   <div className="-mr-2">
-                    <Tools person={person} open={setPopup} />
+                    <Tools person={person} asMain={asMain} open={setPopup} />
                   </div>
                 </div>
                 <div className="mt-2">
@@ -134,6 +135,7 @@ export default function ManageStaff() {
       {popup?.kind === "edit" && (
         <StaffForm
           person={popup.person}
+          asMain={asMain}
           onClose={close}
           onSaved={(name) => done(`${name} saved`)}
           onOutdated={load}
@@ -209,13 +211,17 @@ function Seen({ person, withLabel = false }: { person: Anyone; withLabel?: boole
   );
 }
 
-function Tools({ person, open }: { person: Anyone; open: (popup: Popup) => void }) {
+function Tools({ person, asMain, open }: { person: Anyone; asMain: boolean; open: (popup: Popup) => void }) {
+  const login = isCaretaker(person) ? null : person;
+  const mayManage = !login || (!login.you && (asMain || !login.access.includes("full"))); // an owner is only changed by the main one
   return (
     <div className="flex gap-1">
-      <IconButton aria-label={`Edit ${labelOf(person)}`} title="Edit" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "edit", person })}>
-        <Edit />
-      </IconButton>
-      {(isCaretaker(person) || !person.access.includes("full")) && (
+      {(mayManage || login?.you) && (
+        <IconButton aria-label={`Edit ${labelOf(person)}`} title="Edit" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "edit", person })}>
+          <Edit />
+        </IconButton>
+      )}
+      {mayManage && (
         <IconButton color="danger" aria-label={`Remove ${labelOf(person)}`} title="Remove" className="max-md:min-h-[44px] max-md:min-w-[44px]" onClick={() => open({ kind: "remove", person })}>
           <DeleteOutline />
         </IconButton>

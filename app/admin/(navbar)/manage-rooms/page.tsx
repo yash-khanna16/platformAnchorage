@@ -274,7 +274,7 @@ function CheckAvailableRooms() {
             </Button>
           )}
           {!loading && !searched && (
-            <div data-needs="full">
+            <div>
               <Button variant="outlined" onClick={() => setOpen(true)} color="neutral" startDecorator={<Add />}>
                 Add Room
               </Button>
@@ -309,7 +309,6 @@ function CheckAvailableRooms() {
                 className={`border bg-white relative hover:bg-slate-100 transition-all duration-500 space-y-1 p-4 w-[150px] cursor-pointer h-20 rounded-lg`}
               >
                 <div
-                  data-needs="full"
                   onClick={(event) => {
                     event.stopPropagation();
                     setDel(true);

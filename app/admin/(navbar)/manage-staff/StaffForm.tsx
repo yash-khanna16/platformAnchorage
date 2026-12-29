@@ -11,6 +11,7 @@ import { Anyone, isCaretaker, isWaiting } from "./person";
 
 type Props = {
   person?: Anyone; // without one, somebody new
+  asMain?: boolean; // the main owner also gives and takes full access
   onClose: () => void;
   onInvited?: (ready: ReadyLink) => void;
   onMealLink?: (ready: MealLink) => void;
@@ -23,22 +24,22 @@ type Problems = { name?: string; ticks?: string; email?: string; all?: string };
 const isEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 const NOT_SAVED = "Not saved. Check the internet and try again.";
 
-export default function StaffForm({ person, onClose, onInvited, onMealLink, onSaved, onOutdated, onRenew }: Props) {
+export default function StaffForm({ person, asMain = false, onClose, onInvited, onMealLink, onSaved, onOutdated, onRenew }: Props) {
   const [caretaker, login] = !person ? [] : isCaretaker(person) ? [person] : [undefined, person];
   const [onlyMeals, setOnlyMeals] = useState(!!caretaker); // a caretaker, with a link in place of a login
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
-  const [ticks, setTicks] = useState<string[]>(login?.access ?? []);
+  const [full, setFull] = useState(!!login?.access.includes("full"));
+  const [ticks, setTicks] = useState<string[]>(login?.access.filter((one) => one !== "full") ?? []);
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
   const box = useRef<HTMLFormElement>(null);
-  const isOwner = login?.access.includes("full");
 
   // Only after the first try, and gone as soon as it is right.
   const typed: Problems = {
     name: name.trim() ? undefined : "Enter a name.",
-    ticks: onlyMeals || isOwner || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
+    ticks: onlyMeals || full || TICKS.some(({ key }) => ticks.includes(key)) ? undefined : "Tick at least one page.",
     email: onlyMeals || person || isEmail(email) ? undefined : email.trim() ? "This is not a full email address." : "Enter an email address.",
   };
   const wrong: Problems = tries > 0 ? { ...answered, ...Object.fromEntries(Object.entries(typed).filter(([, text]) => text)) } : {};
@@ -51,7 +52,7 @@ export default function StaffForm({ person, onClose, onInvited, onMealLink, onSa
       const answer = await answerOf(
         isCaretaker(person)
           ? renameCaretaker(person.id, name)
-          : changeStaff(person.email, { name, access: ticks }, { name: person.name, access: person.access })
+          : changeStaff(person.email, { name, access: person.you ? person.access : full ? ["full"] : ticks }, { name: person.name, access: person.access })
       );
       if (answer.ok) return onSaved?.(name.trim());
       if (answer.reason !== "changed" && answer.reason !== "gone") return { all: answer.message ?? NOT_SAVED };
@@ -112,14 +113,14 @@ export default function StaffForm({ person, onClose, onInvited, onMealLink, onSa
             <p className="break-words">{login.email}</p>
           </div>
         )}
-        {login && isOwner && (
+        {login?.you && (
           <div className="space-y-2">
             <Label>Access</Label>
             <Access person={login} />
-            <Small>Full access can&apos;t be given or taken away here.</Small>
+            <Small>You can&apos;t change your own access.</Small>
           </div>
         )}
-        {!caretaker && !isOwner && (
+        {!caretaker && !login?.you && (
           <div>
             <Label>Access</Label>
             {!person && (
@@ -135,22 +136,32 @@ export default function StaffForm({ person, onClose, onInvited, onMealLink, onSa
                     {wrong.ticks}
                   </p>
                 )}
-                <div className="grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
-                  {TICKS.map(({ key, name }) => (
+                {login && asMain && (
+                  <>
+                    <Checkbox checked={full} onChange={() => setFull(!full)} {...about("Full access", "Everything, and Manage Staff.")} />
+                    {!full && <Divider sx={{ my: "16px" }} />}
+                  </>
+                )}
+                {!full && (
+                  <>
+                    <div className="grid grid-cols-2 max-md:grid-cols-1 gap-x-5 gap-y-4">
+                      {TICKS.map(({ key, name }) => (
+                        <Checkbox
+                          key={key}
+                          checked={ticks.includes(key)}
+                          onChange={() => tick(key)}
+                          {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
+                        />
+                      ))}
+                    </div>
+                    <Divider sx={{ my: "16px" }} />
                     <Checkbox
-                      key={key}
-                      checked={ticks.includes(key)}
-                      onChange={() => tick(key)}
-                      {...about(name, PAGES.filter(({ needs }) => needs === key).map((page) => page.name).join(", "))}
+                      checked={ticks.includes("delete")}
+                      onChange={() => tick("delete")}
+                      {...about("Delete bookings and trips", "Asks for their own password each time.")}
                     />
-                  ))}
-                </div>
-                <Divider sx={{ my: "16px" }} />
-                <Checkbox
-                  checked={ticks.includes("delete")}
-                  onChange={() => tick("delete")}
-                  {...about("Delete bookings and trips", "Asks for their own password each time.")}
-                />
+                  </>
+                )}
               </div>
             )}
           </div>
