@@ -32,7 +32,7 @@ export default function StaffForm({ person, asMain = false, onClose, onInvited, 
   const [kind, setKind] = useState<Kind>(caretaker ? "meals" : had.includes("full") ? "full" : had.includes("view") ? "view" : "pages");
   const [name, setName] = useState(person?.name ?? "");
   const [email, setEmail] = useState("");
-  const [ticks, setTicks] = useState<string[]>(had.includes("full") ? openWith(had).filter((one) => one !== "staff") : had); // an owner who loses full access starts with all of them
+  const [ticks, setTicks] = useState<string[]>(had.includes("full") ? openWith(had).filter((one) => one !== "staff") : had.filter((one) => one !== "view")); // an owner who loses full access starts with all of them
   const [answered, setAnswered] = useState<Problems>({}); // what the server said about the last try
   const [tries, setTries] = useState(0);
   const [busy, setBusy] = useState<"" | "save" | "renew">("");
