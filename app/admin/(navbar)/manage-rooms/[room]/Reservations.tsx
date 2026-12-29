@@ -128,6 +128,12 @@ const Reservations: React.FC<ReservationsProps> = ({
     });
   }, []);
 
+  // The table leaves out columns while it is scrolled, the fixed Actions too. With few columns, all can stay.
+  const hasActions = !location || location === "logs";
+  useEffect(() => {
+    if (hasActions) apiRef.current.unstable_setColumnVirtualization(false);
+  }, [apiRef, hasActions]);
+
   async function fetchMeals(bookingId: string) {
     try {
       const res = await fetchMealsByBookingId(token, bookingId);
@@ -873,7 +879,6 @@ const Reservations: React.FC<ReservationsProps> = ({
                       columns={gridColumns}
                       pagination
                       rowHeight={70}
-                      columnBufferPx={4000} // keeps the fixed Actions column in the page
                       getRowId={(row) => row.booking_id}
                       paginationModel={paginationModel}
                       onPaginationModelChange={setPaginationModel}
