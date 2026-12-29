@@ -1,5 +1,6 @@
 "use client";
-import SnowText from "@/app/snow/SnowText";
+import SnowText, { SnowLedge } from "@/app/snow/SnowText";
+import StaffSnow from "@/app/snow/StaffSnow";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Logout, ManageAccounts } from "@mui/icons-material";
@@ -157,10 +158,10 @@ function Navbar() {
         </button>
       </div>
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
-        <div className="p-2">
+        <div className="min-h-0 flex-1 overflow-auto p-2 pb-8">
           <div className="flex items-center my-3 font-medium text-xl max-lg:flex max-lg:items-center">
             <Logo className="h-10" />
-            <span className="ml-3">Anchorage Admin</span>
+            <span className="ml-3"><SnowText>Anchorage Admin</SnowText></span>
           </div>
           <div className="text-sm space-y-3 mt-10">
             {PAGES.map(({ route, name, needs }) => (
@@ -193,7 +194,9 @@ function Navbar() {
             </div>
           </div>
         </div>
+        {open && <StaffSnow menu />}
       </Drawer>
+      <SnowLedge className="lg:!hidden" />
       <Modal open={askLogout} onClose={() => !leaving && setAskLogout(false)}>
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>Log out?</DialogTitle>
