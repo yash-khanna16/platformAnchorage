@@ -18,7 +18,7 @@ export const texts = {
     open: "Menu",
     close: "Close menu",
     pages: "Pages",
-    toStart: (name: string) => `${name}, first page`,
+    since: (year: number) => `Since ${year}`,
   },
 
   // The box with the dates
@@ -61,6 +61,7 @@ export const texts = {
     from: "from",
     upTo: (guests: number, extra: boolean) => `up to ${many(guests, "guest")}${extra ? " with extra mattresses" : ""}`,
     where: "Where we are",
+    since: "Since",
     crew: "Rooms for your crew or team",
     crewText: "Tell us how many and when. We call you back with a rate.",
     crewButton: "Ask for a rate",
@@ -180,6 +181,13 @@ export const texts = {
     cancelling: "Cancelling",
     change: "To change your stay, please ask at the desk or call us.",
     again: "Book another stay",
+  },
+
+  // The row of logos
+  logos: {
+    title: "Companies we work with",
+    stop: "Stop the logos",
+    move: "Move the logos",
   },
 
   companies: {

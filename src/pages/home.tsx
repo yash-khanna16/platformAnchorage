@@ -1,5 +1,6 @@
-import { Call, Parts } from "../parts/bits.tsx";
+import { Call, Flag, Parts } from "../parts/bits.tsx";
 import { Icon } from "../parts/icon.tsx";
+import { Logos } from "../parts/logos.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { SearchBox } from "../parts/searchbox.tsx";
 import { roomsLink } from "../search.ts";
@@ -38,6 +39,8 @@ export function Home() {
           </div>
         )}
       </div>
+
+      <Logos />
 
       <section class="wrap block">
         {start.types.length > 0 && (
@@ -110,6 +113,8 @@ export function Home() {
         </section>
       )}
 
+      <Sign />
+
       <section class="band">
         <div class="wrap">
           <div>
@@ -122,6 +127,27 @@ export function Home() {
         </div>
       </section>
     </main>
+  );
+}
+
+// Whose house it is, and what stands behind it.
+function Sign() {
+  const { name, fullName = name, since, site } = useSite().start.house;
+  const facts = [...(since ? [[home.since, String(since)]] : []), ...(site.numbers ?? [])];
+  if (facts.length === 0) return null;
+  return (
+    <section class="sign">
+      <Flag />
+      <h2>{fullName}</h2>
+      <dl>
+        {facts.map(([what, number]) => (
+          <div key={what}>
+            <dt>{what}</dt>
+            <dd>{number}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 

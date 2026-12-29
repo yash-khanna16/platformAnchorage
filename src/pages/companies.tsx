@@ -4,6 +4,7 @@ import { checkName, checkSomething, clean, fullPhone } from "../check.ts";
 import { forget } from "../memory.ts";
 import { Empty, Send } from "../parts/bits.tsx";
 import { Failed, Field, Input, useForm, useOnce } from "../parts/form.tsx";
+import { Logos } from "../parts/logos.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { greeted } from "../say.ts";
 import { useSite } from "../site.ts";
@@ -92,6 +93,7 @@ export function Companies() {
           </div>
         )}
       </div>
+      <Logos />
     </main>
   );
 }

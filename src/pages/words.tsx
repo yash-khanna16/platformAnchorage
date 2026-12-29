@@ -73,7 +73,7 @@ export function Terms() {
 }
 
 export function Contact() {
-  const { name, address, phone, email, company, site } = useSite().start.house;
+  const { name, fullName = name, address, phone, email, company, site } = useSite().start.house;
   const { contact } = texts;
   return (
     <Page title={contact.title}>
@@ -81,7 +81,7 @@ export function Contact() {
         <div>
           <dt>{contact.address}</dt>
           <dd>
-            {name}
+            {fullName}
             <br />
             <Parts text={address} />
           </dd>

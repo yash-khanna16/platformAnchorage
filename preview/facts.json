@@ -1,7 +1,9 @@
 {
  "open": true,
  "house": {
-  "name": "Captain Vishal Khanna’s Anchorage",
+  "name": "CVK Anchorage",
+  "since": 2019,
+  "fullName": "Captain Vishal Khanna’s Anchorage",
   "phone": "+91 8287340468",
   "address": "A-21 Shanti Kunj Extension, Church Road, Vasant Kunj, New Delhi 110070",
   "website": "https://platformanchorage.com",
@@ -63,7 +65,7 @@
     "The guest who books is at least 18.",
     "No alcohol and no pets. Smoking only outdoors."
    ],
-   "title": "Captain Vishal Khanna’s Anchorage, guest house in Vasant Kunj, Delhi",
+   "title": "CVK Anchorage, guest house in Vasant Kunj, Delhi",
    "where": {
     "alt": "Trees beside a balcony",
     "map": "https://www.google.com/maps/search/?api=1&query=Captain+Vishal+Khanna%27s+Anchorage%2C+A-21+Shanti+Kunj+Extension%2C+Church+Road%2C+Vasant+Kunj%2C+New+Delhi+110070",
@@ -80,6 +82,16 @@
     "photo": "standard-3"
    },
    "headline": "Drop anchor in Delhi.",
+   "numbers": [
+    [
+     "Stays in 2026",
+     "5,000+"
+    ],
+    [
+     "Companies",
+     "30+"
+    ]
+   ],
    "software": true,
    "companies": {
     "alt": "The dining hall",

@@ -1,0 +1,94 @@
+[
+ {
+  "name": "Blue Kite Lines",
+  "logo": {
+   "file": "blue-kite-lines.webp",
+   "width": 480,
+   "height": 83
+  }
+ },
+ {
+  "name": "Copper Bell",
+  "logo": {
+   "file": "copper-bell.webp",
+   "width": 160,
+   "height": 160
+  }
+ },
+ {
+  "name": "Dune Shipping",
+  "logo": {
+   "file": "dune-shipping.webp",
+   "width": 398,
+   "height": 160
+  }
+ },
+ {
+  "name": "Ember Steel",
+  "logo": {
+   "file": "ember-steel.webp",
+   "width": 480,
+   "height": 99
+  }
+ },
+ {
+  "name": "Fern Marine",
+  "logo": {
+   "file": "fern-marine.webp",
+   "width": 480,
+   "height": 108
+  }
+ },
+ {
+  "name": "Gullwing",
+  "logo": {
+   "file": "gullwing.webp",
+   "width": 480,
+   "height": 35
+  }
+ },
+ {
+  "name": "Half Moon Crew",
+  "logo": {
+   "file": "half-moon-crew.webp",
+   "width": 204,
+   "height": 160
+  }
+ },
+ {
+  "name": "Indigo Tankers",
+  "logo": {
+   "file": "indigo-tankers.webp",
+   "width": 480,
+   "height": 150
+  }
+ },
+ {
+  "name": "Juniper Power",
+  "logo": null
+ },
+ {
+  "name": "Kestrel Offshore",
+  "logo": {
+   "file": "kestrel-offshore.webp",
+   "width": 480,
+   "height": 153
+  }
+ },
+ {
+  "name": "Lantern Maritime",
+  "logo": {
+   "file": "lantern-maritime.webp",
+   "width": 126,
+   "height": 160
+  }
+ },
+ {
+  "name": "Mango Cargo",
+  "logo": {
+   "file": "mango-cargo.webp",
+   "width": 437,
+   "height": 160
+  }
+ }
+]

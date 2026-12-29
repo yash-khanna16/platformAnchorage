@@ -14,7 +14,7 @@ const { software: say } = texts;
 
 export const SoftwareTop = () => (
   <header class="top over ware">
-    <a class="brand" href="/software" aria-label={texts.menu.toStart(say.name)}>
+    <a class="brand" href="/software">
       <Flag />
       <span class="word">{say.name}</span>
     </a>

@@ -2,8 +2,10 @@
 // real server (service/website in the server's repository), but nothing is booked and nothing is sent.
 import { api as real, newId, Trouble } from "../src/api.ts";
 import { addDays, nightsBetween } from "../src/say.ts";
-import type { Booking, Found, Offer, Plan, Quote, RoomType, Search, Start } from "../src/types.ts";
+import type { Booking, Company, Found, Offer, Plan, Quote, RoomType, Search, Start } from "../src/types.ts";
 import facts from "./facts.json";
+
+declare const COMPANIES: Company[]; // build.mjs puts them in
 
 export { newId, Trouble };
 export type { NewBooking, NewRequest } from "../src/api.ts";
@@ -72,6 +74,7 @@ function nearest(stay: Search): Found["near"] {
 
 export const start: Start = {
   ...(facts as unknown as Start),
+  companies: COMPANIES,
   today,
   first: today,
   last,

@@ -33,11 +33,14 @@ function useLinks() {
 }
 
 const Brand = () => {
-  const { name } = useSite().start.house;
+  const { name, since } = useSite().start.house;
   return (
-    <a class="brand" href="/" aria-label={menu.toStart(name)}>
+    <a class="brand" href="/">
       <Flag />
-      <span class="word">{name}</span>
+      <span class="word">
+        {name}
+        {since && <small>{menu.since(since)}</small>}
+      </span>
     </a>
   );
 };
@@ -93,14 +96,17 @@ export function Menu() {
 
 // `short`: not on the phone, where the button to book already stands at the end of the page.
 export function Foot({ short }: { short?: boolean }) {
-  const { name, address } = useSite().start.house;
+  const { name, since, address } = useSite().start.house;
   const links = useLinks();
   const all = [links.rooms, links.booking, links.companies, links.contact, links.houseRules, links.cancellation, links.terms, links.privacy, links.software, links.staff];
   return (
     <footer class={short ? "foot only-wide" : "foot"}>
       <div class="wrap">
         <div>
-          <span class="word">{name}</span>
+          <span class="word">
+            {name}
+            {since && <small>{menu.since(since)}</small>}
+          </span>
           <p>
             <Parts text={address} />
           </p>

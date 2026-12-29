@@ -77,6 +77,20 @@ async function readStart(): Promise<Start | null> {
   return start?.value ?? null;
 }
 
+// The logos of the companies. A changed one has a new address, so each is asked for only once.
+const logos = new Map<string, File>();
+async function readLogo(name: string): Promise<File | null> {
+  const start = await readStart();
+  if (!start?.companies?.some(({ logo }) => logo?.file === name)) return null;
+  if (!logos.has(name)) {
+    const response = await fetch(`${API}/api/brand/logo/${name}`, { signal: AbortSignal.timeout(10_000) });
+    const type = response.headers.get("content-type") ?? "";
+    if (!response.ok || !/^image\/(png|webp|jpeg)$/.test(type)) return null;
+    logos.set(name, { body: Buffer.from(await response.arrayBuffer()), type, forever: true });
+  }
+  return logos.get(name) as File;
+}
+
 // The free rooms for a link that was sent to somebody. If that takes too long, the browser asks again.
 async function readRooms(query: string, start: Start): Promise<Given["found"]> {
   const { search } = fromQuery(query, start);
@@ -102,6 +116,8 @@ function draw(given: Given, isPage: boolean): string {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
     name: house.name,
+    alternateName: house.fullName === house.name ? undefined : house.fullName,
+    foundingDate: house.since && String(house.since),
     description: house.site.about,
     url: house.website,
     telephone: house.phone,
@@ -178,6 +194,16 @@ function send(request: IncomingMessage, response: ServerResponse, status: number
 
 const sendText = (request: IncomingMessage, response: ServerResponse, status: number, type: string, body: string) =>
   send(request, response, status, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-cache", ...SAFE }, body);
+
+const sendFile = (request: IncomingMessage, response: ServerResponse, file: File) =>
+  send(
+    request,
+    response,
+    200,
+    { "content-type": file.type, "cache-control": file.forever ? "public, max-age=31536000, immutable" : "public, max-age=86400", "x-content-type-options": "nosniff" },
+    file.body,
+    file
+  );
 
 async function readBody(request: IncomingMessage, most: number): Promise<Buffer<ArrayBuffer> | null> {
   const parts: Buffer[] = [];
@@ -283,9 +309,13 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
   }
   // A page that was sent just before a release asks for the script of the version before.
   const file = files.get(pathname) ?? (/^\/_site\/client-\w+\.js$/.test(pathname) ? { ...(files.get(script) as File), forever: false } : undefined);
-  if (file) {
-    const cache = file.forever ? "public, max-age=31536000, immutable" : "public, max-age=86400";
-    return send(request, response, 200, { "content-type": file.type, "cache-control": cache, "x-content-type-options": "nosniff" }, file.body, file);
+  if (file) return sendFile(request, response, file);
+
+  if (pathname.startsWith("/logos/")) {
+    const logo = await readLogo(pathname.slice(7)).catch((error) => console.error(new Date().toISOString(), "No logo from the server:", error.message));
+    if (logo) return sendFile(request, response, logo);
+    response.writeHead(404, { "cache-control": "no-store" }).end(); // the page shows the name instead
+    return;
   }
 
   const start = await readStart();

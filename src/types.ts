@@ -9,6 +9,8 @@ export type RoomType = { id: string; name: string; facts: string; takes: number;
 
 export type House = {
   name: string;
+  since?: number; // the year it began
+  fullName?: string; // as on the map
   phone: string;
   email?: string;
   address: string;
@@ -26,14 +28,19 @@ export type House = {
     meals?: PhotoOf & { title: string; times: [meal: string, time: string][] };
     where?: PhotoOf & { near: [place: string, distance: string][]; map: string };
     companies?: PhotoOf;
+    numbers?: [what: string, number: string][];
     rules: string[];
     software?: boolean;
   };
 };
 
+// A company whose people stay here. Without a logo its name is shown.
+export type Company = { name: string; logo: { file: string; width: number; height: number } | null };
+
 export type Start = {
   open: boolean;
   house: House;
+  companies?: Company[];
   arrivals: { id: string; text: string }[];
   limits: { rooms: number; nights: number; daysAhead: number; openBookings: number };
   today: string;
