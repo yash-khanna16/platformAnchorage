@@ -1,10 +1,12 @@
 import React from "react";
 import Navbar from "../Navbar";
+import { MealNewsProvider } from "@/app/components/meals/MealNewsProvider";
 import { LiveOrdersProvider } from "@/app/components/orders/LiveOrdersProvider";
 import LinkTrouble from "@/app/components/orders/LinkTrouble";
 import { OpeningProvider } from "@/app/components/Opening";
 import OrderAlerts from "@/app/components/orders/OrderAlerts";
 import AccessWatcher from "@/app/components/staff/AccessWatcher";
+import StaffSnow from "@/app/snow/StaffSnow";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -18,8 +20,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {children}
           </div>
         </section>
+        <StaffSnow spacer />
+        <MealNewsProvider>
+          <OrderAlerts />
+        </MealNewsProvider>
       </OpeningProvider>
-      <OrderAlerts />
     </LiveOrdersProvider>
   );
 }

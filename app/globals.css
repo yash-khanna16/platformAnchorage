@@ -32,7 +32,6 @@
 :root:not([data-access~="menu"]) [data-needs="menu"],
 :root:not([data-access~="reports"]) [data-needs="reports"],
 :root:not([data-access~="delete"]) [data-needs="delete"],
-:root:not([data-access~="full"]) [data-needs="full"],
 :root:not([data-access~="staff"]) [data-needs="staff"] {
   display: none;
 }
@@ -98,4 +97,10 @@
   from {
     opacity: 0;
   }
+}
+
+/* A row that moves by comes and goes softly at its ends. */
+.soft-edges {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
 }

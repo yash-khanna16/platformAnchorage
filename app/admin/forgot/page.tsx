@@ -23,6 +23,7 @@ export default function Forgot() {
     if (!email.trim()) return setWrong("Enter an email address.");
     setBusy(true);
     const answer = await sendForgottenLink(email).catch(() => ({ ok: false as const, reason: "offline" as const, message: "" }));
+    if (!answer) return window.location.assign("/admin/login"); // the app went back to the version before, without this page
     setBusy(false);
     if (answer.ok) setSent(true);
     else if (answer.reason === "wrong") setWrong(answer.message ?? "");

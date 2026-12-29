@@ -3,6 +3,16 @@
 import loadConfig from "@/config/config";
 import fetch, { isLeaving } from "@/app/lib/staff/fetchAsStaff"; // not the plain one: it takes care of the login
 import { passwordHeaders } from "@/app/lib/staff/session";
+import { signIn } from "./staff";
+
+// For login pages that were open when the staff logins went live, see setAuthAdmin in cookie.ts. Such
+// a page only looks whether there is a token. The real one stays on this side.
+export async function loginAdmin(email: string, password: string) {
+  const answer = await signIn(email, password);
+  if (answer.ok) return { token: "kept" };
+  if (answer.reason === "wait") return { message: "Too many wrong tries. Please wait 15 minutes." };
+  return { message: answer.reason === "wrong" ? "Wrong email or password" : "No connection. Please try again." };
+}
 
 export async function searchAllGuests(token: string) {
   try {
@@ -1033,6 +1043,7 @@ export async function deleteMovementByMovementId(
     throw error;
   }
 }
+// This and updateMeals are only for a Manage Meals page from before the daily list, see actions/meals.ts.
 export async function fetchMealsByDate(token: string, date: string) {
   try {
     const secret = await loadConfig();
@@ -1589,6 +1600,7 @@ export type OrderingSettings = {
   kitchen: OrderingHours;
   buffets: (OrderingHours & { name: string; days: string })[];
   during_buffets: boolean;
+  snow?: boolean; // missing on a server from before 30 December 2026
 };
 
 export async function fetchOrderingSettings(token: string) {

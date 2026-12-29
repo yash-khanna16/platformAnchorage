@@ -1,9 +1,17 @@
 import { Chip } from "@mui/joy";
 import React from "react";
-import type { Person } from "@/app/actions/staff";
 import { TICKS } from "@/app/lib/staff/access";
+import { Anyone, isCaretaker } from "./person";
 
-export default function Access({ person: { access } }: { person: Person }) {
+export default function Access({ person }: { person: Anyone }) {
+  if (isCaretaker(person)) {
+    return (
+      <Chip variant="outlined" color="neutral">
+        Today&apos;s meal list
+      </Chip>
+    );
+  }
+  const { access } = person;
   return (
     <div className="flex flex-wrap gap-1.5">
       {access.includes("full") && (

@@ -54,6 +54,7 @@ export const own = {
     "tint-breakfast": ["#cfebff", "#133049"],
     "tint-profit": ["#c8ffd8", "#14351f"],
     "tint-app": ["#ffc8bc", "#43201c"],
+    "tint-new": ["#fdf0e1", "#33250f"], // a meal somebody has to decide about
     "tint-timeline": ["#ddddf8", "#2a2450"],
     "coupon-flat": ["#f5f3ff", "#2a2147"],
     "coupon-percent": ["#f0f9ff", "#102c42"],

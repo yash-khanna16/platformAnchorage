@@ -54,11 +54,9 @@ export async function askWho(token: string | undefined): Promise<Answer> {
   }
 }
 
-// The server from before December 2026 only knows superadmins and others. Everything is as it was
-// then, so either side can go back without the other.
+// The server from before December 2026 knows no permissions. Then everything is open, only Manage
+// Staff doesn't exist, so either side can go back without the other.
 async function askOldServer(token: string): Promise<Answer> {
-  const login = await validate(token);
-  if (!login) return { state: "out" };
-  const full = openWith(["full"]).filter((need) => need !== "staff");
-  return { state: "in", open: login.role === "superadmin" ? full : full.filter((need) => need !== "full") };
+  if (!(await validate(token))) return { state: "out" };
+  return { state: "in", open: openWith(["full"]).filter((need) => need !== "staff") };
 }

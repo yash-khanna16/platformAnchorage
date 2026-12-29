@@ -4,6 +4,10 @@ import { usePathname } from "next/navigation";
 import { Close, Info, VolumeOff, WarningRounded } from "@mui/icons-material";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, Modal, ModalClose, ModalDialog, Snackbar } from "@mui/joy";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import MealQuestion from "@/app/components/meals/MealQuestion";
+import MealReminder from "@/app/components/meals/MealReminder";
+import { useMealNews } from "@/app/components/meals/MealNewsProvider";
+import { mealName } from "@/app/lib/meals";
 import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules";
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
 import { DelayForm, ReasonForm } from "./OrderForms";
@@ -21,9 +25,10 @@ const ASK_ABOUT_LATE_FOR = 24 * 60 * 60 * 1000;
 const IGNORE_CLICKS_FOR = 700;
 
 // Pops up on every staff page for a new order, and again when an accepted order should
-// have been delivered.
+// have been delivered. A guest who stands at the buffet and is not on the list comes first.
 export default function OrderAlerts() {
-  const { orders, changedHere } = useLiveOrders();
+  const { orders, loaded, changedHere } = useLiveOrders();
+  const { requests } = useMealNews();
   const time = useServerTime();
   const page = usePathname();
   const [hiddenUntil, setHiddenUntil] = useState<Record<string, number>>({});
@@ -35,10 +40,11 @@ export default function OrderAlerts() {
   const late = orders.filter((order) => stageOf(order, time) === "late" && time < dueAt(order) + ASK_ABOUT_LATE_FOR);
   const isShown = (order: OrderType) => (hiddenUntil[order.order_id] ?? 0) <= time;
   const queue = [...waiting, ...late].filter(isShown);
-  const soundNeedsClick = useNewOrderSound(waiting.filter(isShown));
+  const soundNeedsClick = useNewOrderSound([...waiting.filter(isShown).map((one) => one.order_id), ...requests.map((one) => one.id)]);
   // Stay with an order while someone is typing about it. Otherwise new orders come first.
   const order = queue.find((one) => one.order_id === formOpenFor) ?? queue[0];
   const stage = order && stageOf(order, time);
+  const question = formOpenFor ? undefined : requests[0]; // one window at a time
 
   const say = (text: string) => {
     setFormOpenFor(null);
@@ -47,29 +53,32 @@ export default function OrderAlerts() {
   };
 
   // The name of the browser tab, for when the front desk is looking at another tab.
+  const title = requests[0] ? `Not on the ${mealName[requests[0].meal]} List` : waiting.length > 0 ? `(${waiting.length}) New Order` : "";
   useEffect(() => {
-    if (waiting.length === 0) return;
+    if (!title) return;
     const usual = document.title;
-    document.title = `(${waiting.length}) New Order`;
+    document.title = title;
     return () => {
       document.title = usual;
     };
-  }, [waiting.length, page]);
+  }, [title, page]);
 
   // When a colleague deals with a new order on another screen, say so as the popup closes.
   const shownBefore = useRef<{ id: string; stage: string } | null>(null);
   useEffect(() => {
     const before = shownBefore.current;
     shownBefore.current = order ? { id: order.order_id, stage: stageOf(order, time) } : null;
+    if (!loaded) return; // signed out, or no access to the orders any more: the order itself still waits
     if (before?.stage !== "waiting" || changedHere(before.id)) return;
     const now = orders.find((one) => one.order_id === before.id);
     if (now && stageOf(now, time) === "waiting") return;
     say(`Order ${before.id} ${now ? "accepted" : "closed"}`);
-  }, [order, orders, time, changedHere]);
+  }, [order, orders, loaded, time, changedHere]);
 
   return (
     <>
-      {order && (
+      {question && <MealQuestion key={question.id} question={question} />}
+      {order && !question && (
         <Modal
           open
           onClose={(_, reason) => {
@@ -103,6 +112,7 @@ export default function OrderAlerts() {
       <Snackbar open={soundNeedsClick} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
         <VolumeOff /> Click anywhere to turn on the order sound
       </Snackbar>
+      {!soundNeedsClick && <MealReminder />}
     </>
   );
 }

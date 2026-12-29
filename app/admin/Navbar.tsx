@@ -22,7 +22,7 @@ import {
   couponIcon,
   clockIcon,
 } from "../../assets/icons";
-import { signOut } from "../actions/staff";
+import { deleteAuthAdmin } from "../actions/cookie";
 import { PAGES, Route } from "../lib/staff/access";
 import { stopAsking } from "../lib/staff/useAccess";
 import Logo from "../components/Logo";
@@ -71,7 +71,7 @@ function Navbar() {
     setLogoutFailed(false);
     stopAsking();
     try {
-      await signOut();
+      await deleteAuthAdmin();
       // A full page load, so that nothing of this person stays in the browser's memory.
       window.location.assign("/admin/login");
     } catch {
@@ -94,7 +94,7 @@ function Navbar() {
   };
 
   return (
-    <div className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
+    <div data-snow-low="12" className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
       <div className="flex items-center font-medium text-xl max-lg:w-full">
         <Logo className="h-10" />
         <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>

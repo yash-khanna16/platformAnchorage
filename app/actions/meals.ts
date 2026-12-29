@@ -1,7 +1,32 @@
 "use server";
 
+// Only for a Manage Meals page that somebody opened before the daily list went live: it goes on
+// saving the old way until it is loaded again. Can go some weeks after that release.
 import { fetchMealsByDate, updateMeals } from "@/app/actions/api";
-import { mealFields, withChanges, type MealChange, type MealRow } from "@/app/lib/meals";
+
+const mealFields = [
+  "breakfast_veg",
+  "breakfast_nonveg",
+  "lunch_veg",
+  "lunch_nonveg",
+  "dinner_veg",
+  "dinner_nonveg",
+] as const;
+type MealField = (typeof mealFields)[number];
+type MealRow = { booking_id: string } & Record<MealField, number>;
+// One press on + or - (add), or one typed count (set)
+type MealChange = { booking_id: string; day: string; field: MealField } & ({ add: number } | { set: number });
+
+const withChanges = (row: MealRow, changes: MealChange[]): MealRow =>
+  changes
+    .filter((change) => change.booking_id === row.booking_id)
+    .reduce(
+      (result, change) => ({
+        ...result,
+        [change.field]: "set" in change ? change.set : Math.max(result[change.field] + change.add, 0),
+      }),
+      row
+    );
 
 function countsOf(row: MealRow): MealRow {
   const counts = { booking_id: row.booking_id } as MealRow;
