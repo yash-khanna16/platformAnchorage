@@ -15,5 +15,5 @@ export function lastSeen({ you, last_seen, invited_at }: Person): { text: string
   if (invited_at) return { text: last_seen ? "New link sent" : `Invited ${dayOf(invited_at).replace(/^[TY]/, (letter) => letter.toLowerCase())}`, waiting: true };
   if (!last_seen) return { text: "Not seen yet", waiting: true };
   const day = dayOf(last_seen);
-  return { text: day === "Today" ? `Today, ${dayjs(last_seen).format("h:mm a")}` : day };
+  return { text: day === "Today" ? `Today, ${dayjs(last_seen).format("h:mm\u00a0a")}` : day };
 }
