@@ -23,7 +23,8 @@ type Props = { title: string; onSubmit?: () => void; brand?: Brand | null; child
 const FORM = "flex flex-col items-stretch space-y-7 md:space-y-8";
 const PAGE = "flex justify-center items-center min-h-[100vh] max-[450px]:min-h-[100dvh]";
 const CARD =
-  "bg-white rounded-3xl shadow-xl border shadow-slate-400 dark:shadow-black max-[450px]:rounded-none max-[450px]:border-0 max-[450px]:w-full max-[450px]:min-h-[100dvh] w-[470px] max-w-full";
+  // On a phone the card is the page. Its "shadow" carries its colour on behind the buttons of an iPhone's Safari.
+  "bg-white rounded-3xl shadow-xl border shadow-slate-400 dark:shadow-black max-[450px]:rounded-none max-[450px]:border-0 max-[450px]:w-full max-[450px]:min-h-[100dvh] max-[450px]:[box-shadow:0_98px_rgb(var(--bg-white))] w-[470px] max-w-full";
 
 // The white card of the login page and the pages around it. With `brand` it also says whose house
 // this is and who stays here: beside the form on a computer, around it on a phone.
