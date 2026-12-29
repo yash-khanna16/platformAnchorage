@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Chart from "chart.js/auto";
 import { CategoryScale } from "chart.js";
 import LineChart from "./LineChart";
-import PieChart from "./PieChart";
+import CompanyChart, { Company } from "./CompanyChart";
 import {
   fetchRoomData,
   fetchMeals,
@@ -51,7 +51,7 @@ function groupByDate(entries: { date: string; data: string }[]): GraphData[] {
 }
 
 function Analytics() {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [token, setToken] = useState("");
   const [bookings, setBookings] = useState(0.0);
   const [prevBookings, setPrevBookings] = useState(0.0);
@@ -67,7 +67,8 @@ function Analytics() {
   const [breakfastData, setBreakfastData] = useState<GraphData[]>([]);
   const [profitData, setProfitData] = useState<GraphData[]>([]);
   const [totalProfit, setTotalProfit] = useState(0);
-  const [companyData, setCompanyData] = useState([]);
+  // null when the companies could not be loaded
+  const [companyData, setCompanyData] = useState<Company[] | null>([]);
   // const [loading, setLoading] = useState(false);
   const [selectedOption, setSelectedOption] = useState<"quarter" | "year" | "month" | null>(
     "month"
@@ -285,9 +286,11 @@ function Analytics() {
         setProfitData(groupByDate(transformedProfit));
       }
 
-      setCompanyData(company);
+      // Without nights, the server is still the version from before this chart.
+      setCompanyData(Array.isArray(company) && company.every((row) => "nights" in row) ? company : null);
       setLoading(false);
     } catch (error) {
+      if (requestIdRef.current === myRequestId) setCompanyData(null);
       setLoading(false);
       console.error(error);
     }
@@ -541,8 +544,9 @@ function Analytics() {
             </div>
           )}
           {!loading && (
-            <div className="p-5 shadow-md w-full  h-[45vh]  border rounded-xl max-lg:p-0">
-              <PieChart
+            <div className="p-5 shadow-md w-full xl:h-[45vh] border rounded-xl max-lg:p-4">
+              <CompanyChart
+                graphType={selectedOption}
                 chartData={companyData}
                 title={`Company Wise Booking Per ${selectedOption}`}
               />
