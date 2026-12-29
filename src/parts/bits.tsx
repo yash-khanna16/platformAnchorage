@@ -26,7 +26,7 @@ export const Parts = ({ text }: { text: string }) => (
 export function Call({ class: kind = "link", icon = 18, children }: { class?: string; icon?: number; children?: ComponentChildren }) {
   const { phone } = useSite().start.house;
   return (
-    <a class={kind} href={phoneLink(phone)}>
+    <a class={kind || undefined} href={phoneLink(phone)}>
       <Icon name="phone" size={icon} />
       {children ?? phoneText(phone)}
     </a>
@@ -48,10 +48,11 @@ export const Note = ({ title, children, calm, icon = "warning", acts }: NoteProp
   </div>
 );
 
-// A button that sends something.
-type SendProps = { busy: boolean; busyText: string; children: ComponentChildren; class?: string };
-export const Send = ({ busy, busyText, children, class: kind = "btn" }: SendProps) => (
-  <button class={busy ? `${kind} busy` : kind} type="submit" aria-disabled={busy}>
+// A button that sends something. Before the page is ready it does nothing: the browser alone would put
+// what is typed into the address.
+type SendProps = { busy: boolean; busyText: string; children: ComponentChildren };
+export const Send = ({ busy, busyText, children }: SendProps) => (
+  <button class={busy ? "btn busy" : "btn"} type={useSite().ready ? "submit" : "button"} aria-disabled={busy}>
     {busy && <span class="spin" aria-hidden="true" />}
     {busy ? busyText : children}
   </button>

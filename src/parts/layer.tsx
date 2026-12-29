@@ -1,6 +1,6 @@
 // What opens over a page. The page behind it can't be reached until it is closed.
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { closeLayer, openLayer } from "../router.ts";
 import { texts } from "../texts.ts";
 
@@ -11,11 +11,17 @@ export function open(layer: string): void {
   openLayer(layer);
 }
 
+// Whoever uses the keyboard goes on where they were.
+export function focusOpener(): void {
+  if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+  opener = null;
+}
+
 type Props = { label: string; kind?: string; children: ComponentChildren };
 
 export function Layer({ label, kind, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const page = document.documentElement;
     // Without the page's scroll bar everything would move a little to the right.
     page.style.setProperty("--bar", `${innerWidth - page.clientWidth}px`);
@@ -26,8 +32,6 @@ export function Layer({ label, kind, children }: Props) {
     return () => {
       removeEventListener("keydown", key);
       page.classList.remove("held");
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
-      opener = null;
     };
   }, []);
   return (

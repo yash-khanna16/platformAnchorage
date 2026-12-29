@@ -3,7 +3,7 @@ import { api, newId, Trouble } from "../api.ts";
 import { checkEmail, checkGstin, checkName, checkSomething, clean, cleanGstin, COUNTRIES, fullPhone } from "../check.ts";
 import { forget, recall, remember } from "../memory.ts";
 import { Broken, Call, Note, Send, Waiting } from "../parts/bits.tsx";
-import { Failed, Field, Input, Select, useForm } from "../parts/form.tsx";
+import { Failed, Field, Input, Select, useForm, useOnce } from "../parts/form.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { go } from "../router.ts";
@@ -64,7 +64,7 @@ type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number
 function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: Offer }) {
   const { start, place, found, setBooking, setDraft } = useSite();
   const [quote, setQuote] = useState(offer.rates[plan] as Quote);
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useOnce();
   const [problem, setProblem] = useState<Problem | null>(null);
   const below = useRef<HTMLDivElement>(null);
   const form = useForm("details", EMPTY, {
@@ -84,12 +84,10 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
     else if (problem) below.current?.scrollIntoView({ block: "center" });
   }, [problem]);
 
-  const send = async (event?: Event) => {
-    event?.preventDefault();
-    if (busy) return;
+  const arrivals = arrivalsFor(search, start);
+  const book = async () => {
     const typed = form.passes();
     if (!typed) return;
-    setBusy(true);
     setProblem(null);
     try {
       const { from, to, guests } = search;
@@ -102,15 +100,15 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         name: clean(typed.name),
         phone: fullPhone(typed.country, typed.phone).phone,
         email: typed.email.trim(),
-        arrival: typed.arrival,
+        arrival: arrivals.some(({ id }) => id === typed.arrival) ? typed.arrival : "",
         company,
         gstin: company && cleanGstin(typed.gstin),
         expect: quote.total,
       });
+      found.clear();
       if (answer.ok) {
         const { booking } = answer;
         forget("attempt");
-        found.clear();
         setDraft(NOTHING);
         setBooking(booking, true);
         // Also if the guest has gone back meanwhile: the room is booked, and they have to know.
@@ -121,15 +119,18 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         setProblem({ reason: "price", before: quote.total });
         setQuote(answer.quote);
       } else if (answer.reason === "taken") {
-        found.clear();
         const now = await api.rooms(search).catch(() => null);
+        if (now) found.set(toQuery(search), { found: now, at: Date.now() });
         setProblem({ reason: "taken", other: now?.offers.find((one) => one.id !== offer.id && isFree(one) && one.rates[plan]) });
       } else if (answer.reason === "limit" || answer.reason === "closed") setProblem({ reason: answer.reason });
       else setProblem({ reason: "wait", minutes: answer.minutes });
     } catch (error) {
       setProblem({ reason: "trouble", trouble: error instanceof Trouble ? error : new Trouble("down") });
     }
-    setBusy(false);
+  };
+  const send = (event?: Event) => {
+    event?.preventDefault();
+    once(book);
   };
 
   const list = `/rooms${toQuery(search)}`;
@@ -164,7 +165,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
           <Field id="email" label={say.email} wrong={form.wrong("email")}>
             <Input form={form} id="email" type="email" inputMode="email" autocomplete="email" maxLength={120} />
           </Field>
-          <Arrival form={form} search={search} start={start} />
+          <Arrival form={form} search={search} arrivals={arrivals} />
           <label class="tick">
             <input id="invoice" type="checkbox" checked={!!values.invoice} onChange={(event) => form.set({ invoice: event.currentTarget.checked ? "yes" : "" })} />
             {say.invoice}
@@ -256,17 +257,21 @@ function Above({ problem, list, search, plan, quote, most, send }: AboveProps) {
   return <Note title={texts.rooms.off} calm icon="phone" acts={call}>{texts.rooms.offText}</Note>;
 }
 
-type ArrivalProps = { form: ReturnType<typeof useForm<typeof EMPTY>>; search: Search; start: Start };
-
-function Arrival({ form, search, start }: ArrivalProps) {
-  if (search.from < start.today) return null; // at night, for a room right now
-  // Today only what is still to come. India is 5:30 hours ahead of the world's time, all year.
+// Today only the hours that are still to come, and none at night for a room right now. India is 5:30
+// hours ahead of the world's time, all year.
+function arrivalsFor({ from }: Search, { today, arrivals }: Start): Start["arrivals"] {
   const hour = new Date(Date.now() + 330 * 60_000).getUTCHours();
-  const still = start.arrivals.filter(({ id }) => search.from > start.today || Number(id) + 3 > hour);
-  const value = still.some(({ id }) => id === form.values.arrival) ? form.values.arrival : "";
+  return from < today ? [] : arrivals.filter(({ id }) => from > today || Number(id) + 3 > hour);
+}
+
+type ArrivalProps = { form: ReturnType<typeof useForm<typeof EMPTY>>; search: Search; arrivals: Start["arrivals"] };
+
+function Arrival({ form, search, arrivals }: ArrivalProps) {
+  if (arrivals.length === 0) return null;
+  const value = arrivals.some(({ id }) => id === form.values.arrival) ? form.values.arrival : "";
   return (
     <Field id="arrival" label={say.arrival} optional>
-      <Select form={{ ...form, values: { ...form.values, arrival: value } }} id="arrival" options={[["", say.unknown], ...still.map(({ id, text }): [string, string] => [id, text])]} />
+      <Select form={{ ...form, values: { ...form.values, arrival: value } }} id="arrival" options={[["", say.unknown], ...arrivals.map(({ id, text }): [string, string] => [id, text])]} />
       {value === "24" && <p class="small soft below">{say.early(sayDay(addDays(search.from, 1)))}</p>}
     </Field>
   );

@@ -3,7 +3,7 @@ import { api, newId, NewRequest, Trouble } from "../api.ts";
 import { checkName, checkSomething, clean, fullPhone } from "../check.ts";
 import { forget } from "../memory.ts";
 import { Empty, Send } from "../parts/bits.tsx";
-import { Failed, Field, Input, useForm } from "../parts/form.tsx";
+import { Failed, Field, Input, useForm, useOnce } from "../parts/form.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { firstName } from "../say.ts";
 import { useSite } from "../site.ts";
@@ -14,24 +14,20 @@ const { companies: say } = texts;
 // Sends a request once, however often it is tried.
 export function useRequest() {
   const [id, setId] = useState(newId);
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useOnce();
   const [problem, setProblem] = useState<{ minutes?: number; trouble?: Trouble }>({});
-  const send = async (request: Omit<NewRequest, "id">): Promise<boolean> => {
-    if (busy) return false;
-    setBusy(true);
-    setProblem({});
-    try {
-      const answer = await api.request({ ...request, id });
-      setBusy(false);
-      if (answer.ok) setId(newId());
-      else setProblem({ minutes: answer.minutes ?? 60 });
-      return answer.ok;
-    } catch (error) {
-      setBusy(false);
-      setProblem({ trouble: error as Trouble });
-      return false;
-    }
-  };
+  const send = (request: Omit<NewRequest, "id">, sent: () => void) =>
+    once(async () => {
+      setProblem({});
+      try {
+        const answer = await api.request({ ...request, id });
+        if (!answer.ok) return setProblem({ minutes: answer.minutes ?? 60 });
+        setId(newId());
+        sent();
+      } catch (error) {
+        setProblem({ trouble: error as Trouble });
+      }
+    });
   return { busy, problem, send };
 }
 
@@ -44,15 +40,16 @@ export function Companies() {
     { who: "", firm: "", mobile: "", need: "" },
     { who: checkName, firm: checkSomething(texts.wrong.yourCompany), mobile: (value) => fullPhone("+91", value).wrong }
   );
-  const submit = async (event: Event) => {
+  const submit = (event: Event) => {
     event.preventDefault();
     const typed = form.passes();
     if (!typed) return;
     const name = clean(typed.who);
-    if (!(await send({ topic: "company", name, company: clean(typed.firm), phone: fullPhone("+91", typed.mobile).phone, message: typed.need.trim() }))) return;
-    forget("company");
-    scrollTo(0, 0);
-    setThanks(firstName(name));
+    send({ topic: "company", name, company: clean(typed.firm), phone: fullPhone("+91", typed.mobile).phone, message: typed.need.trim() }, () => {
+      forget("company");
+      scrollTo(0, 0);
+      setThanks(firstName(name));
+    });
   };
   if (thanks) {
     return (

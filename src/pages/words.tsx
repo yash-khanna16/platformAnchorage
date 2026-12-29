@@ -2,7 +2,7 @@
 import type { ComponentChildren } from "preact";
 import { Call, Empty, Parts } from "../parts/bits.tsx";
 import { Icon } from "../parts/icon.tsx";
-import { phoneText } from "../say.ts";
+import { phoneLink, phoneText } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
 
@@ -88,7 +88,9 @@ export function Contact() {
         </div>
         <div>
           <dt>{contact.phone}</dt>
-          <dd class="num">{phoneText(phone)}</dd>
+          <dd class="num">
+            <a href={phoneLink(phone)}>{phoneText(phone)}</a>
+          </dd>
         </div>
         {email && (
           <div>

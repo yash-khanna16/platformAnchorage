@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import http, { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants, gzipSync } from "node:zlib";
 import { renderToString } from "preact-render-to-string";
@@ -60,18 +61,18 @@ async function ask(question: string, seconds: number): Promise<any> {
   return response.json();
 }
 
-// The facts and prices for all pages: asked for again after 20 seconds. If the server is away for a
-// moment, the last ones will do.
+// The facts and prices for all pages: asked for again after 20 seconds. If the server is slow or away,
+// the last ones will do. What is really free and what it costs is checked again when booking.
 let start: { value: Start; at: number } | null = null;
 let asking: Promise<void> | null = null;
 
 async function readStart(): Promise<Start | null> {
   if (!start || Date.now() - start.at > 20_000) {
-    asking ??= ask("start", 5)
+    asking ??= ask("start", 10)
       .then((value) => void (start = { value, at: Date.now() }))
       .catch((error) => console.error(new Date().toISOString(), "No facts from the server:", error.message))
       .finally(() => (asking = null));
-    await asking;
+    await (start ? Promise.race([asking, sleep(1000)]) : asking);
   }
   return start?.value ?? null;
 }
@@ -237,7 +238,7 @@ function calendarFile(query: URLSearchParams, { house }: Start): string | null {
     "END:VCALENDAR",
   ];
   // No line may be longer than 75 bytes.
-  const fold = (line: string) => line.replace(/.{24}(?=.)/gu, "$&\r\n ");
+  const fold = (line: string) => (Buffer.byteLength(line) > 75 ? line.replace(/.{24}(?=.)/gu, "$&\r\n ") : line);
   return lines.map(fold).join("\r\n") + "\r\n";
 }
 
@@ -249,7 +250,12 @@ const sitemap = (start: Start) =>
     .join("")}</urlset>\n`;
 
 async function answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
-  const { pathname, search, searchParams } = new URL(request.url ?? "/", "http://website");
+  const address = `http://website${request.url}`;
+  if (!URL.canParse(address)) {
+    response.writeHead(400).end();
+    return;
+  }
+  const { pathname, search, searchParams } = new URL(address);
   if (pathname === "/health") return sendText(request, response, 200, "text/plain", "ok");
   if (pathname.startsWith("/api/site/")) return handOn(request, response, pathname.slice(10), search);
   if (pathname === "/_site/trouble" && request.method === "POST") return noteTrouble(request, response);
@@ -257,7 +263,8 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
     response.writeHead(405, { allow: "GET, HEAD" }).end();
     return;
   }
-  const file = files.get(pathname);
+  // A page that was sent just before a release asks for the script of the version before.
+  const file = files.get(pathname) ?? (/^\/_site\/client-\w+\.js$/.test(pathname) ? { ...(files.get(script) as File), forever: false } : undefined);
   if (file) {
     const cache = file.forever ? "public, max-age=31536000, immutable" : "public, max-age=86400";
     return send(request, response, 200, { "content-type": file.type, "cache-control": cache, "x-content-type-options": "nosniff" }, file.body, file);

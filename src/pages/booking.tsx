@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { api, Trouble } from "../api.ts";
 import { checkCode, cleanCode } from "../check.ts";
 import { Broken, Call, Note, Send, Waiting } from "../parts/bits.tsx";
-import { Failed, Field, Input, useForm } from "../parts/form.tsx";
+import { Failed, Field, Input, useForm, useOnce } from "../parts/form.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Layer, open } from "../parts/layer.tsx";
 import { Photo } from "../parts/photo.tsx";
@@ -69,31 +69,30 @@ const Loading = () => (
 
 function Find({ cut }: { cut: boolean }) {
   const { setBooking } = useSite();
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useOnce();
   const [problem, setProblem] = useState<{ lost?: boolean; minutes?: number; trouble?: Trouble } | null>(null);
   const form = useForm(
     "find",
     { code: "", mobile: "" },
     { code: checkCode, mobile: (value) => (value.replace(/\D/g, "").length < 6 ? texts.wrong.phone : "") }
   );
-  const send = async (event: Event) => {
-    event.preventDefault();
-    if (busy) return;
+  const find = async () => {
     const typed = form.passes();
     if (!typed) return;
-    setBusy(true);
     setProblem(null);
     try {
       const answer = await api.find(cleanCode(typed.code), typed.mobile);
       if (answer.ok) {
         setBooking(answer.booking);
-        return go(`/booking#${answer.booking.code}.${answer.booking.key}`, { replace: true });
-      }
-      setProblem(answer.reason === "wait" ? { minutes: answer.minutes } : { lost: true });
+        go(`/booking#${answer.booking.code}.${answer.booking.key}`, { replace: true });
+      } else setProblem(answer.reason === "wait" ? { minutes: answer.minutes } : { lost: true });
     } catch (error) {
       setProblem({ trouble: error as Trouble });
     }
-    setBusy(false);
+  };
+  const send = (event: Event) => {
+    event.preventDefault();
+    once(find);
   };
   return (
     <main class="wrap page">
@@ -198,11 +197,9 @@ function Ticket({ booking }: { booking: Booking }) {
 
 export function Cancel({ booking }: { booking: Booking }) {
   const { setBooking } = useSite();
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useOnce();
   const [failed, setFailed] = useState(false);
   const cancel = async () => {
-    if (busy) return;
-    setBusy(true);
     setFailed(false);
     try {
       const answer = await api.cancel(booking.code, booking.key);
@@ -211,7 +208,6 @@ export function Cancel({ booking }: { booking: Booking }) {
       closeLayer();
       if (now.ok) setBooking(now.booking);
     } catch {
-      setBusy(false);
       setFailed(true);
     }
   };
@@ -226,7 +222,7 @@ export function Cancel({ booking }: { booking: Booking }) {
         </p>
         {failed && <Note title={texts.trouble.down} acts={<Call>{texts.trouble.call}</Call>}>{texts.trouble.downText}</Note>}
         <div class="stack">
-          <button class={busy ? "btn red full busy" : "btn red full"} type="button" onClick={cancel} aria-disabled={busy}>
+          <button class={busy ? "btn red full busy" : "btn red full"} type="button" onClick={() => once(cancel)} aria-disabled={busy}>
             {busy && <span class="spin" aria-hidden="true" />}
             {busy ? say.cancelling : say.cancel}
           </button>
@@ -239,9 +235,10 @@ export function Cancel({ booking }: { booking: Booking }) {
   );
 }
 
-// A file for the calendar of an iPhone, iPad or Mac, Google's calendar for everybody else.
+// A file for the calendar of an iPhone, iPad or Mac, Google's calendar for everybody else. A page that
+// opens inside another app on an iPhone can't pass on a file. It doesn't call itself Safari.
 function calendarLink({ code, from, to }: Booking, { name, address, phone, checkIn, checkOut }: House): string {
-  if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) return `/stay.ics?in=${from}&out=${to}&code=${code}`;
+  if (/(iPhone|iPad|Macintosh).*Safari\//.test(navigator.userAgent)) return `/stay.ics?in=${from}&out=${to}&code=${code}`;
   const day = (value: string) => value.replace(/-/g, "");
   const values = {
     action: "TEMPLATE",

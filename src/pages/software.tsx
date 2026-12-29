@@ -174,13 +174,13 @@ function Demo() {
     { owner: "", place: "", count: "", call: "" },
     { owner: checkName, place: checkSomething(texts.wrong.place), count: checkRooms, call: (value) => fullPhone("+91", value).wrong }
   );
-  const submit = async (event: Event) => {
+  const submit = (event: Event) => {
     event.preventDefault();
     const typed = form.passes();
     if (!typed) return;
     const { phone } = fullPhone("+91", typed.call);
     const name = clean(typed.owner);
-    if (await send({ topic: "software", name, company: clean(typed.place), phone, rooms: typed.count.trim() })) setSent({ name, phone });
+    send({ topic: "software", name, company: clean(typed.place), phone, rooms: typed.count.trim() }, () => setSent({ name, phone }));
   };
   if (sent) {
     return (

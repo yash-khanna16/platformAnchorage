@@ -54,7 +54,7 @@
 .card .what { display: block; margin-top: 4px; }
 .price { font-weight: 600; white-space: nowrap; }
 .price .soft { font-weight: 400; }
-.has { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 16px; margin-top: 44px; padding: 28px 20px; background: var(--marble); border-radius: 4px; }
+.has { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 22px 16px; margin-top: 44px; padding: 28px 20px; background: var(--marble); border-radius: 4px; }
 .has li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
 .has svg { color: var(--brass-dark); }
 .pair { display: grid; gap: 24px; }
@@ -151,6 +151,7 @@
 
 /* The booking */
 .done { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.done h1 { overflow-wrap: inherit; }
 .ticket { margin-top: 26px; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); overflow: hidden; }
 .ticket .in { padding: 22px 20px; }
 .ticket h2 { margin-top: 20px; }
@@ -216,6 +217,8 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
 .read p a { color: var(--navy); font-weight: 500; text-underline-offset: 3px; }
 .facts-list { margin-top: 24px; border-top: 1px solid var(--line); }
 .facts-list div { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.facts-list a { text-decoration: none; }
+.facts-list a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .facts-list dt { font-size: 14px; color: var(--grey); }
 .facts-list dd { margin-top: 2px; font-size: 18px; font-weight: 500; line-height: 1.45; overflow-wrap: anywhere; text-wrap: balance; }
 

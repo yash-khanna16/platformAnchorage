@@ -122,10 +122,12 @@ function whenReady(scroll: () => boolean): void {
 export function restoreScroll(): void {
   const wanted = recall<Marks>("scroll")?.[step.key];
   if (wanted === undefined) return;
+  let times = 0;
   whenReady(() => {
     const most = document.documentElement.scrollHeight - innerHeight;
     scrollTo(0, Math.min(wanted, most));
-    return most >= wanted;
+    times += 1;
+    return most >= wanted && times > 1; // twice: a page that was still gliding moves on once more
   });
 }
 

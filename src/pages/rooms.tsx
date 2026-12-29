@@ -135,10 +135,12 @@ function Offers({ search, found, near }: { search: Search; found: Offer[]; near:
   const { start } = useSite();
   const free = found.filter(isFree);
   if (free.length === 0) {
-    const big = found.every(({ rooms }) => rooms > start.limits.rooms);
+    const dates = sayRange(search.from, search.to);
+    const some = found.some((offer) => offer.free > 0); // but not enough of one kind
+    const title = !some ? say.none(dates) : near.length ? say.few(dates) : say.big(search.guests);
     return (
       <>
-        <Empty heading="h2" title={big ? say.big(search.guests) : say.none(sayRange(search.from, search.to))} text={big ? say.bigText : near.length ? say.near : undefined}>
+        <Empty heading="h2" title={title} text={near.length ? say.near : some ? say.bigText : undefined}>
           {near.length > 0 &&
             near.map((stay) => (
               <a class="chip num" key={stay.from} href={`/rooms${toQuery({ ...search, ...stay })}`}>
@@ -220,7 +222,7 @@ function Shots({ type, first }: { type: RoomType; first: boolean }) {
   const moved = () => film.current && setNr(Math.round(film.current.scrollLeft / film.current.clientWidth));
   return (
     <div class="shots">
-      <div class="film" ref={film} onScroll={moved}>
+      <div class="film" ref={film} onScroll={moved} {...(photos.length > 1 && { tabIndex: 0, role: "group", "aria-label": say.photos(type.name) })}>
         {photos.map((photo, index) => (
           <Photo key={photo} name={photo} alt={say.photo(type.name, index + 1)} sizes="(min-width: 1168px) 475px, (min-width: 760px) 42vw, 100vw" first={first && index === 0} />
         ))}

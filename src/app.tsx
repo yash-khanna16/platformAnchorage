@@ -5,7 +5,7 @@ import { headOf } from "./head.ts";
 import { recall, remember } from "./memory.ts";
 import { Calendar } from "./parts/calendar.tsx";
 import { Foot, Menu, Top } from "./parts/frame.tsx";
-import { open } from "./parts/layer.tsx";
+import { focusOpener, open } from "./parts/layer.tsx";
 import { Book } from "./pages/book.tsx";
 import { Cancel, YourBooking } from "./pages/booking.tsx";
 import { Companies } from "./pages/companies.tsx";
@@ -99,7 +99,7 @@ export function App(given: Given) {
   useLayoutEffect(() => {
     if (!move) return;
     document.title = headOf(place.path, start).title;
-    if (move === "layer") return;
+    if (move === "layer") return place.layer === null ? focusOpener() : undefined;
     if (move !== "first") document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     const samePage = place.path === shown.current;
     shown.current = place.path;

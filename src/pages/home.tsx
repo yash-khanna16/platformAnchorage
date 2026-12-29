@@ -28,7 +28,7 @@ export function Home() {
         {start.open ? (
           <SearchBox button={texts.search.go} />
         ) : (
-          <div class="search phone-only-booking">
+          <div class="search">
             <div class="closed">
               <h2>{texts.rooms.off}</h2>
               <p class="soft">{texts.rooms.offText}</p>

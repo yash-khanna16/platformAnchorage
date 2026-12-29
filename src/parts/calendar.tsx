@@ -14,10 +14,10 @@ export function Calendar({ which, then }: { which: "in" | "out"; then?: string }
   const { start, draft, setDraft } = useSite();
   const [picking, setPicking] = useState<"in" | "out" | "done">(which);
   const { from, to } = draft;
-  // A check-in that is already chosen is on the screen, however far ahead it is.
-  const [shown, setShown] = useState(() => Math.max(2, from ? months(start.today, from) + 2 : 0));
-  const all = months(start.today, start.last) + 1;
   const { full, first, last } = start;
+  // A check-in that is already chosen is on the screen, however far ahead it is.
+  const [shown, setShown] = useState(() => Math.max(2, from ? months(first, from) + 2 : 0));
+  const all = months(first, last) + 1;
   const end = picking === "out" && from ? lastCheckOut(from, start) : null;
 
   const tap = (day: string) => {
@@ -50,7 +50,7 @@ export function Calendar({ which, then }: { which: "in" | "out"; then?: string }
   };
 
   const month = (nr: number) => {
-    const begins = nextMonth(start.today, nr);
+    const begins = nextMonth(first, nr);
     // The weeks of this month that are over would only be in the way.
     const from = nr === 0 && addDays(first, -weekday(first)) > begins ? addDays(first, -weekday(first)) : begins;
     const days = Array.from({ length: nightsBetween(from, nextMonth(begins)) }, (_, index) => addDays(from, index));

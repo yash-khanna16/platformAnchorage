@@ -52,6 +52,24 @@ export function useForm<T extends Record<string, string>>(name: string, empty: T
   };
 }
 
+// One thing at a time, however often somebody taps.
+export function useOnce(): [busy: boolean, once: (work: () => Promise<void>) => Promise<void>] {
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const once = async (work: () => Promise<void>) => {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    try {
+      await work();
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  };
+  return [busy, once];
+}
+
 type FieldProps = { id: string; label: string; wrong?: string; optional?: boolean; children: ComponentChildren };
 export const Field = ({ id, label, wrong, optional, children }: FieldProps) => (
   <div class={wrong ? "field bad" : "field"}>
