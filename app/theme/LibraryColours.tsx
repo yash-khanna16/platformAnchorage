@@ -19,7 +19,13 @@ const material = {
   // Some parts (the search field of "Manage columns") ask the theme how to recognise dark mode.
   getColorSchemeSelector: (scheme: string) => `[data-theme="${scheme}"] &`,
 };
-const joy = { [JOY]: {} };
+const joy = {
+  [JOY]: {
+    // Chrome only takes clicks on a round button inside a circle. With words next to it that becomes a
+    // flat oval, which leaves out the button itself. This input is invisible, so it can be a plain box.
+    components: { JoyRadio: { styleOverrides: { input: { appearance: "none" as const, borderRadius: 0 } } } },
+  },
+};
 
 export default function LibraryColours({ children }: { children: React.ReactNode }) {
   return (

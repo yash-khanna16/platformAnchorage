@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { insist } from "@/app/lib/insist";
 import { Link, Snapshot, startOrderFeed } from "@/app/lib/orders/feed";
 import { MealIds, NO_MEAL_IDS, oldestFirst } from "@/app/lib/orders/rules";
 import { refreshAccess, useAccess } from "@/app/lib/staff/useAccess";
@@ -119,14 +120,19 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
     async (step, order, details = {}) => {
       let result: StepResult;
       try {
-        const response = await fetch("/admin/live-orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ step, order_id: order.order_id, ...details }),
+        // The server takes a step only once, however often it arrives.
+        const { ok, message } = await insist(async (signal) => {
+          const response = await fetch("/admin/live-orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ step, order_id: order.order_id, ...details }),
+            signal,
+          });
+          const answer = await response.json().catch(() => ({}));
+          return { ok: response.ok, message: answer.message };
         });
-        const answer = await response.json().catch(() => ({}));
-        result = { ok: response.ok, message: answer.message ?? "Something went wrong. Please try again." };
-        if (response.ok) {
+        result = { ok, message: message ?? "Something went wrong. Please try again." };
+        if (ok) {
           changes.current.set(order.order_id, {
             until: Date.now() + TRUST_THIS_SCREEN_FOR,
             apply: effectOf[step](details.delay),
