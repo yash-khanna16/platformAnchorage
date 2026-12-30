@@ -41,7 +41,8 @@ export const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOStri
 
 // ---- Talking to the server, through app/admin/live-meals/route.ts
 
-const TOO_LATE = 409; // see saveMealDay
+const TOO_LATE = 409; // see stamp()
+const TAB = "meals-tab";
 
 // The window hears this when the server says that something about the meals changed, and
 export const MEALS_CHANGED = "meals-changed";
@@ -68,14 +69,21 @@ async function talk<T>(url: string, body?: () => object): Promise<T> {
   let status = 0;
   try {
     const answer = await insist(async (signal) => {
+      const text = body && JSON.stringify(body());
+      const number = turn;
       const response = await fetch(url, {
         method: body ? "POST" : "GET",
         headers: { "Content-Type": "application/json" },
-        body: body && JSON.stringify(body()),
+        body: text,
         cache: "no-store",
         signal,
       });
-      if (response.status === TOO_LATE) throw new Error("Overtaken by a later try");
+      if (response.status === TOO_LATE) {
+        // Refused, and nothing newer went out from here: the clock was set back, or the tab was doubled.
+        // Under a new name it goes through.
+        if (number === turn) sessionStorage.removeItem(TAB);
+        throw new Error("Overtaken by a later try");
+      }
       return { status: response.status, data: response.ok ? ((await response.json()) as T) : null };
     });
     status = answer.status;
@@ -99,11 +107,17 @@ async function save<T>(body: () => object) {
 
 export const readMealDay = async (day: string) => inRows(await talk<DayAnswer>(`/admin/live-meals?day=${day}`));
 // What got stuck on a bad line can arrive half a minute later, and would undo what was saved in the
-// meantime. So every try has a number, and the server leaves out what is older than the last one.
-const page = Math.random().toString(36).slice(2);
+// meantime. So every try has a rising number, and the server leaves out what is older than the last one
+// from the same tab. A tab keeps its name when somebody loads the page again because it hangs.
 let turn = 0;
+function stamp() {
+  const page = sessionStorage.getItem(TAB) ?? Math.random().toString(36).slice(2);
+  sessionStorage.setItem(TAB, page);
+  turn = Math.max(turn + 1, Date.now());
+  return { page, turn };
+}
 export const saveMealDay = async (step: "plates" | "informed" | "came", body: object) =>
-  inRows(await save<DayAnswer>(() => ({ step, ...body, page, turn: ++turn })));
+  inRows(await save<DayAnswer>(() => ({ step, ...body, ...stamp() })));
 
 export const readMealNews = () => talk<MealNews>("/admin/live-meals");
 // Needs no number: the first answer counts, whoever it comes from.
