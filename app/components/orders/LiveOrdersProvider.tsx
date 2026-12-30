@@ -64,6 +64,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
   const clockOffset = useRef(0);
   const changes = useRef(new Map<string, Change>());
   const known = useRef<OrderType[]>([]);
+  const askedAway = useRef(new Map<string, number>()); // how often this page asked to take an order away
   const allowed = useAccess()("orders");
 
   const show = useCallback((list: OrderType[]) => {
@@ -119,9 +120,12 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
   const takeStep = useCallback<LiveOrders["takeStep"]>(
     async (step, order, details = {}) => {
       let result: StepResult;
+      const away = step === "reject" || step === "remove";
+      const asked = () => askedAway.current.get(order.order_id) ?? 0;
       try {
         // The server takes a step only once, however often it arrives.
         const { ok, message } = await insist(async (signal) => {
+          if (away) askedAway.current.set(order.order_id, asked() + 1);
           const response = await fetch("/admin/live-orders", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -129,7 +133,9 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
             signal,
           });
           const answer = await response.json().catch(() => ({}));
-          return { ok: response.ok, message: answer.message };
+          // Asked more than once and it is gone: one of them got through, only its answer got stuck.
+          const gone = away && response.status === 404 && asked() > 1;
+          return { ok: response.ok || gone, message: answer.message };
         });
         result = { ok, message: message ?? "Something went wrong. Please try again." };
         if (ok) {
