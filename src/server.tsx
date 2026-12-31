@@ -309,6 +309,9 @@ const sitemap = (start: Start) =>
     .map((page) => `<url><loc>${escape(start.house.website + page)}</loc></url>`)
     .join("")}</urlset>\n`;
 
+// A page with /wa behind it is a short link for a WhatsApp status: it opens the page and says where a visitor found us.
+const FROM_STATUS = "?utm_source=whatsapp&utm_medium=social&utm_campaign=status";
+
 async function answer(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const address = `http://website${request.url}`;
   if (!URL.canParse(address)) {
@@ -357,6 +360,11 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
   const tidy = pathname.toLowerCase().replace(/\/+$/, "") || "/";
   if (tidy !== pathname && pages.includes(tidy)) {
     response.writeHead(301, { location: tidy + search, "cache-control": "no-cache" }).end();
+    return;
+  }
+  const shared = tidy.endsWith("/wa") && (tidy.slice(0, -3) || "/");
+  if (shared && pages.includes(shared)) {
+    response.writeHead(302, { location: shared + FROM_STATUS, "cache-control": "no-store" }).end();
     return;
   }
   const isPage = pages.includes(pathname);
