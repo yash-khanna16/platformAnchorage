@@ -65,13 +65,44 @@ export function SoftwareFoot() {
   );
 }
 
+// What the software does, a picture beside a few words. For something new: a line here, its words in
+// texts.ts and its picture in the folder "software".
+type Part = { name: keyof typeof say.parts; photo: string; kind: string; sizes: string; onPhone?: string };
+const WIDE = "(min-width: 760px) 800px, 650px";
+const TALL = "(min-width: 760px) 460px, 310px";
+// The way of a guest: first the booking and the check-in, then the orders, then what the staff do with it.
+const BEFORE: Part[] = [
+  { name: "website", photo: "sw-website", kind: "plate site", sizes: "508px", onPhone: "sw-website-phone" },
+  { name: "checkIn", photo: "sw-checkin", kind: "plate held", sizes: "(min-width: 760px) 280px, 250px" },
+];
+const AFTER: Part[] = [
+  { name: "meals", photo: "sw-meals", kind: "plate", sizes: WIDE },
+  { name: "cars", photo: "sw-cars", kind: "plate", sizes: WIDE },
+  { name: "companies", photo: "sw-companies", kind: "plate tall-one", sizes: TALL },
+];
+
+const Shows = ({ parts }: { parts: Part[] }) => (
+  <section class="wrap">
+    {parts.map(({ name, photo, kind, sizes, onPhone }, nr) => {
+      const { title, text, picture } = say.parts[name];
+      return (
+        <div class={nr % 2 ? "show flip" : "show"} key={name}>
+          <div class={kind}>
+            <Photo name={photo} alt={picture} sizes={sizes} class={onPhone && "only-wide"} />
+            {onPhone && <Photo name={onPhone} alt={picture} sizes="310px" class="only-phone" />}
+          </div>
+          <div>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        </div>
+      );
+    })}
+  </section>
+);
+
 export function Software() {
-  const { pictures, steps, parts } = say;
-  const shows = [
-    { photo: "sw-meals", alt: pictures.meals, kind: "plate" },
-    { photo: "sw-cars", alt: pictures.cars, kind: "plate" },
-    { photo: "sw-companies", alt: pictures.companies, kind: "plate tall-one" },
-  ];
+  const { pictures, steps } = say;
   return (
     <main class="ware">
       <section class="lead">
@@ -108,13 +139,15 @@ export function Software() {
         </ul>
       </section>
 
+      <Shows parts={BEFORE} />
+
       <section class="ground">
         <div class="wrap">
           <h2>{say.order}</h2>
           <ol class="steps">
             <li>
               <p>{steps[0]}</p>
-              <Photo name="sw-menu" alt={pictures.menuChosen} sizes="(min-width: 760px) 288px, 100vw" class="cut" />
+              <Photo name="sw-menu" alt={pictures.menuOffer} sizes="(min-width: 760px) 288px, 100vw" class="cut" />
             </li>
             <li>
               <p>{steps[1]}</p>
@@ -128,19 +161,7 @@ export function Software() {
         </div>
       </section>
 
-      <section class="wrap">
-        {shows.map(({ photo, alt, kind }, nr) => (
-          <div class={nr % 2 ? "show flip" : "show"} key={photo}>
-            <div class={kind}>
-              <Photo name={photo} alt={alt} sizes={kind === "plate" ? "(min-width: 760px) 800px, 660px" : "(min-width: 760px) 460px, 310px"} />
-            </div>
-            <div>
-              <h2>{parts[nr][0]}</h2>
-              <p>{parts[nr][1]}</p>
-            </div>
-          </div>
-        ))}
-      </section>
+      <Shows parts={AFTER} />
 
       <section class="wrap">
         <div class="lists">

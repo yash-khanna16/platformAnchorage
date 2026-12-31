@@ -24,6 +24,7 @@ export function Calendar({ which, then }: { which: "in" | "out"; then?: string }
     if (picking !== "out" || !from || day <= from) {
       setDraft({ ...draft, from: day, to: null });
       setPicking("out");
+      setShown(Math.max(shown, months(first, day) + 2)); // the stay may end in the next month
     } else {
       setDraft({ ...draft, to: day });
       setPicking("done");
