@@ -245,7 +245,7 @@ function Demo() {
         </ul>
         <Call />
       </div>
-      <form class="form" noValidate onInput={typing} onSubmit={submit}>
+      <form class="form" action="/software" noValidate onInput={typing} onSubmit={submit}>
         <Field id="owner" label={say.owner} wrong={form.wrong("owner")}>
           <Input form={form} id="owner" autocomplete="name" maxLength={80} />
         </Field>

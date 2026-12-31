@@ -99,7 +99,7 @@ function Find({ cut }: { cut: boolean }) {
     <main class="wrap page">
       <div class="narrow">
         <h1 tabIndex={-1}>{say.title}</h1>
-        <form class="form" noValidate onSubmit={send}>
+        <form class="form" action="/booking" noValidate onSubmit={send}>
           {cut && !problem && <Note title={say.oldLink} calm>{say.oldLinkText}</Note>}
           {problem?.lost && <Note title={say.lost}>{say.lostText}</Note>}
           <Failed trouble={problem?.trouble} minutes={problem?.minutes} />

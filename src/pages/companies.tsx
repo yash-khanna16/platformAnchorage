@@ -80,7 +80,7 @@ export function Companies() {
       <div class="cols">
         <div class="narrow">
           <h1 tabIndex={-1}>{say.title}</h1>
-          <form class="form" noValidate onInput={typing} onSubmit={submit}>
+          <form class="form" action="/companies" noValidate onInput={typing} onSubmit={submit}>
             <Field id="who" label={say.name} wrong={form.wrong("who")}>
               <Input form={form} id="who" autocomplete="name" maxLength={80} />
             </Field>

@@ -62,7 +62,7 @@ export function Code({ sent, problem, busy, sending, details, button, onCode, on
   };
 
   return (
-    <form class="form" id="book" noValidate onSubmit={send}>
+    <form class="form" id="book" action="/book" noValidate onSubmit={send}>
       <div>
         <h1 tabIndex={-1}>{say.title}</h1>
         <p class="sent">

@@ -24,7 +24,7 @@ const google = globalThis as unknown as { dataLayer?: unknown[]; [disable: `ga-d
 
 type Fields = Record<string, string | number | object[]>;
 export function track(name: string, fields: Fields = {}): void {
-  if (on) gtag("event", name, fields);
+  if (on) gtag("event", name, { content_group: page === "/software" ? "Software" : "Guesthouse", ...fields });
 }
 
 // What is waiting for Google's script. It wants exactly this kind of list.
@@ -88,11 +88,13 @@ function begin(): void {
     const never = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
     gtag("consent", "default", { ...never, analytics_storage: "granted" });
     gtag("consent", "default", { ...never, analytics_storage: "denied", region: EUROPE });
+    // With "set", because Google's script starts by itself before it reads "config", and would count the first page twice.
+    gtag("set", { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
     // Staff look at the website too. They are marked, so that their visits can be left out.
     if (/(^|; )staff-access=/.test(document.cookie) || location.hostname === "localhost") gtag("set", { traffic_type: "internal" });
     look(location.pathname);
     gtag("js", new Date());
-    gtag("config", account, { send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+    gtag("config", account);
     track("page_view");
   }
   if (document.readyState === "complete") later();
@@ -119,17 +121,19 @@ function load(): void {
 // Once for every page: not for the calendar and the menu, and not for other dates on the same page.
 export function seePage(path: string): void {
   if (!on || path === page) return;
+  track("page_left"); // Google adds the time since the last event to it, and the time belongs to the page that was read
   look(path);
   track("page_view");
 }
 
 // Google is told the address by us, because the real one can hold the key of a booking (behind the #)
-// and the dates of a stay. Only the tags of our own links stay in it.
+// and the dates of a stay. Only the tags of our own links stay in it. Google's script can also read where
+// a form goes, and without an "action" that is the real address, so every form here names its page.
 function look(path: string): void {
   const before = address || website(document.referrer);
   address = location.origin + (/^\/[a-z-]*$/.test(path) ? path : "/missing") + (page ? "" : tags());
   page = path;
-  gtag("set", { page_location: address, page_referrer: before, content_group: path === "/software" ? "Software" : "Guesthouse" });
+  gtag("set", { page_location: address, page_referrer: before });
 }
 
 function tags(): string {

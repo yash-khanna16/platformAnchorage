@@ -261,7 +261,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
       {above && <Above problem={problem as Problem} list={list} search={search} plan={plan} quote={quote} most={start.limits.openBookings} send={send} />}
       <div class="cols">
         <aside class="side">{sheet}</aside>
-        <form class="form" id="book" noValidate onSubmit={send}>
+        <form class="form" id="book" action="/book" noValidate onSubmit={send}>
           <h1 tabIndex={-1}>{say.title}</h1>
           <Field id="name" label={say.name} wrong={form.wrong("name")}>
             <Input form={form} id="name" autocomplete="name" maxLength={80} />
