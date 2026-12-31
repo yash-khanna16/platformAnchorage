@@ -1,6 +1,6 @@
 /* Top */
 .top { position: relative; z-index: 5; display: flex; align-items: center; height: 64px; padding: 0 6px 0 16px; background: #fff; border-bottom: 1px solid var(--line); }
-.top.over { position: absolute; left: 0; right: 0; top: 0; background: none; border: 0; color: #fff; }
+.top.over { --flag: var(--navy-2); position: absolute; left: 0; right: 0; top: 0; background: none; border: 0; color: #fff; }
 .brand { display: flex; align-items: center; align-self: stretch; gap: 10px; min-width: 0; text-decoration: none; }
 .flag { align-self: flex-start; flex: none; width: 44px; height: 78px; filter: drop-shadow(0 3px 5px rgba(17, 29, 94, .22)); }
 .flag svg { display: block; width: 100%; height: 100%; }
@@ -12,10 +12,9 @@
 .burger { margin-left: auto; color: var(--navy); }
 .over .burger { color: #fff; }
 
-/* First screen */
-.hero { position: relative; min-height: 500px; padding: 104px 20px 0; background: #7F9CC4; color: #fff; overflow: hidden; }
-.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 22, 72, .62) 0%, rgba(12, 22, 72, .56) 51%, rgba(12, 22, 72, .28) 66%, rgba(12, 22, 72, .04) 86%); }
+/* First screen. The words stand on navy and the photo fades into it: under them on a phone, beside them on a wide screen. */
+.hero { position: relative; min-height: 524px; padding: 104px 20px 0; background: var(--navy); color: #fff; overflow: hidden; }
+.hero img { --fade: linear-gradient(180deg, transparent 23%, #000 54%); position: absolute; right: 0; bottom: 0; width: 100%; height: calc(100% - 118px); object-fit: cover; object-position: 40% 100%; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 .hero > div { position: relative; z-index: 1; }
 .hero h1 { color: #fff; font-size: 46px; line-height: 1.02; letter-spacing: -.01em; }
 .hero p { max-width: 300px; margin-top: 12px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
@@ -269,11 +268,11 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
   .burger { display: none; }
 
   .hero { min-height: clamp(560px, calc(100vh - 206px), 700px); padding: 184px 40px 0; } /* so that the logos are on the first screen too */
-  .hero img { object-position: 50% 0; }
-  .hero::after { background: linear-gradient(180deg, rgba(12, 22, 72, .6) 0, rgba(12, 22, 72, .56) 320px, rgba(12, 22, 72, .24) 440px, rgba(12, 22, 72, .04) 575px); }
+  .hero img { --fade: linear-gradient(90deg, transparent, #000 17%); width: 54%; height: 100%; object-position: 35% 62%; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(17, 29, 94, .82), rgba(17, 29, 94, 0) 170px); } /* behind the menu */
   .hero > div { max-width: 1088px; margin: 0 auto; }
-  .hero h1 { font-size: 84px; letter-spacing: -.015em; }
-  .hero p { max-width: none; margin-top: 16px; font-size: 21px; }
+  .hero h1 { max-width: 6.4em; font-size: clamp(56px, 6.6vw, 84px); letter-spacing: -.015em; }
+  .hero p { max-width: 22em; margin-top: 16px; font-size: 21px; }
   .under { max-width: 1168px; margin: -54px auto 0; padding-inline: 40px; }
   .search { grid-template-columns: 1.1fr 1.1fr 1fr 1fr auto; }
   .search > * { padding: 18px 22px 16px; border: 0; border-right: 1px solid var(--line); }
@@ -349,17 +348,10 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
   .logos .row > div { width: auto; min-width: 0; max-width: 1144px; margin: 0 auto; }
   .logos ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 22px; }
 }
-@media (min-width: 1280px) {
-  .hero img { object-position: 50% 14%; }
-}
-@media (min-width: 1400px) {
-  .hero img { object-position: 50% 30%; }
-}
 @media (min-width: 760px) and (max-width: 1000px) {
   .top .word { font-size: 24px; }
   .links { gap: 0; }
   .links a { padding: 0 9px; }
-  .hero h1 { font-size: 66px; }
   .search { grid-template-columns: 1fr 1fr; }
   .search > * { border-bottom: 1px solid var(--line); }
   .search .go { grid-column: 1 / -1; border: 0; }

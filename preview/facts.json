@@ -37,8 +37,8 @@
    "line": "A guest house in Vasant Kunj, 10 km from the airport.",
    "about": "Guest house in Vasant Kunj, 10 km from Delhi airport. Book online, pay when you arrive.",
    "cover": {
-    "alt": "The roof terrace at dusk",
-    "photo": "terrace"
+    "alt": "A Deluxe room with trees outside the window",
+    "photo": "deluxe-4"
    },
    "meals": {
     "alt": "A meal from our kitchen: curries, dal, rice, rotis, curd and salad",
@@ -164,6 +164,7 @@
    "beds": 2,
    "photos": [
     "deluxe-1",
+    "deluxe-4",
     "deluxe-2",
     "deluxe-3",
     "bathroom-1"

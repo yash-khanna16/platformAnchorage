@@ -18,7 +18,7 @@ export function Home() {
   return (
     <main>
       <section class="hero">
-        <Photo name={cover.photo} alt={cover.alt} sizes="(min-width: 760px) max(100vw, 1105px), 790px" first />
+        <Photo name={cover.photo} alt={cover.alt} sizes="(min-width: 760px) max(54vw, 800px), max(100vw, 470px)" first />
         <div>
           <h1 tabIndex={-1}>{site.headline}</h1>
           <p>
