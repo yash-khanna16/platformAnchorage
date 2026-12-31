@@ -31,8 +31,8 @@ function chime(audio: AudioContext) {
 }
 
 // Plays when an order starts asking to be accepted: when it comes in, and when it comes
-// back after someone closed its popup. Also when a guest asks from the buffet. `asking` are
-// the ids of all that wait now.
+// back after someone closed its popup. Also when it is time for a guest's request, and when a guest
+// asks from the buffet. `asking` are the ids of all that wait now.
 //
 // Browsers keep a page silent until someone has clicked or typed on it. Returns true while
 // that click is still missing, so that the screen can ask for it.

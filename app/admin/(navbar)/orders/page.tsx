@@ -7,8 +7,9 @@ import { getAuthAdmin } from "@/app/actions/cookie";
 import AddOrderModal from "@/app/components/modal/AddOrderModal";
 import { useLiveOrders, useServerTime } from "@/app/components/orders/LiveOrdersProvider";
 import { FinishedOrderCard, OpenOrderCard } from "@/app/components/orders/OrderCard";
-import { DelayForm, ReasonForm } from "@/app/components/orders/OrderForms";
-import { isMealOrder, platesToday } from "@/app/lib/orders/rules";
+import { DelayForm, formTitle, ReasonForm } from "@/app/components/orders/OrderForms";
+import { FinishedRequestCard, OpenRequestCard } from "@/app/components/orders/RequestCard";
+import { dueAt, isRequest, platesToday } from "@/app/lib/orders/rules";
 import { OrderType } from "./orderTotals";
 
 const PAGE_SIZE = 30;
@@ -17,7 +18,7 @@ const TAB =
   "border outline-none data-[selected]:text-tab-on px-4 font-medium cursor-pointer flex gap-x-2 shadow-md py-2 w-fit text-tab-off rounded-xl";
 
 function Orders() {
-  const { orders, loaded, mealIds, closed, refresh } = useLiveOrders();
+  const { orders, loaded, closed, refresh } = useLiveOrders();
   const [token, setToken] = useState("");
   const [finished, setFinished] = useState<OrderType[] | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -43,7 +44,7 @@ function Orders() {
   useEffect(() => {
     const request = new AbortController();
     let tryAgain: ReturnType<typeof setTimeout>;
-    fetch("/admin/live-orders?finished=1", { cache: "no-store", signal: request.signal })
+    fetch("/admin/live-orders?finished=1&times=1", { cache: "no-store", signal: request.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((answer: { orders: OrderType[] }) => setFinished(answer.orders))
       .catch((error) => {
@@ -57,17 +58,13 @@ function Orders() {
     };
   }, [closed, attempt]);
 
-  // Orders nobody accepted yet come first.
-  const sorted = [...orders].sort((a, b) => Number(a.status === "Accepted") - Number(b.status === "Accepted"));
-  const column = (list: OrderType[]) => (
-    <div className="space-y-6 w-full">
-      {list.map((order) => (
-        <OpenOrderCard key={order.order_id} order={order} onAsk={(what, about) => setQuestion({ what, order: about })} onMessage={say} />
-      ))}
-      {!loaded && <LoadingCard />}
-      {loaded && list.length === 0 && <NoOrders />}
-    </div>
-  );
+  // Orders nobody accepted yet come first. Accepted requests follow by their time.
+  const waitsLonger = (a: OrderType, b: OrderType) => Number(a.status === "Accepted") - Number(b.status === "Accepted");
+  const food = orders.filter((order) => !isRequest(order)).sort(waitsLonger);
+  const requests = orders
+    .filter(isRequest)
+    .sort((a, b) => waitsLonger(a, b) || (a.status === "Accepted" ? dueAt(a) - dueAt(b) : 0));
+  const actions = { onAsk: (what: "reason" | "delay", order: OrderType) => setQuestion({ what, order }), onMessage: say };
 
   return (
     <div>
@@ -93,15 +90,26 @@ function Orders() {
         <TabPanels className="my-10 mx-10 max-md:mx-5">
           <TabPanel className="space-y-3">
             <PlatesToday />
-            <div className="flex max-lg:flex-col gap-6 w-full">
-              {column(sorted.filter((order) => !isMealOrder(order, mealIds)))}
-              {column(sorted.filter((order) => isMealOrder(order, mealIds)))}
+            <div className="flex max-lg:flex-col gap-6 w-full pt-3">
+              <Column name="Food" count={food.length} loaded={loaded} empty={<NoOrders />}>
+                {food.map((order) => (
+                  <OpenOrderCard key={order.order_id} order={order} {...actions} />
+                ))}
+              </Column>
+              {/* On a phone the columns stand below each other, and requests are the shorter ones. */}
+              <Column name="Requests" count={requests.length} loaded={loaded} empty={<NoRequests />} className={requests.length > 0 ? "max-lg:order-first" : ""}>
+                {requests.map((order) => (
+                  <OpenRequestCard key={order.order_id} order={order} {...actions} />
+                ))}
+              </Column>
             </div>
           </TabPanel>
           <TabPanel className="space-y-6">
             {finished === null && <LoadingCard />}
             {finished?.length === 0 && <NoOrders />}
-            {finished?.slice(0, showing).map((order) => <FinishedOrderCard key={order.order_id} order={order} />)}
+            {finished
+              ?.slice(0, showing)
+              .map((order) => (isRequest(order) ? <FinishedRequestCard key={order.order_id} order={order} /> : <FinishedOrderCard key={order.order_id} order={order} />))}
             {finished && finished.length > showing && (
               <button onClick={() => setShowing(showing + PAGE_SIZE)} className={`${TAB} mx-auto`}>
                 Show more
@@ -126,7 +134,7 @@ function Orders() {
           <ModalDialog variant="outlined" size="md">
             <DialogTitle>
               <WarningRounded />
-              {question.what === "delay" ? "Set Delay" : "Confirmation"}
+              {formTitle(question.what, question.order)}
             </DialogTitle>
             <Divider />
             {React.createElement(question.what === "delay" ? DelayForm : ReasonForm, {
@@ -176,6 +184,24 @@ function PlatesToday() {
     </div>
   );
 }
+
+type ColumnProps = { name: string; count: number; loaded: boolean; empty: React.ReactNode; className?: string; children: React.ReactNode };
+
+const Column = ({ name, count, loaded, empty, className = "", children }: ColumnProps) => (
+  <section className={`min-w-0 flex-1 space-y-5 ${className}`}>
+    <h2 className="flex items-center gap-2.5 text-xl font-semibold text-slate-800">
+      {name}
+      <span className="rounded-lg border px-2 text-[15px] font-medium leading-[22px]">{count}</span>
+    </h2>
+    {children}
+    {!loaded && <LoadingCard />}
+    {loaded && count === 0 && empty}
+  </section>
+);
+
+const NoRequests = () => (
+  <div className="w-full rounded-3xl border-2 border-dashed px-5 py-8 text-center font-medium text-order-text">No requests right now</div>
+);
 
 const NoOrders = () => <div className="text-order-title w-full my-5 font-medium text-xl text-center">No orders yet</div>;
 

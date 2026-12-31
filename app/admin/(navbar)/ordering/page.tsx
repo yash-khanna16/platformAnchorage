@@ -68,7 +68,7 @@ export default function Ordering() {
                 {form.open ? "Guests can order food. Switch off to stop food orders at once." : "Food orders are stopped. Switch on to take orders again."}
               </span>
             </div>
-            <Hint>Essentials can always be ordered.</Hint>
+            <Hint>Services can always be asked for. Their hours are in Manage Items.</Hint>
           </Box>
           <Box title="Full kitchen">
             <Row name="Open" what="Kitchen" part={KITCHEN} view={view} hours={form.kitchen} />

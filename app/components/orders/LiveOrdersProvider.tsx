@@ -18,7 +18,7 @@ type LiveOrders = {
   now: () => number; // the server's clock, in case this computer's is wrong
   refresh: () => void;
   changedHere: (order_id: string) => boolean; // did this screen just change it?
-  takeStep: (step: Step, order: OrderType, details?: { delay?: number; reason?: string }) => Promise<StepResult>;
+  takeStep: (step: Step, order: OrderType, details?: { delay?: number; reason?: string; tellGuest?: boolean }) => Promise<StepResult>;
 };
 
 const LiveOrdersContext = createContext<LiveOrders | null>(null);
@@ -46,9 +46,9 @@ export function useServerTime(every = 1000) {
 const TRUST_THIS_SCREEN_FOR = 10 * 1000;
 type Change = { until: number; apply: (order: OrderType) => OrderType | null };
 
-const effectOf: Record<Step, (delay?: number) => Change["apply"]> = {
-  accept: () => (order) => (order.status === "Placed" ? { ...order, status: "Accepted" } : order),
-  delay: (delay) => (order) => ({ ...order, delay: delay ?? order.delay }),
+const effectOf: Record<Step, (now: number, delay?: number) => Change["apply"]> = {
+  accept: (now) => (order) => (order.status === "Placed" ? { ...order, status: "Accepted", accepted_at: new Date(now).toISOString() } : order),
+  delay: (_, delay) => (order) => ({ ...order, delay: delay ?? order.delay }),
   deliver: () => () => null,
   reject: () => () => null,
   remove: () => () => null,
@@ -141,7 +141,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
         if (ok) {
           changes.current.set(order.order_id, {
             until: Date.now() + TRUST_THIS_SCREEN_FOR,
-            apply: effectOf[step](details.delay),
+            apply: effectOf[step](now(), details.delay),
           });
           show(known.current);
         }
@@ -151,7 +151,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
       feed.current?.ask();
       return result;
     },
-    [show]
+    [show, now]
   );
 
   const value = useMemo(

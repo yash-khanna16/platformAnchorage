@@ -2,8 +2,12 @@
 import SnowText from "@/app/snow/SnowText";
 import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateCategory } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { insist } from "@/app/lib/insist";
+import { isService } from "@/app/lib/orders/rules";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
+import ItemActions from "./ItemActions";
+import { byGroup, categoryName, MenuItem, saveChange, toCategory } from "./items";
+import ServicesTable from "./ServicesTable";
+import ServiceWindow from "./ServiceWindow";
 import {
   Autocomplete,
   Button,
@@ -30,32 +34,14 @@ import nonveg from "@/app/assets/nonveg.svg";
 import Image from "next/image";
 import {
   Add,
-  CleaningServices,
   Close,
-  DeleteForever,
   Edit,
   Info,
   WarningRounded,
 } from "@mui/icons-material";
 
-type MenuItem = {
-  available: boolean;
-  category: string;
-  description: string;
-  item_id: string;
-  name: string;
-  price: number;
-  time_to_prepare: number;
-  type: string;
-  base_price: number;
-  category_id: string;
-  sequence: number;
-  day_and_night?: boolean;
-};
-
-// The kitchen's hours matter only for food with a price. Essentials can always be ordered, included meals never.
-const sellsByTheClock = (category: string, items: MenuItem[]) =>
-  category.trim().toLowerCase() !== "essentials" && items.some((item) => item.price > 0);
+// The kitchen's hours matter only for food with a price. Services have hours of their own, included meals are never ordered.
+const sellsByTheClock = (category: string, items: MenuItem[]) => !isService({ category }) && items.some((item) => item.price > 0);
 
 type ItemsByCategory = Record<string, MenuItem[]>;
 
@@ -65,25 +51,19 @@ type Draft = Record<(typeof EDITABLE)[number], string>;
 const draftOf = (item: MenuItem) => Object.fromEntries(EDITABLE.map((field) => [field, String(item[field] ?? "")])) as Draft;
 const LABELS: Partial<Record<keyof MenuItem, string>> = { price: "price ₹", base_price: "base price ₹" };
 
-// Sends only what was changed, with what this page showed before. A page with an older list can then
-// never put back a price that somebody changed meanwhile, and the same change can safely go out twice.
-async function saveChange(item: MenuItem, now: Partial<MenuItem>): Promise<{ item: MenuItem; clash: boolean }> {
-  const was = Object.fromEntries(Object.keys(now).map((field) => [field, item[field as keyof MenuItem]]));
-  const { status, answer } = await insist(async (signal) => {
-    const response = await fetch("/admin/menu-item", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ item_id: item.item_id, was, now }),
-      cache: "no-store",
-      signal,
-    });
-    if (response.status === 504) throw new Error("The server did not answer");
-    return { status: response.status, answer: await response.json() };
-  }).catch(() => ({ status: 0, answer: null }));
-  if (status === 200) return answer;
-  if (status === 0) throw new Error("No connection, so this may not be saved. Please check the list and try again.");
-  throw new Error(`Not saved. ${status < 500 && answer.message ? answer.message : "Please try again."}`);
-}
+const NEW_ITEM: MenuItem = {
+  available: true,
+  category: "",
+  description: "",
+  item_id: "",
+  name: "",
+  price: 0,
+  time_to_prepare: 0,
+  type: "",
+  base_price: 0,
+  category_id: "",
+  sequence: 0,
+};
 
 function Items() {
   const [items, setItems] = useState<ItemsByCategory>({});
@@ -105,19 +85,7 @@ function Items() {
   const [originalCategory, setOriginalCategory] = useState({ category: "", sequence: 0 });
   const [newCategory, setNewCategory] = useState({ category: "", sequence: 0 });
   const [delId, setDelId] = useState("");
-  const [newItem, setNewItem] = useState<MenuItem>({
-    available: true,
-    category: "",
-    description: "",
-    item_id: "",
-    name: "",
-    price: 0,
-    time_to_prepare: 0,
-    type: "",
-    base_price: 0,
-    category_id: "",
-    sequence: 0,
-  });
+  const [newItem, setNewItem] = useState(NEW_ITEM);
 
   useEffect(() => {
     getAuthAdmin().then((auth) => {
@@ -227,6 +195,27 @@ function Items() {
     setMessage(!answer.ok ? answer.message : dayAndNight ? `${item.name} can be ordered day and night` : `${item.name} can be ordered in kitchen hours only`);
   };
 
+  // Both windows for a new item have it, because a service is asked other things than a dish.
+  const isNewService = isService({ category: toCategory(newItem.category, categories) });
+  const newCategoryField = (
+    <FormControl size="lg">
+      <FormLabel>Category</FormLabel>
+      <Autocomplete
+        freeSolo
+        placeholder="lunch"
+        required
+        inputValue={newItem.category}
+        onInputChange={(_, value) => setNewItem((item) => ({ ...item, category: value }))}
+        options={categories.map(categoryName)}
+      />
+    </FormControl>
+  );
+  const groups = byGroup(categories.filter((category) => isService({ category })).flatMap((category) => items[category] ?? [])).map(({ name }) => name);
+  const closeAdd = () => {
+    setAddItem(false);
+    setNewItem(NEW_ITEM);
+  };
+
   const openEdit = (item: MenuItem) => {
     setEditing(item);
     setDraft(draftOf(item));
@@ -243,6 +232,7 @@ function Items() {
     const now = Object.fromEntries(
       changed.map((field) => [field, field === "price" || field === "base_price" || field === "time_to_prepare" ? Number(draft[field]) : draft[field].trim()])
     ) as Partial<MenuItem>;
+    if (now.category) now.category = toCategory(now.category, categories);
     setLoading(true);
     try {
       const { item, clash } = await saveChange(editing, now);
@@ -263,6 +253,16 @@ function Items() {
       setReload((was) => !was);
     }
     setLoading(false);
+  };
+
+  const actions = {
+    switching,
+    onAvailable: handleAvailabilityChange,
+    onEdit: openEdit,
+    onDelete: (item: MenuItem) => {
+      setDel(true);
+      setDelId(item.item_id);
+    },
   };
 
   return (
@@ -289,20 +289,26 @@ function Items() {
         {Object.keys(items).map((key, index: number) => (
           <div key={index} className="my-5 border bg-white p-4 rounded-2xl shadow-md">
             <div className="flex justify-between">
-              <div className="text-2xl px-4 text-black font-medium my-3 capitalize"> {key}</div>
-              <div>
-                <IconButton
-                  onClick={() => {
-                    setOriginalCategory({ category: key, sequence: items[key][0].sequence });
-                    setNewCategory({ category: key, sequence: items[key][0].sequence });
-                    setEditCategoryModal(true);
-                  }}
-                >
-                  <Edit className="text-slate-500" fontSize="small" />
-                </IconButton>
-              </div>
+              <div className="text-2xl px-4 text-black font-medium my-3 capitalize"> {categoryName(key)}</div>
+              {/* The server knows the services by the name of their category, so it stays. */}
+              {!isService({ category: key }) && (
+                <div>
+                  <IconButton
+                    onClick={() => {
+                      setOriginalCategory({ category: key, sequence: items[key][0].sequence });
+                      setNewCategory({ category: key, sequence: items[key][0].sequence });
+                      setEditCategoryModal(true);
+                    }}
+                  >
+                    <Edit className="text-slate-500" fontSize="small" />
+                  </IconButton>
+                </div>
+              )}
             </div>
             <div className="w-full overflow-scroll " style={{ scrollbarWidth: "none" }}>
+              {isService({ category: key }) ? (
+                <ServicesTable items={items[key]} {...actions} />
+              ) : (
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="font-bold border-b">
@@ -345,38 +351,35 @@ function Items() {
                         </td>
                       )}
                       <td className="w-[12%] px-4 py-2 ">
-                        <div className="flex justify-around gap-x-3">
-                          <Switch
-                            size="sm"
-                            checked={item.available}
-                            disabled={switching === item.item_id}
-                            onChange={(event) => handleAvailabilityChange(item, event.target.checked)}
-                            slotProps={{ input: { "aria-label": `${item.name}, available` } }}
-                          />
-                          <IconButton aria-label={`Edit ${item.name}`} onClick={() => openEdit(item)}>
-                            <Edit className="text-slate-500" fontSize="small" />
-                          </IconButton>
-                          <IconButton
-                            onClick={() => {
-                              setDel(true);
-                              setDelId(item.item_id);
-                            }}
-                          >
-                            <DeleteForever className="text-red-700" fontSize="small" />
-                          </IconButton>
-                        </div>
+                        <ItemActions item={item} {...actions} />
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              )}
             </div>
           </div>
         ))}
         {/* </AccordionGroup> */}
       </div>
       <div className=""></div>
-      <Modal open={addItem} onClose={() => setAddItem(false)}>
+      {addItem && isNewService && (
+        <ServiceWindow
+          item={{ ...newItem, category: toCategory(newItem.category, categories), sequence: categories.length + 1 }}
+          groups={groups}
+          category={newCategoryField}
+          token={token}
+          onClose={closeAdd}
+          onProblem={say}
+          onSaved={(text) => {
+            closeAdd();
+            say(text);
+            setReload((was) => !was);
+          }}
+        />
+      )}
+      <Modal open={addItem && !isNewService} onClose={() => setAddItem(false)}>
         <ModalDialog size="lg" sx={{ width: 800, padding: 3 }}>
           <DialogTitle>
             <span className="text-2xl">Add New Item</span>
@@ -486,23 +489,7 @@ function Items() {
                       ))}
                     </Select>
                   </FormControl>
-                  <FormControl size="lg">
-                    <FormLabel>Category</FormLabel>
-                    <Autocomplete
-                      freeSolo
-                      placeholder="lunch"
-                      required
-                      onInputChange={(e, value) => {
-                        setNewItem({ ...newItem, category: value });
-                      }}
-                      onChange={(event, value) => {
-                        if (value) {
-                          setNewItem({ ...newItem, category: value });
-                        }
-                      }}
-                      options={categories}
-                    />
-                  </FormControl>
+                  {newCategoryField}
                   <div className="sm:col-span-2">
                     <FormControl size="lg">
                       <FormLabel>Description</FormLabel>
@@ -527,8 +514,26 @@ function Items() {
           </DialogContent>
         </ModalDialog>
       </Modal>
+      {edit && editing && isService(editing) && (
+        <ServiceWindow
+          item={editing}
+          groups={groups}
+          token={token}
+          onClose={() => setEdit(false)}
+          onProblem={(text) => {
+            say(text);
+            setReload((was) => !was); // it may have arrived all the same
+          }}
+          onSaved={(text, item) => {
+            setEdit(false);
+            if (item) show(item);
+            say(text);
+            setReload((was) => !was);
+          }}
+        />
+      )}
       <Modal
-        open={edit}
+        open={edit && !(editing && isService(editing))}
         onClose={() => {
           if (loading) return;
           // A tap beside the window must not throw away a new price without a word.
@@ -618,7 +623,7 @@ function Items() {
                       placeholder="Category"
                       inputValue={draft?.category ?? ""}
                       onInputChange={(_, value) => type("category", value)}
-                      options={categories}
+                      options={categories.map(categoryName)}
                     />
                   </FormControl>
                   <div className="sm:col-span-2">

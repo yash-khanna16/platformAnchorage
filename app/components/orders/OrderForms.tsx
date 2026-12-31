@@ -1,8 +1,8 @@
 "use client";
 import React, { useState } from "react";
-import { Button, Input } from "@mui/joy";
+import { Button, FormControl, FormHelperText, FormLabel, Input } from "@mui/joy";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
-import { delayAfter, stageOf } from "@/app/lib/orders/rules";
+import { delayAfter, isRequest, stageOf } from "@/app/lib/orders/rules";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { StepResult, useLiveOrders } from "./LiveOrdersProvider";
 
@@ -11,6 +11,9 @@ type FormProps = {
   onCancel: () => void;
   onDone: (message: string) => void;
 };
+
+export const formTitle = (what: "reason" | "delay", order: OrderType) =>
+  what === "delay" ? "Set Delay" : isRequest(order) ? "Can't do it" : "Confirmation";
 
 // Runs a step and keeps the form open, with the reason, if it did not work.
 function useStep(onDone: FormProps["onDone"]) {
@@ -46,18 +49,44 @@ const Buttons = ({ busy, problem, onCancel }: { busy: boolean; problem: string; 
   </>
 );
 
-// Rejects a new order, or deletes one that was already accepted.
+// Rejects a new order, or deletes one that was already accepted. The guest of a request reads the reason.
 export function ReasonForm({ order, onCancel, onDone }: FormProps) {
   const { takeStep, now } = useLiveOrders();
   const { busy, problem, run } = useStep(onDone);
   const [reason, setReason] = useState("");
   const isNew = stageOf(order, now()) === "waiting";
+  const step = isNew ? "reject" : "remove";
+
+  if (isRequest(order)) {
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          run(() => takeStep(step, order, { reason, tellGuest: true }), `The guest in room ${order.room} is told`);
+        }}
+      >
+        <FormControl size="lg" className="mb-5">
+          <FormLabel>Reason</FormLabel>
+          <Input
+            required
+            autoFocus
+            placeholder="For example: 5:15 am works"
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            slotProps={{ input: { maxLength: 300, pattern: ".*\\S.*" } }}
+          />
+          <FormHelperText>The guest reads this.</FormHelperText>
+        </FormControl>
+        <Buttons busy={busy} problem={problem} onCancel={onCancel} />
+      </form>
+    );
+  }
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        run(() => takeStep(isNew ? "reject" : "remove", order, { reason }), isNew ? "Order rejected" : "Order deleted");
+        run(() => takeStep(step, order, { reason }), isNew ? "Order rejected" : "Order deleted");
       }}
     >
       <div>{isNew ? "Are you sure you want to reject this order?" : `Are you sure you want to delete Order No: ${order.order_id}`}</div>
