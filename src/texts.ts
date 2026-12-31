@@ -67,7 +67,6 @@ export const texts = {
     crewText: "Tell us how many and when. We call you back with a rate.",
     crewButton: "Ask for a rate",
     owners: "Do you run a guest house?",
-    ownersText: "The software we built for ours works for yours too.",
     ownersButton: "See the software",
   },
 
@@ -249,7 +248,7 @@ export const texts = {
     title: "Cancellation and refunds",
     about: "Free to cancel until you arrive.",
     parts: [
-      "You can cancel for free until you arrive, with the link in your email or by phone. If you can’t come, please cancel, so that someone else gets the room.",
+      "You can cancel for free until you arrive, with the link in your email or by phone.",
       "You pay when you arrive, so nothing has to be refunded.",
       "To change or shorten your stay after you have arrived, please ask at the desk.",
     ],
@@ -300,8 +299,8 @@ export const texts = {
     leadText: "Guests order, ask and check in on their own phone. Your front desk answers with one tap.",
     earns: {
       offers: {
-        title: "Offers at the right hour",
-        text: "A free chai with the first snack, your own coupons, and an email at tea time to guests who haven’t ordered.",
+        title: "Offers for your guests",
+        text: "A free chai with the first snack, your own coupons, an email at tea time.",
         picture: "The email at tea time: three snacks, each with a free chai",
       },
       cars: {
@@ -316,16 +315,16 @@ export const texts = {
       },
     },
     requests: {
-      title: "Room service without the intercom",
-      text: "Towels, a repair, a wake-up call: each request rings on your screen with the room. No lines to repair, nobody tied to a phone.",
+      title: "Requests from the room",
+      text: "Towels, a repair, a wake-up call: each request shows on your screen with the room number.",
     },
     messages: {
-      title: "WhatsApp that writes itself",
-      text: "Welcome, driver, check-in, room: each message is ready at the right moment, with the guest’s own details. Your desk taps Send.",
+      title: "WhatsApp messages, ready to send",
+      text: "Welcome, driver, check-in, room: each message is ready at the right moment. Your desk taps Send.",
     },
     ratings: {
-      title: "Hear it from the guest, not from a review site",
-      text: "Guests rate their orders and their stay. A low rating is on your screen with their number, so you can call and put it right.",
+      title: "Ratings from your guests",
+      text: "Guests rate their orders and their stay. You see a low rating at once, with the guest’s number.",
     },
     whole: {
       title: "Your whole house on one screen",
@@ -340,7 +339,7 @@ export const texts = {
     },
     own: {
       title: "We run our own house on it",
-      text: (house: string) => `${house}, 33 rooms in Delhi, day and night.`,
+      text: (house: string) => `${house}, 33 rooms in Delhi`,
       link: "See our guest house",
     },
     facts: [
@@ -427,7 +426,7 @@ export const texts = {
         ] as [string, number][],
         book: "BOOK",
         steps: ["Sent", "Confirmed", "Done"],
-        rings: "It rings at the front desk until somebody answers.",
+        rings: "Waiting for the front desk to accept it.",
         busy: "The front desk is on it.",
         over: "Done",
         list: "Requests",

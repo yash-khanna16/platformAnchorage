@@ -144,7 +144,6 @@ export function Home() {
           <div class="wrap">
             <div>
               <h2>{home.owners}</h2>
-              <p>{home.ownersText}</p>
               <a class="btn" href="/software">
                 {home.ownersButton}
               </a>
