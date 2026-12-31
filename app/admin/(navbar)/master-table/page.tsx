@@ -312,14 +312,14 @@ function MasterTable() {
 
   return (
     <>
-      <div className="flex mt-10 mx-10 justify-end">
+      <div className="flex flex-wrap justify-end gap-4 max-md:gap-2 mt-10 mx-10 max-lg:mx-5">
         <Button variant="contained" color="primary" className="text-sm" onClick={exportReservationsToExcel}>
           Export Reservations
         </Button>
-        <Button variant="contained" color="primary"  onClick={exportMovementsToExcel} className="ml-4 text-sm">
+        <Button variant="contained" color="primary"  onClick={exportMovementsToExcel} className="text-sm">
           Export Movements
         </Button>
-        <Button variant="contained" color="primary" onClick={exportExternalMovementsToExcel} className="ml-4 text-sm">
+        <Button variant="contained" color="primary" onClick={exportExternalMovementsToExcel} className="text-sm">
           Export External Movements
         </Button>
       </div>
