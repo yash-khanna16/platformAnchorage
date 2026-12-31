@@ -1,3 +1,4 @@
+import SnowText from "@/app/snow/SnowText";
 import React, { ReactEventHandler, SetStateAction, useEffect, useRef, useState } from "react";
 import SearchInput from "@/app/components/Search";
 import { searchIconSecondary } from "@/assets/icons";
@@ -41,6 +42,7 @@ import {
 } from "@/app/actions/api";
 import { useRouter } from "next/navigation";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import CheckInForm from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInForm";
 import { data } from "autoprefixer";
 import CheckInFormPDF from "./CheckInFormPDF";
@@ -88,6 +90,9 @@ interface FormDataReservation {
   room: string;
 }
 
+// On a wide window these share the room that is left, so the Actions end at the right edge.
+const GROWS: Record<string, number> = { name: 6, guest_email: 6, remarks: 5, additional_info: 5, phone: 5 };
+
 const Reservations: React.FC<ReservationsProps> = ({
   rowsData,
   columns,
@@ -126,6 +131,12 @@ const Reservations: React.FC<ReservationsProps> = ({
       if (auth) setToken(auth.value);
     });
   }, []);
+
+  // The table leaves out columns while it is scrolled, the fixed Actions too. With few columns, all can stay.
+  const hasActions = !location || location === "logs";
+  useEffect(() => {
+    if (hasActions) apiRef.current.unstable_setColumnVirtualization(false);
+  }, [apiRef, hasActions]);
 
   async function fetchMeals(bookingId: string) {
     try {
@@ -474,6 +485,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             <IconButton
               style={{ marginRight: 5 }}
               onClick={async () => {
+                if (sayViewOnly("downloaded")) return;
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
                 const occupancy = await fetchOccupancy(params.row.booking_id);
@@ -599,6 +611,7 @@ const Reservations: React.FC<ReservationsProps> = ({
               <IconButton
                 className="w-[30px] px-0"
                 onClick={async () => {
+                  if (sayViewOnly("downloaded")) return;
                   const url_front = params.row.document_url
                     ? await fetchSignedDocumentUrl(token, params.row.document_url)
                     : null;
@@ -686,6 +699,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             <IconButton
               className="w-[30px] px-0"
               onClick={async () => {
+                if (sayViewOnly("downloaded")) return;
                 const meals = await fetchMeals(params.row.booking_id);
                 const movements = await fetchMovement(params.row.booking_id);
                 const occupancy = await fetchOccupancy(params.row.booking_id);
@@ -722,6 +736,12 @@ const Reservations: React.FC<ReservationsProps> = ({
     ];
   }
 
+  if (hasActions) {
+    gridColumns = gridColumns.map((column) =>
+      column.field in GROWS ? { ...column, flex: GROWS[column.field], minWidth: column.width } : column
+    );
+  }
+
   const handleEdit = (id: any) => {
     // Handle edit action here
     setEdit(true);
@@ -737,7 +757,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         <div className="mb-6">
           {location === "movement" && (
             <Typography className="text-4xl" component="div" fontWeight="bold">
-              Search Reservations
+              <SnowText>Search Reservations</SnowText>
             </Typography>
           )}
         </div>
@@ -872,7 +892,6 @@ const Reservations: React.FC<ReservationsProps> = ({
                       columns={gridColumns}
                       pagination
                       rowHeight={70}
-                      columnBufferPx={4000} // keeps the fixed Actions column in the page
                       getRowId={(row) => row.booking_id}
                       paginationModel={paginationModel}
                       onPaginationModelChange={setPaginationModel}

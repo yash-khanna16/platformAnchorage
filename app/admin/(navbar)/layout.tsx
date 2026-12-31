@@ -6,6 +6,7 @@ import LinkTrouble from "@/app/components/orders/LinkTrouble";
 import { OpeningProvider } from "@/app/components/Opening";
 import OrderAlerts from "@/app/components/orders/OrderAlerts";
 import AccessWatcher from "@/app/components/staff/AccessWatcher";
+import ViewOnlyNote from "@/app/components/staff/ViewOnlyNote";
 import StaffSnow from "@/app/snow/StaffSnow";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -24,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <MealNewsProvider>
           <OrderAlerts />
         </MealNewsProvider>
+        <ViewOnlyNote />
       </OpeningProvider>
     </LiveOrdersProvider>
   );

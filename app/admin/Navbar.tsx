@@ -1,4 +1,6 @@
 "use client";
+import SnowText, { SnowLedge } from "@/app/snow/SnowText";
+import StaffSnow from "@/app/snow/StaffSnow";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Language, Logout, ManageAccounts } from "@mui/icons-material";
@@ -56,6 +58,13 @@ const icons: Record<Route, React.ReactNode> = {
   "manage-staff": <ManageAccounts sx={{ fontSize: 22 }} />,
 };
 
+// Stands under the name for somebody who only looks.
+const ViewOnly = () => (
+  <span data-needs="view" className="mt-0.5 block w-fit rounded-full border border-gray-300 px-2 py-px text-xs font-medium text-gray-600">
+    View only
+  </span>
+);
+
 function Navbar() {
   const params = usePathname();
 
@@ -97,7 +106,7 @@ function Navbar() {
     <div data-snow-low="12" className="fixed overflow-scroll bg-white z-50 flex flex-col items-center space-y-5 top-0 left-0 h-screen w-80 max-xl:w-60 border px-10 py-5 max-lg:px-3 max-xl:px-3 max-lg:h-20 max-lg:w-screen max-lg:flex-row max-lg:py-3 max-lg:space-y-1 max-lg:justify-between">
       <div className="flex items-center font-medium text-xl max-lg:w-full">
         <Logo className="h-10" />
-        <span className="ml-3 max-lg:text-lg">Anchorage Admin</span>
+        <span className="ml-3 max-lg:text-lg"><SnowText>Anchorage Admin</SnowText><ViewOnly /></span>
       </div>
       {/* On a low window the entries move together, so that the last ones stay in view. Each needs 38 px. */}
       <div
@@ -160,10 +169,10 @@ function Navbar() {
         </button>
       </div>
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
-        <div className="p-2">
+        <div className="min-h-0 flex-1 overflow-auto p-2 pb-8">
           <div className="flex items-center my-3 font-medium text-xl max-lg:flex max-lg:items-center">
             <Logo className="h-10" />
-            <span className="ml-3">Anchorage Admin</span>
+            <span className="ml-3"><SnowText>Anchorage Admin</SnowText><ViewOnly /></span>
           </div>
           <div className="text-sm space-y-3 mt-10">
             {PAGES.map(({ route, name, needs }) => (
@@ -196,7 +205,9 @@ function Navbar() {
             </div>
           </div>
         </div>
+        {open && <StaffSnow menu />}
       </Drawer>
+      <SnowLedge className="lg:!hidden" />
       <Modal open={askLogout} onClose={() => !leaving && setAskLogout(false)}>
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>Log out?</DialogTitle>

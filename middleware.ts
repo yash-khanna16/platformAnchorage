@@ -14,7 +14,7 @@ export const config = {
   ],
 };
 
-const LOOK_AFTER_THEMSELVES = ["access", "live-meals", "live-orders", "low-ratings", "forgot", "password", "snow", "brand-logo"];
+const LOOK_AFTER_THEMSELVES = ["access", "live-meals", "live-orders", "low-ratings", "forgot", "password", "snow", "brand-logo", "ordering-settings", "menu-item"];
 
 export default async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

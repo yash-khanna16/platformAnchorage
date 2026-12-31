@@ -37,8 +37,9 @@ export const PAGES = [
 export type Route = (typeof PAGES)[number]["route"];
 
 // Everything that is open with this access, as the screens look it up. The marks `data-needs`
-// in the pages use the same words, see globals.css.
-export const openWith = (access: string[]) =>
-  access.includes("full") ? [...TICKS.map(({ key }) => key), "delete", "staff"] : access;
+// in the pages use the same words, see globals.css. "view" is somebody with "View only": everything
+// is open for them, and the last step of a change stops, see sayViewOnly in useAccess.ts.
+const ALL = [...TICKS.map(({ key }) => key), "delete", "staff"];
+export const openWith = (access: string[]) => (access.includes("full") ? ALL : access.includes("view") ? [...ALL, "view"] : access);
 
 export const firstPage = (open: string[]) => PAGES.find(({ needs }) => open.includes(needs));

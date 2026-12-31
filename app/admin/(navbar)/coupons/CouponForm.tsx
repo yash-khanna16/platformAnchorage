@@ -1,5 +1,6 @@
 "use client";
 import { fetchAllItems, saveCoupon, searchAllGuests } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Alert,
   Autocomplete,
@@ -97,6 +98,7 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
     if (!everyone && emails.length === 0) return setProblem("Please choose at least one guest, or let everyone use it.");
     const gone = onlyCategories.find((category) => !categoryIds.has(category));
     if (gone) return setProblem(`The category ${gone} has no items any more. Please remove it.`);
+    if (sayViewOnly()) return;
 
     setSaving(true);
     setProblem("");
@@ -179,7 +181,7 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
               {field("max_discount", "Highest Discount", { placeholder: "No limit" })}
             </>
           )}
-          {field("min_order_value", "Minimum Order", { placeholder: "No minimum" }, "Compared with the prices guests see, with GST.")}
+          {field("min_order_value", "Minimum Order", { placeholder: "No minimum" }, "Compared with the total in the cart, with GST.")}
 
           <FormControl className="sm:col-span-2">
             <FormLabel>Only for these categories</FormLabel>

@@ -2,6 +2,7 @@
 import { WarningRounded } from "@mui/icons-material";
 import { Button, DialogActions, DialogTitle, Divider, FormControl, FormHelperText, FormLabel, Input, Modal, ModalDialog } from "@mui/joy";
 import React, { useState } from "react";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Props = {
   children: React.ReactNode; // what is being deleted, as a question
@@ -20,6 +21,7 @@ export default function DeleteDialog({ children, remove, onDeleted, onClose, yes
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (sayViewOnly()) return;
     if (!password) return setProblem("Enter your password.");
     setBusy(true);
     try {

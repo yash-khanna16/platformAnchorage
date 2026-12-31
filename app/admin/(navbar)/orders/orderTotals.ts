@@ -40,9 +40,10 @@ export const getOrderTotal = (order: OrderType) => {
 const finalPrice = (price: number) => Number(price) + Math.round((Number(price) * 5) / 100);
 const tidy = (amount: number) => Math.round(amount * 100) / 100;
 
-// The lines staff see, which always add up to the total. Dishes have the price the guest
-// sees, with GST. Older orders rounded their GST in another way or had none: those keep
-// the price before GST, with the GST on a line of its own.
+// The lines staff see, the same as the guest's, which always add up to the total: dishes before GST as
+// on the menu, the GST, the offer. An order keeps its discount without GST, but guests read the whole
+// saving, so the GST is that of the dishes before the offer. Older orders rounded their GST in another
+// way or had none: those show what was saved with them.
 export const getOrderLines = (order: OrderType) => {
   const total = getOrderTotal(order);
   const gst = Number(order.gst) || 0;
@@ -50,11 +51,11 @@ export const getOrderLines = (order: OrderType) => {
   const fee = (Number(order.platform_fee) || 0) + (Number(order.platform_fee_gst) || 0);
   const withGst = order.items.reduce((sum, item) => sum + finalPrice(item.price) * item.qty, 0);
   const saving = tidy(withGst + fee - total);
-  const guestPrices = gst > 0 && (discount > 0 ? saving > 0 : saving === 0);
+  const offer = gst > 0 && discount > 0 && saving > 0 ? saving : tidy(discount);
   return {
-    amounts: order.items.map((item) => (guestPrices ? finalPrice(item.price) : Number(item.price)) * item.qty),
-    offer: guestPrices ? saving : tidy(discount),
-    gst: guestPrices ? 0 : tidy(gst),
+    amounts: order.items.map((item) => Number(item.price) * item.qty),
+    offer,
+    gst: tidy(gst + offer - discount),
     fee: tidy(fee),
     total: tidy(total),
   };

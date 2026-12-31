@@ -1,4 +1,6 @@
+import SnowText from "@/app/snow/SnowText";
 import { addNewBooking } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Button, DialogContent, DialogTitle, FormControl, FormLabel, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import Input from "@mui/joy/Input";
 import { FormHelperText, Snackbar } from "@mui/joy";
@@ -181,6 +183,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
 
     if (selectedCheckoutDateTime > selectedCheckinDateTime) {
       setErrors({});
+      if (sayViewOnly()) return;
       const apiFormData = {
         checkin: selectedCheckinDateTime,
         checkout: selectedCheckoutDateTime,
@@ -223,7 +226,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
 
   return (
     <form onSubmit={handleSubmit} className="space-y-10 -w-full">
-      <div className="text-3xl font-semibold mb-6">New Booking</div>
+      <div className="text-3xl font-semibold mb-6"><SnowText>New Booking</SnowText></div>
       <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
         <FormControl size="lg" className="space-y-1">
           <FormLabel className="text-ink font-medium">Name</FormLabel>

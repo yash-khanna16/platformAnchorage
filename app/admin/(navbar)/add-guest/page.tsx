@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { addGuest } from "@/app/actions/api";
 import { Button } from "@mui/joy";
 import { Snackbar } from "@mui/joy";
@@ -6,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Input } from "@mui/joy";
 import { Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type guestType = {
   guestEmail: string;
@@ -49,6 +51,7 @@ function AddGuest() {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sayViewOnly()) return;
     try {
       console.log(formData);
       if (formData.guestPhone) {
@@ -71,7 +74,7 @@ function AddGuest() {
 
   return (
     <div className="w-[1000px] mx-auto pt-10 px-10 max-lg:w-full">
-      <h1 className="text-3xl font-bold">Enter details of guests </h1>
+      <h1 className="text-3xl font-bold"><SnowText>Enter details of guests</SnowText> </h1>
       <form onSubmit={handleSubmit} className="mx-auto space-y-6">
         <div className="w-full grid grid-cols-2 gap-7 mx-auto mt-[40px] max-lg:grid-cols-1">
           <div className="space-y-2 ">

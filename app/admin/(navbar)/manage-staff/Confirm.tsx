@@ -2,6 +2,7 @@
 import { WarningRounded } from "@mui/icons-material";
 import { Alert, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
 import React, { useState } from "react";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Props = {
   yes: string;
@@ -16,6 +17,7 @@ export default function Confirm({ yes, danger = false, onYes, onClose, children 
   const [busy, setBusy] = useState(false);
 
   const go = async () => {
+    if (sayViewOnly()) return;
     setBusy(true);
     setProblem("");
     const trouble = await onYes();

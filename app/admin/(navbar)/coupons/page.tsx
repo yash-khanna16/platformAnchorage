@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { Add } from "@mui/icons-material";
 import { Alert, Button, Modal } from "@mui/joy";
 import CouponCard from "./CouponCard";
@@ -89,7 +90,7 @@ export default function Coupon() {
   return (
     <div className="m-10 max-xl:mx-5">
       <div className="flex justify-between">
-        <div className="text-3xl font-semibold text-slate-800">Coupons</div>
+        <div className="text-3xl font-semibold text-slate-800"><SnowText>Coupons</SnowText></div>
         <Button
           onClick={() => {
             setAddCoupon(true);

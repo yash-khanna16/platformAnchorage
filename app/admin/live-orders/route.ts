@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
   try {
     const response = await askServer(chosen[0], { token, ...chosen[1] });
     if (isClosed(response)) return say(403, "You don't have access to the orders.");
-    if ([401, 403].includes(response.status)) return say(401, "Please sign in again.");
+    if ([401, 403].includes(response.status) && response.headers.get("staff-access") !== "view-only") return say(401, "Please sign in again.");
     const { message, status, changed } = await response.json().catch(() => ({}));
     return NextResponse.json({ message, status, changed }, { status: response.status });
   } catch (error) {

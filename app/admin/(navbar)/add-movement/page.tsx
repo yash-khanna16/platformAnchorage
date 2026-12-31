@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import {
@@ -8,7 +9,7 @@ import {
   fetchAvailableDrivers,
 } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { useAccess } from "@/app/lib/staff/useAccess";
+import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
 import { useRouter } from "next/navigation";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import {
@@ -272,6 +273,7 @@ function AddMovement() {
         passengerNumber: "",
       });
     }
+    if (sayViewOnly()) return;
     setLoading(true);
     if (selectedPassenger.length === 0) {
       const newManualPassenger = manualPassenger.map((entry: PassengerType) => {
@@ -557,7 +559,7 @@ function AddMovement() {
 
   return (
     <div className="my-11 mx-32 max-[1420px]:mx-10 max-lg:mx-5">
-      <div className="text-3xl font-semibold mb-6">Add Movement</div>
+      <div className="text-3xl font-semibold mb-6"><SnowText>Add Movement</SnowText></div>
       <form onSubmit={submitForm} className="space-y-10 w-full my-3">
         <div className="grid grid-cols-2 gap-3 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="my-1">

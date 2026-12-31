@@ -10,6 +10,7 @@ import {
     Input,
 } from "@mui/joy";
 import { AddOrderAdmin, getAllRooms, getBookingForRoom } from '@/app/actions/api';
+import { sayViewOnly } from '@/app/lib/staff/useAccess';
 import AllItemsTable from '../tables/AllItemsTable';
 import { Hotel, Person, Note } from '@mui/icons-material';
 
@@ -103,6 +104,7 @@ function AddOrderModal({ open, setAddOrderModal, token, onAdded }: AddOrderModal
 
     const handleOrderSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (sayViewOnly()) return;
         setSubmitLoading(true)
         setProblem("")
         try {

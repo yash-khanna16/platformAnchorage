@@ -1,9 +1,11 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import { searchAllGuests, fetchMasterMovement } from "@/app/actions/api";
 import { useDebouncedCallback } from "use-debounce";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Typography, Button } from "@mui/material";
 import * as XLSX from 'xlsx'; // Import xlsx library
 
@@ -272,6 +274,7 @@ function MasterTable() {
   }, [searchTransport, rowsTransport]);
 
   const exportToExcel = (data: any[], columns: string[], filename: string) => {
+    if (sayViewOnly("downloaded")) return;
     const worksheet = XLSX.utils.json_to_sheet(data, { header: columns });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
@@ -322,7 +325,7 @@ function MasterTable() {
       </div>
       <div className="mx-5 mt-4 max-[1420px]:mx-10 max-lg:mx-5">
         <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-          Master Reservations
+          <SnowText>Master Reservations</SnowText>
         </Typography>
         <Reservations
           reload={reload}
@@ -340,7 +343,7 @@ function MasterTable() {
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
           <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-            Master Movements
+            <SnowText>Master Movements</SnowText>
           </Typography>
         </div>
         <Reservations
@@ -359,7 +362,7 @@ function MasterTable() {
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
           <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-            External Movements
+            <SnowText>External Movements</SnowText>
           </Typography>
         </div>
         <Reservations

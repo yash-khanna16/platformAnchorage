@@ -6,6 +6,7 @@
 // again, so an order that came in meanwhile still shows.
 import { io, Socket } from "socket.io-client";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { insist } from "@/app/lib/insist";
 import { MEALS_CHANGED } from "@/app/lib/meals";
 import { MealIds } from "./rules";
 
@@ -24,8 +25,12 @@ export type Link = "connecting" | "live" | "checking" | "offline" | "signed-out"
 
 const WHILE_LIVE = 2 * 60 * 1000; // only a safety net
 const WHILE_NOT = 20 * 1000;
-const GIVE_UP_AFTER = 15 * 1000;
 const SAY_NOTHING_FOR = 10 * 1000; // most drops are over before anyone needs to know
+
+async function readOrders(signal: AbortSignal): Promise<{ status: number; snapshot: Snapshot | null }> {
+  const response = await fetch("/admin/live-orders", { cache: "no-store", signal });
+  return { status: response.status, snapshot: response.ok ? await response.json() : null };
+}
 
 type Listener = { orders: (snapshot: Snapshot) => void; link: (link: Link) => void; closed: () => void };
 
@@ -66,15 +71,13 @@ export function startOrderFeed(tell: Listener) {
       return;
     }
     clearTimeout(nextAsk);
-    const request = (asking = new AbortController());
-    const giveUp = setTimeout(() => request.abort(), GIVE_UP_AFTER);
+    asking = new AbortController();
     try {
-      const response = await fetch("/admin/live-orders", { cache: "no-store", signal: request.signal });
-      if (response.status === 403 && !stopped) tell.closed(); // no access to the orders any more
-      signedOut = response.status === 401;
-      reachable = response.ok || [401, 403].includes(response.status);
-      if (response.ok) {
-        const snapshot: Snapshot = await response.json();
+      const { status, snapshot } = await insist(readOrders, asking);
+      if (status === 403 && !stopped) tell.closed(); // no access to the orders any more
+      signedOut = status === 401;
+      reachable = !!snapshot || [401, 403].includes(status);
+      if (snapshot) {
         if (stopped) return;
         tell.orders(snapshot);
         connect(snapshot.server);
@@ -82,7 +85,6 @@ export function startOrderFeed(tell: Listener) {
     } catch {
       reachable = false;
     } finally {
-      clearTimeout(giveUp);
       asking = null;
       if (!stopped) {
         report();
@@ -90,7 +92,7 @@ export function startOrderFeed(tell: Listener) {
           askAgain = false;
           ask();
         } else {
-          nextAsk = setTimeout(ask, rings ? WHILE_LIVE : WHILE_NOT);
+          nextAsk = setTimeout(ask, rings && reachable ? WHILE_LIVE : WHILE_NOT);
         }
       }
     }

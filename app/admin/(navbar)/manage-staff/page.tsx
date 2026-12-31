@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import { Add, DeleteOutline, Edit } from "@mui/icons-material";
 import { Alert, Button, IconButton, Snackbar, Table } from "@mui/joy";
 import React, { useCallback, useEffect, useState } from "react";
@@ -67,7 +68,7 @@ export default function ManageStaff() {
   return (
     <div className="m-10 max-xl:mx-5 max-md:mx-4 max-md:my-5">
       <div className="flex items-center justify-between gap-3 min-h-[44px]">
-        <h1 className="font-semibold text-slate-800 text-3xl max-md:text-[28px]">Manage Staff</h1>
+        <h1 className="font-semibold text-slate-800 text-3xl max-md:text-[28px]"><SnowText>Manage Staff</SnowText></h1>
         <Button variant="outlined" color="neutral" startDecorator={<Add />} className="max-md:min-h-[44px]" onClick={() => setPopup({ kind: "add" })}>
           Add Staff
         </Button>

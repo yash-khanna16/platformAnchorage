@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import { fetchAuditLogs } from "@/app/actions/api";
@@ -103,7 +104,7 @@ function Audit() {
     <div className="mx-5 mt-11 max-[1420px]:mx-10 max-lg:mx-5">
       
       <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-        Audit Logs
+        <SnowText>Audit Logs</SnowText>
       </Typography>
         <Reservations
           reload={reload}

@@ -18,8 +18,9 @@ export function useMealNews() {
 
 export function MealNewsProvider({ children }: { children: React.ReactNode }) {
   const [news, setNews] = useState(NOTHING);
-  // One request at a time, so an older answer never brings back a question that is answered.
-  const line = useRef<Promise<unknown>>(Promise.resolve());
+  // What was answered here. A look from just before can arrive later, and must not ask again.
+  const [answered, setAnswered] = useState<string[]>([]);
+  const line = useRef<Promise<unknown>>(Promise.resolve()); // one look at a time
   const willLook = useRef(false);
   const allowed = useAccess()("meals");
 
@@ -37,19 +38,22 @@ export function MealNewsProvider({ children }: { children: React.ReactNode }) {
   }, []);
   useMealsChanged(look, allowed);
 
-  const answer = useCallback((id: string, add: boolean) => {
-    const sent = line.current.then(async () => {
-      try {
-        setNews(await answerGuest(id, add));
-        return true;
-      } catch {
-        return false;
-      }
-    });
-    line.current = sent;
-    return sent;
+  // Not in that line: on a bad connection a look can take a while. And while the answer is on its way,
+  // a look may find that a colleague was faster.
+  const answer = useCallback(async (id: string, add: boolean) => {
+    try {
+      const after = await answerGuest(id, add);
+      setAnswered((before) => [...before, id]);
+      setNews(after);
+      return true;
+    } catch {
+      return false;
+    }
   }, []);
 
-  const value = useMemo(() => ({ ...(allowed ? news : NOTHING), answer }), [allowed, news, answer]);
+  const value = useMemo(() => {
+    const { requests, reminder } = allowed ? news : NOTHING;
+    return { requests: requests.filter(({ id }) => !answered.includes(id)), reminder, answer };
+  }, [allowed, news, answered, answer]);
   return <MealNewsContext.Provider value={value}>{children}</MealNewsContext.Provider>;
 }

@@ -1,4 +1,5 @@
 import { addNewBooking, editBooking } from "@/app/actions/api";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Button,
   Chip,
@@ -243,6 +244,7 @@ function EditBooking({
     // console.log("here")
     if (selectedCheckoutDateTime > selectedCheckinDateTime) {
       setErrors({});
+      if (sayViewOnly()) return;
       const apiFormData = {
         bookingId: initialData.booking_id,
         checkin: selectedCheckinDateTime,

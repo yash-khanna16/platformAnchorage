@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button, Input, Snackbar } from "@mui/joy";
@@ -145,7 +146,7 @@ function Meals() {
     // Room at the end, so that the message at the bottom never covers the last row.
     <div className="mt-10 mb-28 mx-14 max-xl:mx-1" ref={box} style={{ overflowAnchor: "none" }}>
       <div className="flex justify-between max-lg:items-center">
-        <div className="text-3xl font-semibold">Manage Meals</div>
+        <div className="text-3xl font-semibold"><SnowText>Manage Meals</SnowText></div>
         <Input type="date" required value={day} size="lg" onChange={(e) => e.target.value && setDay(e.target.value)} />
       </div>
       {list ? (
@@ -215,7 +216,7 @@ const Loading = () => (
 // The address with its day is only known in the browser. Until then there is the title.
 export default function ManageMeals() {
   return (
-    <Suspense fallback={<div className="mt-10 mx-14 max-xl:mx-1 text-3xl font-semibold">Manage Meals</div>}>
+    <Suspense fallback={<div className="mt-10 mx-14 max-xl:mx-1 text-3xl font-semibold"><SnowText>Manage Meals</SnowText></div>}>
       <Meals />
     </Suspense>
   );

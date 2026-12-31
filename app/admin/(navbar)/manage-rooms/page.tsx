@@ -1,4 +1,5 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import {
   Button,
   DialogActions,
@@ -21,6 +22,7 @@ import { addNewBooking, addNewRoom, deleteRoom, getAvailableRooms, getInstantRoo
 import { CircularProgress, Skeleton } from "@mui/material";
 import { Add, Cancel, Close, DeleteForever, Info, WarningRounded } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Room = {
   name: string;
@@ -104,6 +106,7 @@ function CheckAvailableRooms() {
   }, []);
 
   async function handleDelete() {
+    if (sayViewOnly()) return;
     try {
       setLoading(true);
       const res = await deleteRoom(token, delId);
@@ -126,7 +129,7 @@ function CheckAvailableRooms() {
   };
 
   async function handleAddRoom() {
-    if (room.trim() === "") return;
+    if (room.trim() === "" || sayViewOnly()) return;
     setLoading(true);
     try {
       const response = await addNewRoom(token, room);
@@ -234,7 +237,7 @@ function CheckAvailableRooms() {
   return (
     <div className="mx-4 p-4 my-5 max-[1050px]:mx-0 flex h-[95vh] max-lg:h-auto max-md space-y-4 font-medium max-lg:flex-col">
       <div className="checkin-checkout-input flex flex-col w-[35vw] border-r h-full py-2 pr-6 space-y-2  max-lg:w-[70%] max-sm:w-full mx-auto max-lg:border-none">
-        <div className="text-2xl font-semibold mb-6">Check Available Rooms</div>
+        <div className="text-2xl font-semibold mb-6"><SnowText>Check Available Rooms</SnowText></div>
         <div>
           <form
             onSubmit={(e) => {

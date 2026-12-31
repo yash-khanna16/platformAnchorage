@@ -1,10 +1,12 @@
 "use client";
+import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useMemo, useState } from "react";
 import { Dashboard, EventAvailable, MeetingRoom, RamenDining, Star } from "@mui/icons-material";
 import { Snackbar, Table } from "@mui/joy";
 import { fetchAllFeedback } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { lowRatingsChanged } from "@/app/components/feedbacks/LowRatingsBadge";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import FollowUp from "./FollowUp";
 import SortHeader from "./SortHeader";
 import { FeedbackType, Sort, newestFirst, sortFeedbacks } from "./sortFeedbacks";
@@ -110,6 +112,7 @@ function Feedback() {
   };
 
   const mark = async (feedback: FeedbackType, done: boolean) => {
+    if (sayViewOnly()) return;
     const response = await fetch("/admin/low-ratings", {
       method: "POST",
       body: JSON.stringify({ rated: feedback.rated, done }),
@@ -152,7 +155,7 @@ function Feedback() {
 
   return (
     <div className="m-5 lg:mx-8">
-      <div className="text-4xl font-semibold mt-8 my-5">Feedbacks</div>
+      <div className="text-4xl font-semibold mt-8 my-5"><SnowText>Feedbacks</SnowText></div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((c) => (
           <button

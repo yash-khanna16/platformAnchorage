@@ -4,6 +4,7 @@
 // A press shows at once and is saved a moment later. Everything that is sent says how it should
 // be, never "one more", so after a dropped line it can simply go out again.
 import { Meal, MealDay, MealTrouble, Plates, readMealDay, Row, saveMealDay } from "@/app/lib/meals";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Cell = { booking_id: string; meal: Meal };
 type Press =
@@ -141,6 +142,7 @@ export function keepDay(
   }
 
   function press(one: Press) {
+    if (sayViewOnly()) return;
     presses = [...presses, one];
     show();
     clearTimeout(timer);

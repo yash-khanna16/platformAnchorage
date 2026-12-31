@@ -1,6 +1,7 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { insist } from "@/app/lib/insist";
 import { Link, Snapshot, startOrderFeed } from "@/app/lib/orders/feed";
 import { MealIds, NO_MEAL_IDS, oldestFirst } from "@/app/lib/orders/rules";
 import { refreshAccess, useAccess } from "@/app/lib/staff/useAccess";
@@ -63,6 +64,7 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
   const clockOffset = useRef(0);
   const changes = useRef(new Map<string, Change>());
   const known = useRef<OrderType[]>([]);
+  const askedAway = useRef(new Map<string, number>()); // how often this page asked to take an order away
   const allowed = useAccess()("orders");
 
   const show = useCallback((list: OrderType[]) => {
@@ -118,15 +120,25 @@ export function LiveOrdersProvider({ children }: { children: React.ReactNode }) 
   const takeStep = useCallback<LiveOrders["takeStep"]>(
     async (step, order, details = {}) => {
       let result: StepResult;
+      const away = step === "reject" || step === "remove";
+      const asked = () => askedAway.current.get(order.order_id) ?? 0;
       try {
-        const response = await fetch("/admin/live-orders", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ step, order_id: order.order_id, ...details }),
+        // The server takes a step only once, however often it arrives.
+        const { ok, message } = await insist(async (signal) => {
+          if (away) askedAway.current.set(order.order_id, asked() + 1);
+          const response = await fetch("/admin/live-orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ step, order_id: order.order_id, ...details }),
+            signal,
+          });
+          const answer = await response.json().catch(() => ({}));
+          // Asked more than once and it is gone: one of them got through, only its answer got stuck.
+          const gone = away && response.status === 404 && asked() > 1;
+          return { ok: response.ok || gone, message: answer.message };
         });
-        const answer = await response.json().catch(() => ({}));
-        result = { ok: response.ok, message: answer.message ?? "Something went wrong. Please try again." };
-        if (response.ok) {
+        result = { ok, message: message ?? "Something went wrong. Please try again." };
+        if (ok) {
           changes.current.set(order.order_id, {
             until: Date.now() + TRUST_THIS_SCREEN_FOR,
             apply: effectOf[step](details.delay),
