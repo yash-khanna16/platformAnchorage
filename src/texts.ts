@@ -276,6 +276,11 @@ export const texts = {
         text: "They scan the code at your desk and take a photo of their ID.",
         picture: "Check-in on the guest’s phone: a passport is chosen, the photo comes next",
       },
+      requests: {
+        title: "Hear what each room needs",
+        text: "Towels, a repair or a car to the airport, with the time. Your desk answers with one tap.",
+        picture: "Services on the guest’s phone: fresh towels, cleaning, repairs, a wake-up call, and cars with their prices",
+      },
       meals: {
         title: "Know what to cook",
         text: "Breakfast, lunch and dinner for every guest, veg and non-veg.",

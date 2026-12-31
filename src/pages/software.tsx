@@ -76,6 +76,7 @@ const BEFORE: Part[] = [
   { name: "checkIn", photo: "sw-checkin", kind: "plate held", sizes: "(min-width: 760px) 280px, 250px" },
 ];
 const AFTER: Part[] = [
+  { name: "requests", photo: "sw-requests", kind: "plate held", sizes: "(min-width: 760px) 280px, 250px" },
   { name: "meals", photo: "sw-meals", kind: "plate", sizes: WIDE },
   { name: "cars", photo: "sw-cars", kind: "plate", sizes: WIDE },
   { name: "companies", photo: "sw-companies", kind: "plate tall-one", sizes: TALL },
