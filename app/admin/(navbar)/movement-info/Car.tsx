@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import car from "@/app/assets/car-white.webp";
 import { roadIcon } from "@/assets/icons";
-import { Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
+import { Button, DialogActions, DialogTitle, Modal, ModalDialog } from "@mui/joy";
 import { deleteCar } from "@/app/actions/api";
 import type { OpenTrips } from "@/app/actions/movement";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
@@ -93,21 +93,12 @@ const Car: React.FC<PropsType> = ({ name, distance, status, time, number, token,
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete {name}, {number}?
           </DialogTitle>
-          <Divider />
-          <div>
-            Are you sure you want to delete car{" "}
-            <strong>
-              {" "}
-              {name}, {number}{" "}
-            </strong>{" "}
-            ?
-          </div>
           <TripWarning what="car" open={warned} />
           <DialogActions>
             <Button variant="solid" color="danger" loading={loading} onClick={handleDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDel(false)}>
               Cancel

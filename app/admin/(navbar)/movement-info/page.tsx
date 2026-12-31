@@ -6,7 +6,6 @@ import {
   Button,
   Card,
   CircularProgress,
-  DialogContent,
   DialogTitle,
   FormControl,
   FormLabel,
@@ -276,7 +275,6 @@ function Movement() {
       <Modal open={addCarModal} onClose={() => setAddCarModal(false)}>
         <ModalDialog>
           <DialogTitle>Add New Car</DialogTitle>
-          <DialogContent>Enter details of the new car. </DialogContent>
           <form
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();
@@ -317,7 +315,6 @@ function Movement() {
       <Modal open={addDriverModal} onClose={() => setAddDriverModal(false)}>
         <ModalDialog>
           <DialogTitle>Add New Driver</DialogTitle>
-          <DialogContent>Enter details of the new driver. </DialogContent>
           <form
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();

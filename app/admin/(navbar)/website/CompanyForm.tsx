@@ -120,9 +120,7 @@ export default function CompanyForm({ company, onSaved, onClose }: Props) {
         </ModalDialog>
       </Modal>
       {removing && (
-        <Confirm yes="Remove" danger onYes={remove} onClose={() => setRemoving(false)}>
-          Remove <b>{company?.name}</b> from the website and the login page?
-        </Confirm>
+        <Confirm ask={`Remove ${company?.name} from the website and the login page?`} yes="Remove" danger onYes={remove} onClose={() => setRemoving(false)} />
       )}
     </>
   );

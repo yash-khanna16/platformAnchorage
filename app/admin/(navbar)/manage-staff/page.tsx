@@ -144,13 +144,13 @@ export default function ManageStaff() {
         />
       )}
       {popup?.kind === "renew" && (
-        <Confirm yes={isCaretaker(popup.person) ? "Make link" : "Send link"} onYes={() => renew(popup.person)} onClose={close}>
-          <p>
-            {isCaretaker(popup.person) ? "Make a new link for " : "Send "}
-            <b>{labelOf(popup.person)}</b>
-            {isCaretaker(popup.person) ? "?" : " a link for a new password?"}
-          </p>
-          <p className="mt-2 text-sm text-gray-600">
+        <Confirm
+          ask={isCaretaker(popup.person) ? `Make a new link for ${labelOf(popup.person)}?` : `Send ${labelOf(popup.person)} a link for a new password?`}
+          yes={isCaretaker(popup.person) ? "Make link" : "Send link"}
+          onYes={() => renew(popup.person)}
+          onClose={close}
+        >
+          <p className="text-sm text-gray-600">
             {isCaretaker(popup.person)
               ? `The old link stops working, and ${popup.person.name}'s phone is signed out.`
               : popup.person.access.includes("full")
@@ -161,6 +161,7 @@ export default function ManageStaff() {
       )}
       {popup?.kind === "remove" && (
         <Confirm
+          ask={`Remove ${labelOf(popup.person)}?`}
           yes="Remove"
           danger
           onYes={async () => {
@@ -171,10 +172,7 @@ export default function ManageStaff() {
           }}
           onClose={close}
         >
-          <p>
-            Are you sure you want to remove <b>{labelOf(popup.person)}</b>?
-          </p>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="text-sm text-gray-600">
             {isCaretaker(popup.person) ? "The link stops working at once." : `${labelOf(popup.person)} is signed out everywhere at once.`}
           </p>
         </Confirm>

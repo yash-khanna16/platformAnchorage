@@ -10,7 +10,7 @@ export default function DriverNumber({ driver, value, onChange }: { driver: stri
         <FormLabel sx={{ fontSize: 16, lineHeight: "24px", color: "inherit", mb: 1 }}>{driver}&apos;s phone number</FormLabel>
         <Input type="tel" size="lg" placeholder="Phone Number" value={value} onChange={(event) => onChange(event.target.value)} />
       </FormControl>
-      <p className="mt-2 text-sm">The guest gets it with the driver details. You enter it only once.</p>
+      <p className="mt-2 text-sm">The guest gets it with the driver details.</p>
     </div>
   );
 }

@@ -3,7 +3,6 @@ import SnowText from "@/app/snow/SnowText";
 import {
   Button,
   DialogActions,
-  DialogContent,
   DialogTitle,
   FormControl,
   Input,
@@ -13,7 +12,6 @@ import {
   Stack,
   Chip,
   Typography,
-  Divider,
 } from "@mui/joy";
 import { useOpening } from "@/app/components/Opening";
 import React, { useState, useEffect } from "react";
@@ -355,7 +353,6 @@ function CheckAvailableRooms() {
       <Modal open={open} onClose={() => setOpen(false)}>
         <ModalDialog>
           <DialogTitle>Add New Room</DialogTitle>
-          <DialogContent>Enter details of the new room. </DialogContent>
           <form
             onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
               event.preventDefault();
@@ -402,13 +399,11 @@ function CheckAvailableRooms() {
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete room {delId}?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete room {delId} ?</div>
           <DialogActions>
             <Button variant="solid" color="danger" loading={loading} onClick={handleDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDel(false)}>
               Cancel

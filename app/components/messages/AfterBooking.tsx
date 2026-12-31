@@ -68,7 +68,6 @@ export default function AfterBooking({ booking_id, name, arrives, onClose }: Pro
       {asks ? (
         <div className={became !== null || isReady(message) ? "mt-[22px]" : ""}>
           <Title>Does {name} need a pick-up?</Title>
-          <p className="mt-1 text-sm text-gray-600">You can also add it later, on the page Arrivals.</p>
           <Buttons>
             <Button
               className={`${BUTTON} !px-[22px]`}

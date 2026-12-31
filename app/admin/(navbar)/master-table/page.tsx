@@ -6,7 +6,7 @@ import { searchAllGuests, fetchMasterMovement } from "@/app/actions/api";
 import { useDebouncedCallback } from "use-debounce";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
-import { Typography, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import * as XLSX from 'xlsx'; // Import xlsx library
 
 type ReservationType = {
@@ -324,9 +324,9 @@ function MasterTable() {
         </Button>
       </div>
       <div className="mx-5 mt-4 max-[1420px]:mx-10 max-lg:mx-5">
-        <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
+        <h1 className="text-3xl font-semibold text-slate-800">
           <SnowText>Master Reservations</SnowText>
-        </Typography>
+        </h1>
         <Reservations
           reload={reload}
           setReload={setReload}
@@ -342,9 +342,9 @@ function MasterTable() {
       </div>
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
-          <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
+          <h1 className="text-3xl font-semibold text-slate-800">
             <SnowText>Master Movements</SnowText>
-          </Typography>
+          </h1>
         </div>
         <Reservations
           reload={reloadMovement}
@@ -361,9 +361,9 @@ function MasterTable() {
       </div>
       <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
         <div className="mb-6">
-          <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
+          <h1 className="text-3xl font-semibold text-slate-800">
             <SnowText>External Movements</SnowText>
-          </Typography>
+          </h1>
         </div>
         <Reservations
           reload={reloadTransport}

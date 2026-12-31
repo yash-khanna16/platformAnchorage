@@ -55,29 +55,15 @@ export default function Settings({ settings, onChange, say }: Props) {
 
   return (
     <form onSubmit={save} noValidate className="mt-5 max-w-[860px] space-y-5">
-      <Box title="Take bookings now">
+      <section className="bg-white border border-gray-200 rounded-2xl px-5 py-2 max-md:px-4 divide-y divide-gray-200">
         <Flip label="Take bookings now" on={open} busy={busy !== ""} onFlip={(on) => flip({ open: on }, on ? "Website bookings are on" : "Website bookings are off")}>
-          {!open
-            ? "The website asks guests to call. Switch on to take bookings again."
-            : sells
-            ? "Guests can book on the website. Switch off to stop new bookings at once."
-            : "Guests can book as soon as there are rooms and prices below."}
+          {!open ? "The website asks guests to call." : !sells && "Guests can book as soon as there are rooms and prices below."}
         </Flip>
-      </Box>
-
-      <Box title="Check the email with a code">
-        <Flip label="Check the email with a code" on={!!code} busy={busy !== ""} onFlip={(on) => flip({ code: on ? "email" : null }, on ? "Guests need a code now" : "Guests book without a code now")}>
-          {code ? "Guests type in a code from their email before they can book." : "Guests can book with any email address."}
-        </Flip>
-      </Box>
-
-      {offers && (
-        <Box title="“Send me offers” is ticked from the start">
-          <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")}>
-            {offers === "ticked" ? "Guests who don’t want offers take the tick away. From May 2027 the law wants guests to tick it themselves." : "Only guests who tick the box themselves get offers."}
-          </Flip>
-        </Box>
-      )}
+        <Flip label="Check the email with a code" on={!!code} busy={busy !== ""} onFlip={(on) => flip({ code: on ? "email" : null }, on ? "Guests need a code now" : "Guests book without a code now")} />
+        {offers && (
+          <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")} />
+        )}
+      </section>
 
       <Box title="Rooms and prices">
         {roomTypes.map(({ id, name, takes }) => (
@@ -123,7 +109,7 @@ export default function Settings({ settings, onChange, say }: Props) {
             </div>
           </div>
         ))}
-        <p className="text-sm text-gray-600">Per night, without GST. You can still give these rooms to anyone while they are free.</p>
+        <p className="text-sm text-gray-600">Per night, without GST.</p>
       </Box>
 
       <Box title="Other prices on some days">
@@ -159,11 +145,14 @@ export default function Settings({ settings, onChange, say }: Props) {
 const PLANS = ["room", "breakfast"] as const;
 const PLAN: Record<Plan, string> = { room: "Room only", breakfast: "With breakfast" };
 
-type FlipProps = { label: string; on: boolean; busy: boolean; onFlip: (on: boolean) => void; children: React.ReactNode };
+type FlipProps = { label: string; on: boolean; busy: boolean; onFlip: (on: boolean) => void; children?: React.ReactNode };
 const Flip = ({ label, on, busy, onFlip, children }: FlipProps) => (
-  <div className="flex items-center gap-3">
+  <div className="flex min-h-[52px] items-center justify-between gap-4 py-2">
+    <div>
+      <div className="font-semibold text-slate-800">{label}</div>
+      {children && <div className="text-sm text-gray-600">{children}</div>}
+    </div>
     <Switch checked={on} disabled={busy} onChange={({ target }) => onFlip(target.checked)} slotProps={{ input: { "aria-label": label } }} />
-    <span>{children}</span>
   </div>
 );
 

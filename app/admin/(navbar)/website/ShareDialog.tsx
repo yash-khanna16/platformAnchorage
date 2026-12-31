@@ -81,10 +81,7 @@ export default function ShareDialog({ website, guests: mostGuests, nights, daysA
             {problem}
           </Alert>
         ) : (
-          <>
-            <p className="text-sm text-gray-600">Leave the dates empty for the first page of the website.</p>
-            <div className="border rounded-md bg-gray-50 px-3 py-2.5 text-sm break-all select-all">{link.replace("https://", "")}</div>
-          </>
+          <div className="border rounded-md bg-gray-50 px-3 py-2.5 text-sm break-all select-all">{link.replace("https://", "")}</div>
         )}
         <Button size="lg" startDecorator={copied ? <Check /> : <ContentCopy />} disabled={!!problem} onClick={copy}>
           {copied ? "Copied" : "Copy link"}

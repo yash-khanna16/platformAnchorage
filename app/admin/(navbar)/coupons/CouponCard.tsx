@@ -5,7 +5,7 @@ import { Chip, Modal, ModalDialog } from "@mui/joy";
 import { Coupon } from "./page";
 import { Dispatch, SetStateAction, useState } from "react";
 import CouponForm from "./CouponForm";
-import { Button, DialogActions, DialogContent, DialogTitle, Divider, FormControl, FormLabel } from "@mui/joy";
+import { Button, DialogActions, DialogContent, DialogTitle, FormControl, FormLabel } from "@mui/joy";
 import { deleteCoupon } from "@/app/actions/api";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
@@ -138,10 +138,8 @@ function Card({
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this coupon?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete Coupon ?</div>
           {deleteFailed && <div className="text-red-600 text-sm">The coupon was not deleted. Please try again.</div>}
           <DialogActions>
             <Button
@@ -153,7 +151,7 @@ function Card({
                 handleDelete();
               }}
             >
-              Confirm
+              Delete
             </Button>
             <Button
               variant="plain"

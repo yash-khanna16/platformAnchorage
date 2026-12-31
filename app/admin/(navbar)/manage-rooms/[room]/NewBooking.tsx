@@ -240,13 +240,12 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
             required
             fullWidth
             size="lg"
-            placeholder="John Smith"
           />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
           <FormLabel>Email Address</FormLabel>
-          <Input name="email" value={formData.email} onChange={handleChange} fullWidth size="lg" placeholder="Email Address" />
+          <Input name="email" value={formData.email} onChange={handleChange} fullWidth size="lg" />
           {errors.email && (
             <FormControl error>
               {" "}
@@ -334,7 +333,6 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
             onChange={handleChange}
             type="tel"
             size="lg"
-            placeholder="Phone Number"
           />
           <FormControl error>
             <FormHelperText>{errors.phoneNumber}</FormHelperText>
@@ -350,28 +348,27 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Company Name"
           />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
           <FormLabel>Vessel</FormLabel>
-          <Input value={formData.vessel} name="vessel" onChange={handleChange} fullWidth size="lg" placeholder="Vessel" />
+          <Input value={formData.vessel} name="vessel" onChange={handleChange} fullWidth size="lg" />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
           <FormLabel>Rank</FormLabel>
-          <Input value={formData.rank} name="rank" onChange={handleChange} fullWidth size="lg" placeholder="Rank" />
+          <Input value={formData.rank} name="rank" onChange={handleChange} fullWidth size="lg" />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
           <FormLabel>ID</FormLabel>
-          <Input value={formData.id} name="id" onChange={handleChange} fullWidth size="lg" placeholder="ID" />
+          <Input value={formData.id} name="id" onChange={handleChange} fullWidth size="lg" />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
           <FormLabel className="text-ink font-medium">Remarks</FormLabel>
-          <Input value={formData.remarks} name="remarks" onChange={handleChange} fullWidth size="lg" placeholder="Remarks" />
+          <Input value={formData.remarks} name="remarks" onChange={handleChange} fullWidth size="lg" />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
@@ -382,7 +379,6 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Additional Information"
           />
         </FormControl>
 

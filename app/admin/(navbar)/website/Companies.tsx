@@ -21,8 +21,7 @@ export default function Companies({ companies, onChange, say }: Props) {
 
   return (
     <div className="mt-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-gray-600">Shown on the website and on the login page.</p>
+      <div className="flex justify-end">
         <Button variant="outlined" color="neutral" startDecorator={<Add />} className="max-md:min-h-[44px]" onClick={() => setOpen("new")}>
           Add company
         </Button>

@@ -6,10 +6,10 @@ import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useOwnWindow } from "./MessagesProvider";
 import Window, { BUTTON, Buttons, NO_INTERNET, Problem, Title } from "./Window";
 
-type Props = { title: string; hint?: string; number?: string } & ({ booking_id: string } | { driver: string });
+type Props = { title: string; number?: string } & ({ booking_id: string } | { driver: string });
 
 // The phone number of a guest or of a driver.
-export function NumberWindow({ title, hint, number = "", ...whose }: Props) {
+export function NumberWindow({ title, number = "", ...whose }: Props) {
   const { close } = useOwnWindow();
   const [typed, setTyped] = useState(number);
   const [problem, setProblem] = useState("");
@@ -46,7 +46,6 @@ export function NumberWindow({ title, hint, number = "", ...whose }: Props) {
             }}
           />
         </FormControl>
-        {hint && <p className="mt-2 text-sm text-gray-600">{hint}</p>}
         <Problem>{problem}</Problem>
         <Buttons>
           <Button type="submit" className={`${BUTTON} !px-[26px]`} loading={busy}>

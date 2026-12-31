@@ -376,7 +376,6 @@ function EditBooking({
             required
             fullWidth
             size="lg"
-            placeholder="John Smith"
           />
         </FormControl>
 
@@ -388,7 +387,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Email Address"
           />
           {errors.email && <FormHelperText error>{errors.email}</FormHelperText>}
         </FormControl>
@@ -461,7 +459,6 @@ function EditBooking({
             value={formData.phoneNumber}
             onChange={handleChange}
             size="lg"
-            placeholder="Phone Number"
           />
           {errors.phoneNumber && <FormHelperText error>{errors.phoneNumber}</FormHelperText>}
           <PhoneHint phone={formData.phoneNumber} />
@@ -475,7 +472,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Company Name"
           />
         </FormControl>
 
@@ -487,7 +483,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Vessel"
           />
         </FormControl>
 
@@ -499,7 +494,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Rank"
           />
         </FormControl>
 
@@ -511,7 +505,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="ID"
           />
         </FormControl>
 
@@ -523,7 +516,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Remarks"
           />
         </FormControl>
 
@@ -535,7 +527,6 @@ function EditBooking({
             onChange={handleChange}
             fullWidth
             size="lg"
-            placeholder="Additional Information"
           />
         </FormControl>
 

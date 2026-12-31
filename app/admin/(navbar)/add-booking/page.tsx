@@ -241,7 +241,7 @@ function NewBooking(): JSX.Element {
   return (
     <div className="mx-32 my-10 max-md:mx-10">
       <form onSubmit={handleSubmit} className="space-y-10 -w-full">
-        <div className="text-3xl font-semibold mb-6"><SnowText>Add New Booking</SnowText></div>
+        <div className="text-3xl font-semibold mb-6"><SnowText>Add Booking</SnowText></div>
         <div className="grid grid-cols-2 gap-4 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="space-y-1">
             <FormLabel className="text-ink font-medium">Name</FormLabel>
@@ -252,13 +252,12 @@ function NewBooking(): JSX.Element {
               required
               fullWidth
               size="lg"
-              placeholder="John Smith"
             />
           </FormControl>
 
           <FormControl size="lg" className="space-y-1">
             <FormLabel>Email Address</FormLabel>
-            <Input name="email" value={formData.email} onChange={handleChange} fullWidth size="lg" placeholder="Email Address" />
+            <Input name="email" value={formData.email} onChange={handleChange} fullWidth size="lg" />
             {errors.email && (
               <FormControl error>
                 {" "}
@@ -346,7 +345,6 @@ function NewBooking(): JSX.Element {
               onChange={handleChange}
               type="tel"
               size="lg"
-              placeholder="Phone Number"
             />
             <FormControl error>
               <FormHelperText>{errors.phoneNumber}</FormHelperText>
@@ -362,28 +360,27 @@ function NewBooking(): JSX.Element {
               onChange={handleChange}
               fullWidth
               size="lg"
-              placeholder="Company Name"
             />
           </FormControl>
 
           <FormControl size="lg" className="space-y-1">
             <FormLabel>Vessel</FormLabel>
-            <Input value={formData.vessel} name="vessel" onChange={handleChange} fullWidth size="lg" placeholder="Vessel" />
+            <Input value={formData.vessel} name="vessel" onChange={handleChange} fullWidth size="lg" />
           </FormControl>
 
           <FormControl size="lg" className="space-y-1">
             <FormLabel>Rank</FormLabel>
-            <Input value={formData.rank} name="rank" onChange={handleChange} fullWidth size="lg" placeholder="Rank" />
+            <Input value={formData.rank} name="rank" onChange={handleChange} fullWidth size="lg" />
           </FormControl>
 
           <FormControl size="lg" className="space-y-1">
             <FormLabel>ID</FormLabel>
-            <Input value={formData.id} name="id" onChange={handleChange} fullWidth size="lg" placeholder="ID" />
+            <Input value={formData.id} name="id" onChange={handleChange} fullWidth size="lg" />
           </FormControl>
 
           <FormControl size="lg" className="space-y-1">
             <FormLabel className="text-ink font-medium">Remarks</FormLabel>
-            <Input value={formData.remarks} name="remarks" onChange={handleChange} fullWidth size="lg" placeholder="Remarks" />
+            <Input value={formData.remarks} name="remarks" onChange={handleChange} fullWidth size="lg" />
           </FormControl>
           <FormControl size="lg" className="space-y-1">
             <FormLabel>Additional Information</FormLabel>
@@ -393,7 +390,6 @@ function NewBooking(): JSX.Element {
               onChange={handleChange}
               fullWidth
               size="lg"
-              placeholder="Additional Information"
             />
           </FormControl>
 

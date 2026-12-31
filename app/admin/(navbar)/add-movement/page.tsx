@@ -21,7 +21,6 @@ import { GridRowSelectionModel } from "@mui/x-data-grid";
 import {
   DialogActions,
   FormHelperText,
-  Divider,
   Button,
   DialogContent,
   DialogTitle,
@@ -516,7 +515,6 @@ function AddMovement() {
               required
               fullWidth
               size="lg"
-              placeholder="Enter Pick Up Location"
             />
             <PlaceChips places={forGuest ? places.others : [...places.others, ...places.ours]} onPick={(place) => setFormData((data) => ({ ...data, pickUpLocation: place }))} />
             {errors.pickUpLocation && (
@@ -535,7 +533,6 @@ function AddMovement() {
               required
               fullWidth
               size="lg"
-              placeholder="Enter Drop Location"
             />
             <PlaceChips places={forGuest ? places.ours : [...places.ours, ...places.others]} onPick={(place) => setFormData((data) => ({ ...data, dropLocation: place }))} />
             {errors.dropLocation && (
@@ -732,7 +729,6 @@ function AddMovement() {
                     disabled
                     fullWidth
                     size="lg"
-                    placeholder="Enter Remark"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -745,7 +741,6 @@ function AddMovement() {
                     disabled
                     fullWidth
                     size="lg"
-                    placeholder="Enter Rank"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1">
@@ -758,7 +753,6 @@ function AddMovement() {
                     }}
                     fullWidth
                     size="lg"
-                    placeholder="Enter Remark"
                   />
                 </FormControl>
               </div>
@@ -811,7 +805,6 @@ function AddMovement() {
                     disabled
                     fullWidth
                     size="lg"
-                    placeholder="Enter Remark"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -824,7 +817,6 @@ function AddMovement() {
                     disabled
                     fullWidth
                     size="lg"
-                    placeholder="Enter Rank"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -837,7 +829,6 @@ function AddMovement() {
                     disabled
                     fullWidth
                     size="lg"
-                    placeholder="Enter Remark"
                   />
                 </FormControl>
               </div>
@@ -923,7 +914,6 @@ function AddMovement() {
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Passenger Name"
                 />
                 {manualErrors.name && (
                   <FormControl error>
@@ -943,7 +933,6 @@ function AddMovement() {
                   fullWidth
                   size="lg"
                   type="tel"
-                  placeholder="Phone Number"
                 />
                 {manualErrors.phone && (
                   <FormControl error>
@@ -961,7 +950,6 @@ function AddMovement() {
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Company"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
@@ -973,7 +961,6 @@ function AddMovement() {
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Rank"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
@@ -985,7 +972,6 @@ function AddMovement() {
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
             </div>
@@ -1024,13 +1010,11 @@ function AddMovement() {
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this passenger?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete Passenger ?</div>
           <DialogActions>
             <Button variant="solid" color="danger" onClick={handleDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDel(false)}>
               Cancel
@@ -1047,13 +1031,11 @@ function AddMovement() {
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this passenger?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete Passenger ?</div>
           <DialogActions>
             <Button variant="solid" color="danger" onClick={handleManualDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setManualDel(false)}>
               Cancel
