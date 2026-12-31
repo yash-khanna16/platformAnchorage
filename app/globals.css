@@ -7,6 +7,10 @@
 :root body {
   @apply bg-page text-black;
 }
+/* A field that is reached with the Tab key does not stay behind the bar at the bottom, see Reminders. */
+:root {
+  scroll-padding-bottom: 5.5rem;
+}
 @media screen {
   :root[data-theme="dark"] {
     color-scheme: dark;
