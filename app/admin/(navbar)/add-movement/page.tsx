@@ -14,7 +14,7 @@ import DriverNumber from "@/app/components/messages/DriverNumber";
 import { useMessages } from "@/app/components/messages/MessagesProvider";
 import { useOpening } from "@/app/components/Opening";
 import PlaceChips from "@/app/components/PlaceChips";
-import { fetchPlaces, saveDriverPhone } from "@/app/lib/messages";
+import { fetchPlaces, notLastYear, saveDriverPhone } from "@/app/lib/messages";
 import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
 import { useSearchParams } from "next/navigation";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
@@ -555,6 +555,7 @@ function AddMovement() {
                 name="pickUpDate"
                 size="lg"
                 value={formData.pickUpDate}
+                slotProps={notLastYear()}
                 onChange={handleFormChange}
               />
               {errors.pickUpDate && (

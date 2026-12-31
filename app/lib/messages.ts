@@ -164,6 +164,8 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 // "2026-12-31"
 export const dayOf = (at: Time) => inIndia(at).toISOString().slice(0, 10);
+// For the date fields of new entries. They may come late, but in January people type last year's date.
+export const notLastYear = () => ({ input: { min: dayOf(Date.now() - 180 * 24 * 60 * 60 * 1000) } });
 // "4:00 pm", and `short` "4 pm"
 export function clock(at: Time, short = false) {
   const [hours, minutes] = [inIndia(at).getUTCHours(), inIndia(at).getUTCMinutes()];

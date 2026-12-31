@@ -4,6 +4,7 @@ import { addNewBooking, getAvailableRooms } from "@/app/actions/api";
 import AfterBooking from "@/app/components/messages/AfterBooking";
 import { useMessages } from "@/app/components/messages/MessagesProvider";
 import PhoneHint from "@/app/components/messages/PhoneHint";
+import { notLastYear } from "@/app/lib/messages";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Button, FormControl, FormLabel, Select, Option } from "@mui/joy";
 import Input from "@mui/joy/Input";
@@ -279,6 +280,7 @@ function NewBooking(): JSX.Element {
                 name="checkinDate"
                 size="lg"
                 value={formData.checkinDate}
+                slotProps={notLastYear()}
                 onChange={handleChange}
                 error={errors.checkinDate !== undefined && errors.checkinDate !== ""}
               />
