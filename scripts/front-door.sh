@@ -10,6 +10,7 @@
 # In the web server's own settings it adds one line to two addresses. Everything else stands in
 # files of its own. The settings are copied first and tested before they count. If the staff app,
 # the server or any other address doesn't answer as before, they are put back by themselves.
+# Closing needs nothing but the web server: it also works when the website is broken or gone.
 
 set -uo pipefail
 trap '' HUP                                  # keep going if the browser tab closes
@@ -21,6 +22,7 @@ OWN=$NGINX/website                           # the website's own files
 LIMITS=$NGINX/conf.d/01-website.conf
 KEPT="/var/backups/nginx-before-website-$(date +%Y%m%d-%H%M%S)"
 CHANGING=no
+WAIT=20                                      # seconds for an answer
 
 if [ "$(id -u)" = 0 ]; then S=(); else S=(sudo); fi
 if docker info >/dev/null 2>&1; then D=(docker); else D=(sudo docker); fi
@@ -30,64 +32,71 @@ give_up() { printf '\nSTOPPED: %s\nNothing was changed.\n' "$*"; exit 1; }
 port_of() { "${D[@]}" inspect -f '{{range $p, $b := .HostConfig.PortBindings}}{{range $b}}{{.HostPort}}{{end}}{{end}}' "$1" 2>/dev/null; }
 
 # Asks this machine, whatever the address leads to outside. Prints the status and where it leads.
-ask()    { local at="$1" path="$2"; shift 2; curl -s -m 20 --path-as-is --noproxy "$at" --resolve "$at:443:127.0.0.1" "$@" "https://$at$path"; }
+ask()    { local at="$1" path="$2"; shift 2; curl -s -m $WAIT --path-as-is --noproxy "$at" --resolve "$at:443:127.0.0.1" "$@" "https://$at$path"; }
 answer() { ask "$1" "$2" -o /dev/null -w '%{http_code} %{redirect_url}'; }
 page()   { ask "$1" "$2"; }
 
-# Goes through the server blocks of a file. Prints the names of every block on port 443, or with
-# `line` puts that line in front of "location / {" of the one that `is` describes.
+# Goes through the server blocks of a file. Prints the names of every block on port 443, with `has`
+# only of those where that stands. Or with `line` puts that line in front of "location / {" of the
+# one that has the name `name` or leads to the port `port`.
 read -r -d '' BLOCKS <<'AWK'
 { text[NR] = $0; bare = $0; sub(/#.*/, "", bare)
-  if (depth == 0 && bare ~ /^[ \t]*server[ \t]*\{/) { first = NR; secure = 0; ours = 0; names = ""; root = 0 }
+  if (depth == 0 && bare ~ /^[ \t]*server[ \t]*\{/) { first = NR; secure = 0; ours = 0; names = ""; root = 0; held = 0 }
   if (bare ~ /listen[ \t][^;]*443/) secure = 1
   if (match(bare, /server_name[ \t][^;]*;/)) names = " " substr(bare, RSTART + 12, RLENGTH - 13) " "
   if (port != "" && bare ~ ("proxy_pass[ \t]+http://(127\\.0\\.0\\.1|localhost):" port "[;/ \t]")) ours = 1
   if (!root && bare ~ /^[ \t]*location[ \t]+\/[ \t]*\{/) root = NR
   if (index(bare, line) && line != "") there = 1
+  if (has == "" || index(bare, has)) held = 1
   depth += gsub(/\{/, "{", bare) - gsub(/\}/, "}", bare)
   if (first && depth == 0) {
-    if (secure && line == "") print names
+    if (secure && line == "" && held) print names
     if (secure && root && ((name != "" && index(names, " " name " ")) || ours)) { put[root] = 1; found++ }
     first = 0 } }
 END { if (line == "") exit
   if (there || found != 1) exit 3
   for (n = 1; n <= NR; n++) { if (n in put) { match(text[n], /^[ \t]*/); print substr(text[n], 1, RLENGTH) line } print text[n] } }
 AWK
+names() { local file; for file in "$NGINX"/conf.d/*.conf; do "${S[@]}" cat "$file" | awk "$@" "$BLOCKS"; done | tr -s ' ' '\n' | grep .; }
 
 put_back() {
   CHANGING=no
   say "Something is not as it should be, so I am putting the settings back..."
-  "${S[@]}" rm -rf "$OWN" "$LIMITS"
-  "${S[@]}" cp -a "$KEPT/." "$NGINX/"
+  "${S[@]}" cp -a "$KEPT/." "$NGINX/"   # first this: no line may ever name a file that is gone
+  "${S[@]}" test -e "$KEPT/website" || "${S[@]}" rm -rf "$OWN" "$LIMITS"
   if "${S[@]}" nginx -t >/dev/null 2>&1 && "${S[@]}" nginx -s reload 2>/dev/null; then say "Everything is as it was before."; else say "PROBLEM: run  sudo nginx -t  and look at $KEPT"; fi
 }
 trap '[ "$CHANGING" = yes ] && put_back' EXIT
 trap 'exit 130' INT TERM
 wrong() { printf '\nWRONG: %s\n' "$*"; exit 1; }   # while changing: puts everything back
 
+[[ "${1:-}" =~ ^(open|close|check)$ ]] || { echo "Say open, close or check."; exit 1; }
+[ "$1" = close ] && WAIT=3   # there may be trouble, and then every second counts
 [ -d "$NGINX/conf.d" ] || give_up "I could not find the settings of the web server."
-PORT="$(port_of "$NAME")"
-[ -n "$PORT" ] || give_up "the website does not run here yet. First: bash $(dirname "$0")/deploy.sh"
-FACTS="$(curl -s -m 20 "http://127.0.0.1:$PORT/api/site/start")"
-DOMAIN="$(sed -n 's/.*"website":"https:\/\/\([^"\/]*\)".*/\1/p' <<< "$FACTS")"
 OPEN="$("${S[@]}" grep -lE "include $OWN/" "$NGINX"/conf.d/*.conf 2>/dev/null)"
+[ -n "$OPEN" ] && NOW=open || NOW=closed
+[ "$1" = check ] && echo "The web address is $NOW for the website."
+[ "$1 $NOW" = "close closed" ] && { echo "The web address is closed for the website already."; exit 0; }
 
-case "${1:-}" in
-  open|close) ;;
-  check)
-    [ -n "$OPEN" ] && echo "The web address is open for the website." || echo "The web address is closed for the website."
-    [ -n "$DOMAIN" ] || give_up "the website doesn't say its address."
-    echo "https://$DOMAIN/             $(answer "$DOMAIN" /)"
-    echo "https://$DOMAIN/admin/login  $(answer "$DOMAIN" /admin/login)"
-    exit 0 ;;
-  *) echo "Say open, close or check."; exit 1 ;;
-esac
+if [ "$1" = open ] || [ $NOW = closed ]; then
+  PORT="$(port_of "$NAME")"
+  [ -n "$PORT" ] || give_up "the website does not run here yet. First: bash $(dirname "$0")/deploy.sh"
+  FACTS="$(curl -s -m 20 "http://127.0.0.1:$PORT/api/site/start")"
+  DOMAIN="$(sed -n 's/.*"website":"https:\/\/\([^"\/]*\)".*/\1/p' <<< "$FACTS")"
+  [ -n "$DOMAIN" ] || give_up "the website doesn't answer, or doesn't say its address."
+else
+  DOMAIN="$(names -v has="include $OWN/address.conf" | grep -v '^www\.' | head -1)"   # the website may be gone
+fi
 
-[ -n "$DOMAIN" ] || give_up "the website doesn't answer, or doesn't say its address."
-"${S[@]}" nginx -t >/dev/null 2>&1 || give_up "the web server's settings have a mistake already. Run: sudo nginx -t"
+if [ "$1" = check ]; then
+  echo "https://$DOMAIN/             $(answer "$DOMAIN" /)"
+  echo "https://$DOMAIN/admin/login  $(answer "$DOMAIN" /admin/login)"
+  exit 0
+fi
+[ "$1" = close ] || "${S[@]}" nginx -t >/dev/null 2>&1 || give_up "the web server's settings have a mistake already. Run: sudo nginx -t"
 
 # ---- What has to stay as it is ------------------------------------------------
-OTHERS="$(for file in "$NGINX"/conf.d/*.conf; do "${S[@]}" cat "$file" | awk "$BLOCKS"; done | tr -s ' ' '\n' | grep -vxE "(www\.)?${DOMAIN//./\\.}|" | sort -u)"
+OTHERS="$(names | grep -vxE "(www\.)?${DOMAIN//./\\.}" | sort -u)"
 as_before() {
   local name
   for name in $OTHERS; do echo "$name/ $(answer "$name" /)"; done
@@ -96,7 +105,7 @@ as_before() {
 }
 BEFORE="$(as_before)"
 echo "Has to stay as it is:"; sed 's/^/        /' <<< "$BEFORE"
-grep -q "^$DOMAIN/admin/login 200" <<< "$BEFORE" || give_up "the login page of the staff app doesn't open."
+[ "$1" = close ] || grep -q "^$DOMAIN/admin/login 200" <<< "$BEFORE" || give_up "the login page of the staff app doesn't open."
 
 "${S[@]}" mkdir -p "$KEPT" && "${S[@]}" cp -a "$NGINX/." "$KEPT/" || give_up "I could not copy the settings."
 CHANGING=yes
@@ -162,12 +171,13 @@ diff -r "$KEPT/conf.d" "$NGINX/conf.d" | sed 's/^/        /'
 sleep 2
 
 # ---- Is everything right? -----------------------------------------------------
+# Closed means: the settings from before the website. Nothing that goes wrong now may open it again.
+[ "$1" = open ] || { CHANGING=no; wrong() { printf 'LOOK  %s\n' "$*"; }; }
 AFTER="$(as_before)"
-[ "$AFTER" = "$BEFORE" ] || { diff <(echo "$BEFORE") <(echo "$AFTER"); wrong "another address answers differently now."; }
-echo "PASS  the staff app and every other address answer as before"
+if [ "$AFTER" = "$BEFORE" ]; then echo "PASS  the staff app and every other address answer as before"
+else diff <(echo "$BEFORE") <(echo "$AFTER"); wrong "another address answers differently now."; fi
 script="$(page "$DOMAIN" /admin/login | grep -oE '/_next/static/[^"]+\.js' | head -1)"
-[ -n "$script" ] && [ "$(answer "$DOMAIN" "$script")" = "200 " ] || wrong "the files of the staff app don't open."
-echo "PASS  the files of the staff app open"
+if [ -n "$script" ] && [ "$(answer "$DOMAIN" "$script")" = "200 " ]; then echo "PASS  the files of the staff app open"; else wrong "the files of the staff app don't open."; fi
 
 if [ "$1" = open ]; then
   check() { [ "$2" = "$3" ] && echo "PASS  $1" || wrong "$1: $2 instead of $3"; }
@@ -175,12 +185,11 @@ if [ "$1" = open ]; then
   [[ "$FACTS" == *'"software":true'* ]] && SOFTWARE=/software || SOFTWARE=""   # only its maker has a page about it
   for path in / /rooms /booking /contact $SOFTWARE /robots.txt /icon.svg /api/site/start; do check "$path opens" "$(answer "$DOMAIN" "$path")" "200 "; done
   check "www. leads to the address without it" "$(answer "www.$DOMAIN" /rooms)" "301 https://$DOMAIN/rooms"
-  API="$(for file in "$NGINX"/conf.d/*.conf; do "${S[@]}" cat "$file" | grep -q "$OWN/server.conf" && "${S[@]}" cat "$file" | awk "$BLOCKS"; done | tr -s ' ' '\n' | grep . | head -1)"
+  API="$(names -v has="include $OWN/server.conf" | head -1)"
   for path in /api/site/start /API/site/start //api//site/start /api/%73ite/start; do check "the server's own address doesn't answer $path" "$(answer "$API" "$path")" "404 "; done
   CHANGING=no
   say "DONE. https://$DOMAIN/ shows the website. The settings from before are in $KEPT"
   echo "If anything looks wrong:  bash $0 close"
 else
-  CHANGING=no
   say "DONE. The website is off the web address: https://$DOMAIN/ answers $(answer "$DOMAIN" /)"
 fi
