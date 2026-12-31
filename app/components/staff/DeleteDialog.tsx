@@ -50,7 +50,7 @@ export default function DeleteDialog({ children, note, remove, onDeleted, onClos
             type="password"
             autoFocus
             autoComplete="off"
-            placeholder="Password"
+           
             value={password}
             onChange={(event) => {
               setPassword(event.target.value);
