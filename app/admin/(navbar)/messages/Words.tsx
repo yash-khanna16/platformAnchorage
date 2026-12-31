@@ -115,6 +115,7 @@ export default function Words({ page, text, wrong, onChange }: Props) {
           className={`${LAYER} relative m-0 min-h-full w-full resize-none overflow-hidden border-0 bg-transparent text-ink outline-none`}
         />
       </div>
+      {!wrong && <p className="mt-2 text-sm text-gray-600">A line is left out when we don&apos;t know what belongs in it, for example the car.</p>}
     </Box>
   );
 }
