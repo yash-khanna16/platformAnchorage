@@ -7,12 +7,13 @@ import { Broken, Call, Note, Send, Waiting } from "../parts/bits.tsx";
 import { Failed, Field, Input, Select, useForm, useOnce } from "../parts/form.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Photo } from "../parts/photo.tsx";
-import { go } from "../router.ts";
+import { go, goBack, goPast } from "../router.ts";
 import { addDays, many, nightsBetween, rupees, sayDay } from "../say.ts";
 import { bookLink, fromQuery, NOTHING, toQuery } from "../search.ts";
 import { useRooms, useSite } from "../site.ts";
 import { texts } from "../texts.ts";
 import type { Offer, Plan, Quote, Search, Start } from "../types.ts";
+import { Code, CodeProblem, Sent } from "./code.tsx";
 import { isFree, people } from "./rooms.tsx";
 
 const { book: say, wrong } = texts;
@@ -60,36 +61,60 @@ export function Book() {
 
 const EMPTY = { name: "", country: "+91", phone: "", email: "", arrival: "", invoice: "", company: "", gstin: "" };
 
-type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number; other?: Offer } | { reason: "wait"; minutes?: number } | { reason: "trouble"; trouble: Trouble };
+type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number; other?: Offer } | CodeProblem;
+const CODE = "#code"; // the step after the details
 
 function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: Offer }) {
   const { start, place, found, setBooking, setDraft } = useSite();
   const [quote, setQuote] = useState(offer.rates[plan] as Quote);
   const [busy, once] = useOnce();
   const [problem, setProblem] = useState<Problem | null>(null);
+  // Where the code went, and the email this tab has confirmed. Kept, because a phone may load the page
+  // again after the guest has looked into their emails.
+  const [sent, setSent] = useKept<Sent | null>("sent", null);
+  const [confirmed, setConfirmed] = useKept("confirmed", "");
+  const [sending, onceMore] = useOnce();
+  const [nobodys, setNobodys] = useState(""); // an email that doesn't exist
+  const change = useRef(false);
   const below = useRef<HTMLDivElement>(null);
   const form = useForm("details", EMPTY, {
     name: checkName,
     phone: (phone, { country }) => fullPhone(country, phone).wrong,
-    email: checkEmail,
+    email: (email) => checkEmail(email) || (email.trim() === nobodys ? wrong.emailGone : ""),
     company: (company, { invoice }) => (invoice ? checkSomething(wrong.company)(company) : ""),
     gstin: (gstin, { invoice }) => (invoice ? checkGstin(gstin) : ""),
   });
   const { values } = form;
   const reason = problem?.reason;
+  const details = `/book${place.query}`;
 
   // What concerns the room is said above it, what concerns the sending is said at the button.
   const above = reason === "taken" || reason === "price" || reason === "limit" || reason === "closed";
+  const atCode = place.hash === CODE && sent !== null && sent.email !== confirmed && !above;
   useEffect(() => {
     if (above) scrollTo(0, 0);
     else if (problem) below.current?.scrollIntoView({ block: "center" });
   }, [problem]);
+  useEffect(() => void (nobodys && form.passes()), [nobodys]);
+  // "Change" leads to the email, once the page stands where it was left.
+  useEffect(() => {
+    if (atCode || !change.current) return;
+    change.current = false;
+    setTimeout(() => document.getElementById("email")?.focus(), 60);
+  }, [atCode]);
+  const toEmail = () => {
+    change.current = true;
+    goBack(details);
+  };
 
   const arrivals = arrivalsFor(search, start);
-  const book = async () => {
+  // Without a code the server sends one, unless the email is confirmed.
+  const book = async (code = "") => {
     const typed = form.passes();
     if (!typed) return;
-    setProblem(null);
+    // While the code goes out once more, the page stays as it is.
+    if (code || !atCode || reason === "trouble") setProblem(null);
+    const email = typed.email.trim();
     try {
       const { from, to, guests } = search;
       const company = typed.invoice ? clean(typed.company) : "";
@@ -100,22 +125,41 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         rooms: offer.rooms,
         name: clean(typed.name),
         phone: fullPhone(typed.country, typed.phone).phone,
-        email: typed.email.trim(),
+        email,
         arrival: arrivals.some(({ id }) => id === typed.arrival) ? typed.arrival : "",
         company,
         gstin: company && cleanGstin(typed.gstin),
         expect: quote.total,
+        visit: visit(),
+        code,
       });
+      if (!answer.ok && answer.reason === "email") {
+        setNobodys(email);
+        if (atCode) toEmail();
+        return;
+      }
+      if (!answer.ok && answer.reason === "code") {
+        if (answer.code !== "sent") return setProblem({ reason: answer.code ?? "wrong" });
+        setProblem(null);
+        setConfirmed("");
+        setSent({ email, at: Date.now(), times: sent?.email === email ? sent.times + 1 : 1 });
+        if (where().hash !== CODE) go(details + CODE);
+        return;
+      }
       found.clear();
       if (answer.ok) {
         const { booking } = answer;
         forget("attempt");
+        setConfirmed(email);
         setDraft(NOTHING);
         setBooking(booking, true);
         // Also if the guest has gone back meanwhile: the room is booked, and they have to know.
-        go(`/booking#${booking.code}.${booking.key}`, { replace: where().path === "/book" });
+        const page = `/booking#${booking.code}.${booking.key}`;
+        if (where().hash === CODE && place.before === details) goPast(page);
+        else go(page, { replace: where().path === "/book" });
         return;
       }
+      if (code && answer.reason !== "wait") setConfirmed(email); // what is left is about the room
       if (answer.reason === "price" && answer.quote) {
         setProblem({ reason: "price", before: quote.total });
         setQuote(answer.quote);
@@ -131,17 +175,53 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
   };
   const send = (event?: Event) => {
     event?.preventDefault();
-    once(book);
+    once(() => book());
   };
 
   const list = `/rooms${toQuery(search)}`;
   const canSend = reason !== "taken" && reason !== "closed" && reason !== "limit";
   const trouble = problem?.reason === "trouble" ? problem.trouble : null;
+  const codeNext = !atCode && start.code !== undefined && !(confirmed && values.email.trim() === confirmed);
   const button = (
-    <Send busy={busy} busyText={say.busy} form="book">
-      {reason === "price" ? say.priceButton(rupees(quote.total)) : trouble ? say.again : say.button}
+    <Send busy={busy} busyText={codeNext ? texts.code.sending : say.busy} form="book">
+      {reason === "price" ? say.priceButton(rupees(quote.total)) : trouble ? say.again : codeNext ? texts.code.next : say.button}
     </Send>
   );
+  const sheet = <Sheet search={search} plan={plan} offer={offer} quote={quote} gone={reason === "taken"} />;
+  const bar = (
+    <div class="bar">
+      <span class="num">
+        <b>{rupees(quote.total)}</b>
+        <span class="soft small">{say.pay}</span>
+      </span>
+      {button}
+    </div>
+  );
+  if (atCode) {
+    return (
+      <main class="wrap page tight step">
+        <a class="link back" href={details} data-back>
+          <Icon name="left" size={22} />
+          {texts.code.back}
+        </a>
+        <div class="cols">
+          <aside class="side only-wide">{sheet}</aside>
+          <Code
+            sent={sent}
+            problem={problem as CodeProblem | null}
+            busy={busy}
+            sending={sending}
+            details={details}
+            button={button}
+            onCode={(code) => once(() => book(code))}
+            onAgain={() => onceMore(() => book())}
+            onChange={() => (change.current = true)}
+          />
+        </div>
+        {reason !== "old" && bar}
+      </main>
+    );
+  }
   return (
     <main class="wrap page tight">
       <a class="link back" href={list} data-back>
@@ -150,9 +230,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
       </a>
       {above && <Above problem={problem as Problem} list={list} search={search} plan={plan} quote={quote} most={start.limits.openBookings} send={send} />}
       <div class="cols">
-        <aside class="side">
-          <Sheet search={search} plan={plan} offer={offer} quote={quote} gone={reason === "taken"} />
-        </aside>
+        <aside class="side">{sheet}</aside>
         <form class="form" id="book" noValidate onSubmit={send}>
           <h1 tabIndex={-1}>{say.title}</h1>
           <Field id="name" label={say.name} wrong={form.wrong("name")}>
@@ -166,6 +244,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
           </Field>
           <Field id="email" label={say.email} wrong={form.wrong("email")}>
             <Input form={form} id="email" type="email" inputMode="email" autocomplete="email" maxLength={120} />
+            {codeNext && !form.wrong("email") && <p class="small soft below">{texts.code.hint}</p>}
           </Field>
           <Arrival form={form} search={search} arrivals={arrivals} />
           <label class="tick">
@@ -198,15 +277,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
           {canSend && <div class="only-wide">{button}</div>}
         </form>
       </div>
-      {canSend && (
-        <div class="bar">
-          <span class="num">
-            <b>{rupees(quote.total)}</b>
-            <span class="soft small">{say.pay}</span>
-          </span>
-          {button}
-        </div>
-      )}
+      {canSend && bar}
     </main>
   );
 }
@@ -218,6 +289,18 @@ function idFor(choice: string): string {
   const id = newId();
   remember("attempt", { choice, id });
   return id;
+}
+
+// This tab, so that an email confirmed here counts only here.
+function visit(): string {
+  const id = recall<string>("visit") ?? newId();
+  remember("visit", id);
+  return id;
+}
+
+function useKept<T>(name: string, otherwise: T): [T, (value: T) => void] {
+  const [value, setValue] = useState<T>(() => recall<T>(name) ?? otherwise);
+  return [value, (next) => (remember(name, next), setValue(next))];
 }
 
 type AboveProps = { problem: Problem; list: string; search: Search; plan: Plan; quote: Quote; most: number; send: () => void };

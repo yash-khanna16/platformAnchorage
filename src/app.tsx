@@ -111,8 +111,9 @@ export function App(given: Given) {
     const samePage = place.path === shown.current;
     shown.current = place.path;
     if (move !== "new") return restoreScroll();
-    if (!samePage || !place.hash) scrollTo(0, 0);
-    if (/^#[\w-]+$/.test(place.hash)) scrollToPart(place.hash, samePage);
+    const part = Page === Book ? "" : place.hash; // there it is the step with the code
+    if (!samePage || !part) scrollTo(0, 0);
+    if (/^#[\w-]+$/.test(part)) scrollToPart(part, samePage);
   }, [place, move]);
 
   const site: Site = {

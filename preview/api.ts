@@ -21,8 +21,8 @@ const TYPES = facts.types as RoomType[];
 const { limits } = facts;
 
 // What goes wrong with the next booking. Chosen in the strip at the top, happens once.
-export type Problem = "" | "taken" | "price" | "limit" | "net" | "down";
-export const next: { problem: Problem; happened: () => void } = { problem: "", happened: () => {} };
+export type Problem = "" | "taken" | "price" | "limit" | "net" | "down" | "old" | "wait";
+export const next: { problem: Problem; happened: () => void; sent: (code: string) => void } = { problem: "", happened: () => {}, sent: () => {} };
 
 const today = new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 const last = addDays(today, limits.daysAhead);
@@ -74,6 +74,7 @@ function nearest(stay: Search): Found["near"] {
 
 export const start: Start = {
   ...(facts as unknown as Start),
+  code: "email",
   companies: COMPANIES,
   today,
   first: today,
@@ -94,6 +95,26 @@ const find = (code: string, right: (booking: Booking) => boolean) => {
   return booking ? { ok: true as const, booking } : { ok: false as const, reason: "not_found" as const };
 };
 
+// The code for each email. No email is sent, the strip at the top shows what would be in it.
+const codes = new Map<string, { code: string; tries: number }>();
+const confirmed = new Set<string>();
+const about = (code: "sent" | "wrong" | "old") => ({ ok: false as const, reason: "code" as const, code });
+function sendCode(email: string) {
+  if (/\.(con|comm|cm)$/.test(email)) return { ok: false as const, reason: "email" as const };
+  const code = codes.get(email) ?? { code: String(100000 + Math.floor(Math.random() * 900000)), tries: 0 };
+  codes.set(email, code);
+  next.sent(code.code);
+  return about("sent");
+}
+function wrongCode(email: string, typed: string, old: boolean) {
+  const code = codes.get(email);
+  if (!code || old || code.tries >= 5) return codes.delete(email), about("old");
+  if (typed !== code.code) return (code.tries += 1), about("wrong");
+  confirmed.add(email);
+  next.sent("");
+  return null;
+}
+
 export const api: typeof real = {
   start: async () => start,
   rooms: async (search) => {
@@ -101,18 +122,22 @@ export const api: typeof real = {
     const offers = TYPES.map((type) => offer(type, search));
     return { open: true, offers, near: offers.some(({ fits }) => fits) ? [] : nearest(search) };
   },
-  book: async ({ type, from, to, guests, rooms, name, phone, email, expect, ...more }) => {
+  book: async ({ type, from, to, guests, rooms, name, phone, email, expect, code, ...more }) => {
     await wait(900);
     const plan = more.plan as Plan;
     const { problem } = next;
     next.happened();
     if (problem === "net" || problem === "down") throw new Trouble(problem);
+    if (problem === "wait") return { ok: false, reason: "wait", minutes: 40 };
+    const bad = code && !confirmed.has(email) && wrongCode(email, code, problem === "old");
+    if (bad) return bad;
     if (problem === "limit") return { ok: false, reason: "limit" };
     if (problem === "taken") gone.push({ type, from, to });
     if (problem === "price") PRICES[type][plan] = PRICES[type][plan].map((price) => price + 250);
     const price = quote(type, plan, nightsBetween(from, to), guests, rooms);
     if (freeRooms(type, from, to) < rooms) return { ok: false, reason: "taken" };
     if (price.total !== expect) return { ok: false, reason: "price", quote: price };
+    if (!confirmed.has(email)) return sendCode(email);
     const typeName = TYPES.find(({ id }) => id === type)?.name ?? type;
     const booking: Booking = { code: signs(5), key: signs(24), state: "confirmed", type, typeName, plan, guests, rooms, from, to, name, phone, email, total: price.total };
     bookings.push(booking);

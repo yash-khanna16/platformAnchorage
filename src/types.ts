@@ -39,6 +39,7 @@ export type Company = { name: string; logo: { file: string; width: number; heigh
 
 export type Start = {
   open: boolean;
+  code?: "email"; // before booking, a code shows that this is theirs
   house: House;
   companies?: Company[];
   arrivals: { id: string; text: string }[];
@@ -73,5 +74,6 @@ export type Booking = {
   email: string;
   total: number;
 };
-export type Refusal = "closed" | "taken" | "price" | "limit" | "not_found" | "inside" | "wait";
-export type Answer<T> = ({ ok: true } & T) | { ok: false; reason: Refusal; minutes?: number; quote?: Quote };
+// "code": it was sent and has to be typed in, is wrong, or doesn't work any more. "email": nobody has this address.
+export type Refusal = "closed" | "taken" | "price" | "limit" | "not_found" | "inside" | "wait" | "code" | "email";
+export type Answer<T> = ({ ok: true } & T) | { ok: false; reason: Refusal; minutes?: number; quote?: Quote; code?: "sent" | "wrong" | "old" };

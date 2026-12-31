@@ -74,6 +74,7 @@ svg { flex: none; }
 textarea.input { height: auto; min-height: 96px; padding: 13px 14px; resize: vertical; }
 .input:focus { outline: 2px solid var(--navy); outline-offset: -1px; border-color: var(--navy); }
 .bad .input { border: 2px solid var(--red); }
+.bad .input:focus { outline-color: var(--red); }
 .wrong { display: flex; align-items: flex-start; gap: 7px; margin-top: 7px; color: var(--red); font-size: 15px; line-height: 1.35; font-weight: 500; }
 .wrong svg { margin-top: 1px; }
 .tel { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
@@ -85,6 +86,7 @@ textarea.input { height: auto; min-height: 96px; padding: 13px 14px; resize: ver
 .tick input { flex: none; width: 22px; height: 22px; accent-color: var(--navy); }
 #code { letter-spacing: .12em; text-transform: uppercase; }
 #gstin { text-transform: uppercase; }
+#digits { width: 224px; height: 64px; font-size: 30px; font-weight: 600; letter-spacing: .27em; }
 
 /* Something to know before going on */
 .note { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 18px; border-radius: 4px; background: var(--red-soft); overflow-wrap: anywhere; }

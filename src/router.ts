@@ -25,6 +25,7 @@ let step: Step;
 let place: Place;
 let listener: (place: Place, move: Move) => void;
 let closing = 0;
+let past = { href: "", timer: 0 };
 
 function tell(move: Move): void {
   place = { ...where(), layer: step.layer, before: step.before };
@@ -55,6 +56,7 @@ function moved(): void {
   const before = path + query + hash;
   if (isStep(history.state)) step = history.state;
   else put("replaceState", { key: newKey(), layer: null, before });
+  if (past.href) return takePlace();
   const samePage = address() === before;
   tell(samePage && step.layer !== layer ? "layer" : "back");
 }
@@ -66,6 +68,22 @@ export function go(href: string, { replace = false } = {}): void {
   const instead = replace || step.layer !== null || href === address();
   const before = replace || href === address() ? step.before : address();
   put(instead ? "replaceState" : "pushState", { key: newKey(), layer: null, before }, href);
+  tell("new");
+}
+
+// To a page that takes the place of this one and of the one before it: once the room is booked, the
+// details and the code are over.
+export function goPast(href: string): void {
+  if (step.before === null) return go(href, { replace: true });
+  past = { href, timer: window.setTimeout(takePlace, 500) }; // if there is nothing to go back to
+  history.back();
+}
+
+function takePlace(): void {
+  const { href, timer } = past;
+  clearTimeout(timer);
+  past = { href: "", timer: 0 };
+  put("replaceState", { key: newKey(), layer: null, before: step.before }, href);
   tell("new");
 }
 

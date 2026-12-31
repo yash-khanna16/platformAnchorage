@@ -41,6 +41,8 @@ export type NewBooking = {
   company: string;
   gstin: string;
   expect: number;
+  visit: string; // this tab: an email that was confirmed here needs no second code
+  code: string; // from the email, "" to be sent one
 };
 export type NewRequest = { id: string; topic: "company" | "software"; name: string; company: string; phone: string; rooms?: string; message?: string };
 

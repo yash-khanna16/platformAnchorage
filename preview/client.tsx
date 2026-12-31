@@ -13,13 +13,17 @@ const PROBLEMS: [Problem, string][] = [
   ["limit", "two bookings are open already"],
   ["net", "there is no internet"],
   ["down", "our server doesn’t answer"],
+  ["old", "the code is an old one"],
+  ["wait", "there were too many tries"],
 ];
 
 function Strip() {
   const [text, setText] = useState("");
   const [problem, setProblem] = useState<Problem>("");
+  const [code, setCode] = useState("");
   next.problem = problem;
   next.happened = () => setProblem("");
+  next.sent = setCode;
   useEffect(() => {
     const look = (event: MouseEvent) => {
       const link = (event.target as Element).closest?.("a")?.getAttribute("href") ?? "";
@@ -31,7 +35,7 @@ function Strip() {
   }, []);
   return (
     <div class="strip" role="note">
-      <span>{text || "To try out. Nothing is booked or sent."}</span>
+      <span>{text || (code ? <>The code in the email: <b>{code}</b></> : "To try out. Nothing is booked or sent.")}</span>
       <label>
         When I book,{" "}
         <select id="problem" value={problem} onChange={(event) => setProblem(event.currentTarget.value as Problem)}>

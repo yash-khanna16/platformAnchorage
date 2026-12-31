@@ -177,6 +177,17 @@
 .fineprint { font-size: 14px; line-height: 1.6; color: var(--grey); }
 .fineprint a { padding: 8px 0; color: var(--ink); text-underline-offset: 3px; }
 .form > div:empty { display: none; }
+.step .sent { margin-top: 12px; font-size: 17px; overflow-wrap: anywhere; }
+.step .sent b { font-weight: 600; }
+.step .sent a { padding: 10px 0; color: var(--navy); font-weight: 600; text-decoration-color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.step .help { display: grid; gap: 4px; }
+.step .ways, .step .once { display: flex; align-items: center; gap: 26px; min-height: 44px; }
+.step .once { gap: 8px; font-weight: 500; }
+.step .once svg { color: var(--green); }
+@media (max-width: 759px) {
+  .step { display: flex; flex-direction: column; min-height: calc(100vh - 64px); min-height: calc(100svh - 64px); }
+  .step .bar { margin-top: auto; }
+}
 .bar { position: sticky; bottom: 0; z-index: 4; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; margin: 24px -20px -72px; padding: 12px 20px 14px; background: #fff; border-top: 1px solid var(--line); }
 html:has(.bar) { scroll-padding-bottom: 96px; } /* whoever goes from field to field with the keys sees the field, not the bar over it */
 .bar b { display: block; font-size: 19px; line-height: 1.25; font-weight: 600; }
