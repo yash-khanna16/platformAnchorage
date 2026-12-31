@@ -12,7 +12,7 @@ import RoomPicker from "./RoomPicker";
 type Props = { settings: WebsiteSettings; onChange: (settings: WebsiteSettings) => void; say: (message: string) => void };
 
 export default function Settings({ settings, onChange, say }: Props) {
-  const { open, code, offers, roomTypes, allRooms, saved } = settings;
+  const { open, code, roomTypes, allRooms, saved } = settings;
   const [form, setForm] = useState(() => formOf(settings));
   const [picking, setPicking] = useState(""); // the type whose rooms are being chosen
   const [busy, setBusy] = useState<"" | "switch" | "save">("");
@@ -60,9 +60,6 @@ export default function Settings({ settings, onChange, say }: Props) {
           {!open ? "The website asks guests to call." : !sells && "Guests can book as soon as there are rooms and prices below."}
         </Flip>
         <Flip label="Check the email with a code" on={!!code} busy={busy !== ""} onFlip={(on) => flip({ code: on ? "email" : null }, on ? "Guests need a code now" : "Guests book without a code now")} />
-        {offers && (
-          <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")} />
-        )}
       </section>
 
       <Box title="Rooms and prices">

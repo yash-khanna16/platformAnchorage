@@ -52,7 +52,7 @@ function SendEmails() {
   }
   return (
     <div className="w-[700px] mx-auto pt-10 px-10 max-md:w-full">
-      <h1 className=" text-3xl font-bold"><SnowText>Welcome Email Template</SnowText> </h1>
+      <h1 className=" text-3xl font-bold"><SnowText>Welcome email</SnowText> </h1>
       <form className=" mx-auto" onSubmit={handleEdit}>
         <div className=" mt-[40px] space-y-2 ">
           <div className="flex flex-col">

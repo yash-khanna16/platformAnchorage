@@ -10,6 +10,7 @@ import CheckInFormPDF from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInForm
 import { PDFViewer } from "@react-pdf/renderer";
 import { Skeleton } from "@mui/joy";
 import OrderFormPDF from "@/app/admin/(navbar)/manage-rooms/[room]/OrdersFormPDF"
+import PastStays from "./PastStays";
 
 export type OrderDetails = {
   booking_id: string;   // Unique identifier for the booking
@@ -81,6 +82,7 @@ function Guests() {
     "Remarks",
     "Additional Information",
   ];
+  const [past, setPast] = useState(false);
   const [search, setSearch] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<ReservationType[]>([]);
@@ -238,6 +240,23 @@ type OrderDataType = {
       <h1 className="text-3xl font-semibold text-slate-800">
         <SnowText>Search Reservations</SnowText>
       </h1>
+      <div role="tablist" className="mt-5 flex gap-2">
+        {["Current and upcoming", "Past stays"].map((name, i) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            aria-selected={past === (i === 1)}
+            onClick={() => setPast(i === 1)}
+            className="min-h-[40px] rounded-xl border px-4 font-medium text-tab-off aria-selected:text-tab-on max-md:min-h-[44px]"
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      {past ? (
+        <PastStays />
+      ) : (
         <Reservations
           reload={reload}
           setReload={setReload}
@@ -249,6 +268,7 @@ type OrderDataType = {
           columns={columns}
           headers={headers}
         />
+      )}
     </div>
   );
 }

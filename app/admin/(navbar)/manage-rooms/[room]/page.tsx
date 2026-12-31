@@ -4,6 +4,7 @@ import { useParams } from "next/navigation";
 import { useOpening } from "@/app/components/Opening";
 import { Button, FormControl, FormHelperText, FormLabel } from "@mui/joy";
 import Input from "@mui/joy/Input";
+import DeleteRoom from "./DeleteRoom";
 import NewBooking from "./NewBooking";
 import Reservations from "./Reservations";
 import { useDebouncedCallback } from "use-debounce";
@@ -161,7 +162,7 @@ function Room() {
   return (
     <div className="my-11">
       <div className="space-y-10 w-[70vw] max-lg:w-11/12 mx-auto">
-        <div className="flex space-x-2 font-medium">
+        <div className="flex items-center space-x-2 font-medium">
           <div
             onClick={() => {
               open("/admin/manage-rooms", "Manage Rooms");
@@ -171,7 +172,8 @@ function Room() {
             Rooms
           </div>
           <div>/</div>
-          <div className="text-[#121417] dark:text-gray-900"> {room} </div>
+          <div className="flex-1 text-[#121417] dark:text-gray-900"> {room} </div>
+          <DeleteRoom token={token} room={room} onDeleted={() => open("/admin/manage-rooms", "Manage Rooms")} />
         </div>
         <NewBooking setReload={setReload} reload={reload} />
         <Reservations

@@ -193,7 +193,7 @@ function When({ page, message, text, wrong, onChange }: WhenProps) {
   const { at, n, unit, clock, by_itself } = text;
   const moment = momentOf(text, page);
   const { connected, settings } = page;
-  const note = !by_itself || moment.email ? "" : !connected ? "From the day the number is connected. Until then you tap Send." : !settings.by_itself ? "Only while “Messages go out by themselves” is on." : "";
+  const note = by_itself && !moment.email && connected && !settings.by_itself ? "Only while “Messages go out by themselves” is on." : "";
   return (
     <Box title="Goes out" wrong={wrong}>
       {message?.stays ? (
@@ -234,8 +234,8 @@ function When({ page, message, text, wrong, onChange }: WhenProps) {
           )}
         </div>
       )}
-      {moment.by_hand && <p className="mt-2 text-sm text-gray-600">When you tap Send.</p>}
-      {!moment.by_hand && !moment.answer && (
+      {(moment.by_hand || (!connected && !moment.email && !moment.answer)) && <p className="mt-2 text-sm text-gray-600">When you tap Send.</p>}
+      {!moment.by_hand && !moment.answer && (connected || moment.email) && (
         <RadioGroup
           orientation="horizontal"
           aria-label="By itself or not"
