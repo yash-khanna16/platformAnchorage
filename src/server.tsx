@@ -52,6 +52,9 @@ function readFiles(folder: string, url: string): void {
 readFiles(path.join(HERE, "public"), "");
 const script = [...files.keys()].find((name) => /^\/_site\/client-.*\.js$/.test(name)) as string;
 const fonts = [...files.keys()].filter((name) => name.endsWith(".woff2"));
+// Facebook and others keep the picture of a link under its address, so a new picture gets a new one.
+const named = (name: string) => `${name}?${createHash("sha1").update((files.get(name) as File).body).digest("hex").slice(0, 8)}`;
+const pictures = { house: named("/share.jpg"), software: named("/share-software.jpg") };
 
 // ---- The server with the bookings
 
@@ -110,7 +113,7 @@ function draw(given: Given, isPage: boolean): string {
   const { house } = given.start;
   const { title, about } = headOf(page, given.start);
   const software = page === "/software";
-  const picture = `${house.website}${software ? "/share-software.jpg" : "/share.jpg"}`;
+  const picture = house.website + (software ? pictures.software : pictures.house);
   const hidden = !isPage || PRIVATE.includes(page);
   const facts = {
     "@context": "https://schema.org",
