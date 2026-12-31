@@ -5,8 +5,8 @@ import { passwordHeaders } from "@/app/lib/staff/session";
 
 export const dynamic = "force-dynamic";
 
-const READ = { bookings: "fetchWebsiteBookings", settings: "fetchWebsiteSettings", companies: "fetchCompanies" } as const;
-const CHANGE = { save: "saveWebsiteSettings", switch: "switchWebsite", company: "saveCompany", remove: "removeCompany", cancel: "cancelWebsiteBooking" } as const;
+const READ = { bookings: "fetchWebsiteBookings", customers: "fetchCustomers", settings: "fetchWebsiteSettings", companies: "fetchCompanies" } as const;
+const CHANGE = { save: "saveWebsiteSettings", switch: "switchWebsite", company: "saveCompany", remove: "removeCompany", cancel: "cancelWebsiteBooking", stop: "stopCustomer", move: "moveCustomer", add: "addCustomer" } as const;
 
 // ?what=bookings
 export async function GET(request: NextRequest) {

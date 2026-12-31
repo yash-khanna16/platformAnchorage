@@ -3,15 +3,17 @@ import { InsertLink } from "@mui/icons-material";
 import { Button, Snackbar, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
 import React, { useEffect, useState } from "react";
 import { useAnswer, Waiting } from "@/app/components/useAnswer";
-import { fetchCompanies, fetchWebsiteBookings, fetchWebsiteSettings } from "@/app/lib/website";
+import { fetchCompanies, fetchCustomers, fetchWebsiteBookings, fetchWebsiteSettings } from "@/app/lib/website";
 import SnowText from "@/app/snow/SnowText";
 import Bookings from "./Bookings";
 import Companies from "./Companies";
+import Customers from "./Customers";
 import Settings from "./Settings";
 import ShareDialog from "./ShareDialog";
 
 export default function Website() {
   const bookings = useAnswer(fetchWebsiteBookings);
+  const customers = useAnswer(fetchCustomers);
   const settings = useAnswer(fetchWebsiteSettings);
   const companies = useAnswer(fetchCompanies);
   const [sharing, setSharing] = useState(false);
@@ -57,7 +59,15 @@ export default function Website() {
           }}
         >
           <Tab value="bookings">Bookings</Tab>
-          <Tab value="rooms">Rooms and prices</Tab>
+          {/* Four names in a row need shorter ones on the phone. */}
+          <Tab value="customers">
+            <span className="max-md:hidden">Potential customers</span>
+            <span className="md:hidden">Customers</span>
+          </Tab>
+          <Tab value="rooms">
+            <span className="max-md:hidden">Rooms and prices</span>
+            <span className="md:hidden">Rooms</span>
+          </Tab>
           <Tab value="companies">Companies</Tab>
         </TabList>
         <TabPanel value="bookings" sx={{ p: 0 }}>
@@ -71,6 +81,13 @@ export default function Website() {
             />
           ) : (
             <Waiting failed={bookings.failed} text="The bookings could not be loaded." again={bookings.load} />
+          )}
+        </TabPanel>
+        <TabPanel value="customers" sx={{ p: 0 }}>
+          {customers.data ? (
+            <Customers customers={customers.data} onChange={customers.setData} say={setMessage} />
+          ) : (
+            <Waiting failed={customers.failed} text="The potential customers could not be loaded." again={customers.load} />
           )}
         </TabPanel>
         {/* Stays while the bookings are open, so that nothing half typed is lost. */}

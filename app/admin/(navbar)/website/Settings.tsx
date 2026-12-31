@@ -12,7 +12,7 @@ import RoomPicker from "./RoomPicker";
 type Props = { settings: WebsiteSettings; onChange: (settings: WebsiteSettings) => void; say: (message: string) => void };
 
 export default function Settings({ settings, onChange, say }: Props) {
-  const { open, code, roomTypes, allRooms, saved } = settings;
+  const { open, code, offers, roomTypes, allRooms, saved } = settings;
   const [form, setForm] = useState(() => formOf(settings));
   const [picking, setPicking] = useState(""); // the type whose rooms are being chosen
   const [busy, setBusy] = useState<"" | "switch" | "save">("");
@@ -30,7 +30,7 @@ export default function Settings({ settings, onChange, say }: Props) {
     const answer = await switchWebsite(switches);
     setBusy("");
     if (!answer.ok) return setProblem(answer.message ?? "Not changed. Check the internet and try again.");
-    onChange({ ...settings, open: answer.data.open, code: answer.data.code });
+    onChange({ ...settings, open: answer.data.open, code: answer.data.code, offers: answer.data.offers });
     say(done);
   };
 
@@ -68,6 +68,12 @@ export default function Settings({ settings, onChange, say }: Props) {
       <Box title="Check the email with a code">
         <Flip label="Check the email with a code" on={!!code} busy={busy !== ""} onFlip={(on) => flip({ code: on ? "email" : null }, on ? "Guests need a code now" : "Guests book without a code now")}>
           {code ? "Guests type in a code from their email before they can book." : "Guests can book with any email address."}
+        </Flip>
+      </Box>
+
+      <Box title="“Send me offers” is ticked from the start">
+        <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")}>
+          {offers === "ticked" ? "Guests who don’t want offers take the tick away. From May 2027 the law wants guests to tick it themselves." : "Only guests who tick the box themselves get offers."}
         </Flip>
       </Box>
 

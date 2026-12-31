@@ -54,7 +54,7 @@ export default function Bookings({ bookings, onCancelled }: Props) {
               <th className="w-[86px]">Code</th>
               <th>Guest</th>
               <th className="w-[17%]">Room</th>
-              <th className="w-[102px]">Check in</th>
+              <th className="w-[128px]">Check in</th>
               <th className="w-[102px]">Check out</th>
               <th className="w-[72px]">Guests</th>
               <th className="w-[94px]">To collect</th>
@@ -77,7 +77,9 @@ export default function Bookings({ bookings, onCancelled }: Props) {
                   <Rooms {...booking} />
                   <div className="text-gray-600">{kindOf(booking)}</div>
                 </td>
-                <td className="whitespace-nowrap">{dayText(booking.from)}</td>
+                <td>
+                  <Arrives {...booking} />
+                </td>
                 <td className="whitespace-nowrap">{dayText(booking.to)}</td>
                 <td>{booking.guests}</td>
                 <td>{toCollect(booking)}</td>
@@ -107,7 +109,9 @@ export default function Bookings({ bookings, onCancelled }: Props) {
               <Fact name="Room">
                 <Rooms {...booking} /> {kindOf(booking)}
               </Fact>
-              <Fact name="Check in">{dayText(booking.from)}</Fact>
+              <Fact name="Check in">
+                <Arrives {...booking} />
+              </Fact>
               <Fact name="Check out">{dayText(booking.to)}</Fact>
               <Fact name="Guests">{booking.guests}</Fact>
               <Fact name="To collect">{toCollect(booking)}</Fact>
@@ -156,6 +160,14 @@ const Phone = ({ phone }: { phone: string }) => (
       {phoneText(phone)}
     </a>
   </div>
+);
+
+// A car that fetches them, from where they told us.
+const Arrives = ({ from, pickUp, state }: WebsiteBooking) => (
+  <>
+    <span className="whitespace-nowrap">{dayText(from)}</span>
+    {pickUp && state !== "cancelled" && <div className="font-semibold">{pickUp} pick-up</div>}
+  </>
 );
 
 const Unchecked = ({ unchecked, state }: WebsiteBooking) =>
