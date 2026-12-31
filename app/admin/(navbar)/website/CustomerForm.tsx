@@ -16,15 +16,19 @@ export default function CustomerForm({ onSaved, onClose }: Props) {
   const [wants, setWants] = useState(WANTS[0]);
   const [found, setFound] = useState("");
   const [typed, setTyped] = useState({ name: "", company: "", phone: "", email: "", about: "" });
-  const [wrong, setWrong] = useState<{ name?: string; phone?: string; all?: string }>({});
+  const [wrong, setWrong] = useState<{ name?: string; phone?: string; email?: string; all?: string }>({});
   const [busy, setBusy] = useState(false);
   const isRooms = wants === WANTS[0];
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     const { name, company, phone, email, about } = Object.fromEntries(Object.entries(typed).map(([part, text]) => [part, text.trim()])) as typeof typed;
-    const missing = { name: name.length < 2 ? "Enter the name." : undefined, phone: phone || email ? undefined : "Enter the phone number or the email." };
-    if (missing.name || missing.phone) return setWrong(missing);
+    const missing = {
+      name: name.length < 2 ? "Enter the name." : undefined,
+      phone: phone || email ? undefined : "Enter the phone number or the email.",
+      email: email && !/^\S+@\S+\.\S+$/.test(email) ? "Check the email." : undefined,
+    };
+    if (missing.name || missing.phone || missing.email) return setWrong(missing);
     if (sayViewOnly()) return;
     setBusy(true);
     setWrong({});
@@ -34,10 +38,14 @@ export default function CustomerForm({ onSaved, onClose }: Props) {
     setBusy(false);
   };
 
-  const field = (part: keyof typeof typed, label: string, type = "text", error?: string) => (
+  const type = (part: keyof typeof typed) => (event: React.ChangeEvent<HTMLInputElement>) => {
+    setTyped({ ...typed, [part]: event.target.value });
+    setWrong({ ...wrong, [part]: undefined, ...(part === "email" && { phone: undefined }) }); // the email will do instead of the phone
+  };
+  const field = (part: keyof typeof typed, label: string, kind = "text", error?: string) => (
     <FormControl error={!!error}>
       <FormLabel>{label}</FormLabel>
-      <Input type={type} value={typed[part]} autoComplete="off" slotProps={{ input: { maxLength: 120 } }} onChange={(event) => setTyped({ ...typed, [part]: event.target.value })} />
+      <Input type={kind} value={typed[part]} autoComplete="off" slotProps={{ input: { maxLength: 120 } }} onChange={type(part)} />
       {error && <FormHelperText role="alert">{error}</FormHelperText>}
     </FormControl>
   );
@@ -58,7 +66,7 @@ export default function CustomerForm({ onSaved, onClose }: Props) {
           {field("name", "Name", "text", wrong.name)}
           {field("company", isRooms ? "Company" : "Guest house and city")}
           {field("phone", "Phone", "tel", wrong.phone)}
-          {field("email", "Email", "email")}
+          {field("email", "Email", "email", wrong.email)}
         </div>
         <Choice label="How did they find us?" options={FOUND} value={found} onPick={setFound} />
         <FormControl>
