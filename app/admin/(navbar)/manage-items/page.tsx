@@ -1,7 +1,8 @@
 "use client";
 import SnowText from "@/app/snow/SnowText";
-import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateItem, updateCategory } from "@/app/actions/api";
+import { deleteItem, fetchAllItems, putItem, saveDayAndNight, updateCategory } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { insist } from "@/app/lib/insist";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Autocomplete,
@@ -58,6 +59,32 @@ const sellsByTheClock = (category: string, items: MenuItem[]) =>
 
 type ItemsByCategory = Record<string, MenuItem[]>;
 
+// What can be changed in the edit window. The numbers stay as they are typed until they are saved.
+const EDITABLE = ["name", "price", "base_price", "time_to_prepare", "type", "category", "description"] as const;
+type Draft = Record<(typeof EDITABLE)[number], string>;
+const draftOf = (item: MenuItem) => Object.fromEntries(EDITABLE.map((field) => [field, String(item[field] ?? "")])) as Draft;
+const LABELS: Partial<Record<keyof MenuItem, string>> = { price: "price ₹", base_price: "base price ₹" };
+
+// Sends only what was changed, with what this page showed before. A page with an older list can then
+// never put back a price that somebody changed meanwhile, and the same change can safely go out twice.
+async function saveChange(item: MenuItem, now: Partial<MenuItem>): Promise<{ item: MenuItem; clash: boolean }> {
+  const was = Object.fromEntries(Object.keys(now).map((field) => [field, item[field as keyof MenuItem]]));
+  const { status, answer } = await insist(async (signal) => {
+    const response = await fetch("/admin/menu-item", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ item_id: item.item_id, was, now }),
+      cache: "no-store",
+      signal,
+    });
+    if (response.status === 504) throw new Error("The server did not answer");
+    return { status: response.status, answer: await response.json() };
+  }).catch(() => ({ status: 0, answer: null }));
+  if (status === 200) return answer;
+  if (status === 0) throw new Error("No connection, so this may not be saved. Please check the list and try again.");
+  throw new Error(`Not saved. ${status < 500 && answer.message ? answer.message : "Please try again."}`);
+}
+
 function Items() {
   const [items, setItems] = useState<ItemsByCategory>({});
   const [token, setToken] = useState("");
@@ -71,7 +98,8 @@ function Items() {
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
   const [edit, setEdit] = useState(false);
-  const [editId, setEditId] = useState("");
+  const [editing, setEditing] = useState<MenuItem | null>(null); // as it was when the window opened
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [del, setDel] = useState(false);
   const [editCategoryModal, setEditCategoryModal] = useState(false);
   const [originalCategory, setOriginalCategory] = useState({ category: "", sequence: 0 });
@@ -162,36 +190,26 @@ function Items() {
   };
   
 
-  const handleAvailabilityChange =
-    (category: string, index: number) => async (event: React.ChangeEvent<HTMLInputElement>) => {
-      if (sayViewOnly()) return;
-      const newItems = { ...items };
-      newItems[category][index].available = event.target.checked;
-      try {
-        setLoading(true);
-        const res = await updateItem(token, newItems[category][index]);
-        const items: MenuItem[] = await fetchAllItems(token);
-        const itemsByCategory = items.reduce<Record<string, MenuItem[]>>((acc, item) => {
-          if (!acc[item.category]) {
-            acc[item.category] = [];
-          }
-          acc[item.category].push(item);
-          return acc;
-        }, {});
-        setItems(itemsByCategory);
-        setReload(!reload);
-        setCategories(Object.keys(itemsByCategory));
-        setLoading(false);
-        setAlert(true);
-        setMessage("Availability updated successfully");
-      } catch (error) {
-        console.log("Error updating availability item ", error);
-        setLoading(false);
-        setAlert(true);
-        setMessage("Something Went Wrong!");
-      }
-      // setItems(newItems);
-    };
+  const show = (item: MenuItem) =>
+    setItems((all) => ({ ...all, [item.category]: all[item.category]?.map((other) => (other.item_id === item.item_id ? { ...other, ...item } : other)) ?? [item] }));
+  const say = (text: string) => {
+    setMessage(text);
+    setAlert(true);
+  };
+
+  const handleAvailabilityChange = async (item: MenuItem, available: boolean) => {
+    if (sayViewOnly()) return;
+    setSwitching(item.item_id);
+    try {
+      const answer = await saveChange(item, { available });
+      show(answer.item);
+      say(`${answer.item.name} is ${answer.item.available ? "available" : "not available"}`);
+    } catch (error) {
+      say((error as Error).message);
+      setReload((was) => !was); // it may have arrived all the same
+    }
+    setSwitching("");
+  };
 
   // Whether guests can order this dish while the full kitchen is closed.
   const handleDayAndNight = async (item: MenuItem, dayAndNight: boolean) => {
@@ -209,59 +227,43 @@ function Items() {
     setMessage(!answer.ok ? answer.message : dayAndNight ? `${item.name} can be ordered day and night` : `${item.name} can be ordered in kitchen hours only`);
   };
 
-  const closeEdit = () => {
-    setEdit(false);
-    setReload(!reload); // what was typed but not saved must not stay in the list
+  const openEdit = (item: MenuItem) => {
+    setEditing(item);
+    setDraft(draftOf(item));
+    setEdit(true);
   };
+  const type = (field: keyof Draft, value: string) => setDraft((now) => now && { ...now, [field]: value });
+  const changedFields = () => (editing && draft ? EDITABLE.filter((field) => draft[field] !== draftOf(editing)[field]) : []);
 
-  const handleEditChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
-    value?: string
-  ) => {
-    const { name, value: targetValue } = e.target as HTMLInputElement;
-    const fieldName = name as keyof MenuItem; // Ensure name is a valid key of MenuItem
-
-    setItems((prevItems) => {
-      const updatedItems = { ...prevItems };
-      for (const category in updatedItems) {
-        const itemIndex = updatedItems[category].findIndex((item) => item.item_id === editId);
-        if (itemIndex !== -1) {
-          // Use a type-safe utility function to update the item
-          updatedItems[category][itemIndex] = {
-            ...updatedItems[category][itemIndex],
-            [fieldName]: castValueToFieldType(fieldName, targetValue, value),
-          };
-        }
+  const saveEdit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (sayViewOnly() || !editing || !draft || loading) return;
+    const changed = changedFields();
+    if (changed.length === 0) return setEdit(false);
+    const now = Object.fromEntries(
+      changed.map((field) => [field, field === "price" || field === "base_price" || field === "time_to_prepare" ? Number(draft[field]) : draft[field].trim()])
+    ) as Partial<MenuItem>;
+    setLoading(true);
+    try {
+      const { item, clash } = await saveChange(editing, now);
+      if (item.category === editing.category) show(item);
+      setReload((was) => !was);
+      if (clash) {
+        // Shows what is saved now. What was typed is not kept, so that nobody saves over it unseen.
+        setEditing(item);
+        setDraft(draftOf(item));
+        say("Not saved. Somebody else just changed this. These are the values now.");
+      } else {
+        setEdit(false);
+        const amounts = changed.flatMap((field) => (LABELS[field] ? [`${LABELS[field]}${item[field]}`] : []));
+        say(amounts.length ? `${item.name} saved, ${amounts.join(", ")}` : `${item.name} saved`);
       }
-      return updatedItems;
-    });
+    } catch (error) {
+      say((error as Error).message); // the window stays open with what was typed
+      setReload((was) => !was);
+    }
+    setLoading(false);
   };
-
-  // Utility function to handle type-safe assignment
-  function castValueToFieldType<T extends keyof MenuItem>(
-    key: T,
-    value: string,
-    altValue?: string
-  ): MenuItem[T] {
-    if (key === "price" || key === "time_to_prepare") {
-      return Number(value) as MenuItem[T]; // Convert to number
-    } else if (key === "type" || key === "category") {
-      return (altValue || value) as MenuItem[T]; // Use alternative value if provided
-    } else {
-      return value as MenuItem[T]; // Default case, assume string
-    }
-  }
-
-  function getItem(itemId: string): MenuItem | null {
-    for (const category in items) {
-      const item = items[category].find((item) => item.item_id === itemId);
-      if (item) {
-        item.sequence=categories.length+1;
-        return item;
-      }
-    }
-    return null; // Return null if no item with the given item_id is found
-  }
 
   return (
     <div className="m-10 max-xl:mx-5">
@@ -315,7 +317,7 @@ function Items() {
                   </tr>
                 </thead>
                 <tbody>
-                  {items[key].map((item, index) => (
+                  {items[key].map((item) => (
                     <tr key={item.item_id} className="border-b">
                       <td className="w-[20%] px-4 py-2 font-medium">{item.name}</td>
                       <td className="w-[10%] px-4 py-2">₹{item.price}</td>
@@ -347,14 +349,11 @@ function Items() {
                           <Switch
                             size="sm"
                             checked={item.available}
-                            onChange={handleAvailabilityChange(key, index)}
+                            disabled={switching === item.item_id}
+                            onChange={(event) => handleAvailabilityChange(item, event.target.checked)}
+                            slotProps={{ input: { "aria-label": `${item.name}, available` } }}
                           />
-                          <IconButton
-                            onClick={() => {
-                              setEdit(true);
-                              setEditId(item.item_id);
-                            }}
-                          >
+                          <IconButton aria-label={`Edit ${item.name}`} onClick={() => openEdit(item)}>
                             <Edit className="text-slate-500" fontSize="small" />
                           </IconButton>
                           <IconButton
@@ -528,56 +527,30 @@ function Items() {
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal open={edit} onClose={closeEdit}>
+      <Modal
+        open={edit}
+        onClose={() => {
+          if (loading) return;
+          // A tap beside the window must not throw away a new price without a word.
+          if (changedFields().length > 0) return say("Not saved yet. Press Save or Cancel.");
+          setEdit(false);
+        }}
+      >
         <ModalDialog size="lg" sx={{ width: 800, padding: 3 }}>
           <DialogTitle>
             <span className="text-2xl">Edit Item</span>
           </DialogTitle>
           <DialogContent>
             <span className="text-lg">Enter details of the item.</span>
-            <form
-              onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
-                event.preventDefault();
-                if (sayViewOnly()) return;
-                try {
-                  if (getItem(editId)) {
-                    setLoading(true);
-                    const res = await updateItem(token, getItem(editId) as MenuItem);
-                    const items: MenuItem[] = await fetchAllItems(token);
-                    const itemsByCategory = items.reduce<Record<string, MenuItem[]>>(
-                      (acc, item) => {
-                        if (!acc[item.category]) {
-                          acc[item.category] = [];
-                        }
-                        acc[item.category].push(item);
-                        return acc;
-                      },
-                      {}
-                    );
-                    setItems(itemsByCategory);
-                    setCategories(Object.keys(itemsByCategory));
-                    setLoading(false);
-                    setReload(!reload)
-                    setAlert(true);
-                    setEdit(false);
-                    setMessage("Item updated successfully");
-                  }
-                } catch (error) {
-                  console.log("Error updating item ", error);
-                  setLoading(false);
-                  setAlert(true);
-                  setMessage("Something Went Wrong!");
-                }
-              }}
-            >
+            <form onSubmit={saveEdit}>
               <Stack spacing={2}>
                 <div className="gap-3 grid grid-cols-2 max-sm:grid-cols-1">
                   <FormControl size="lg">
                     <FormLabel>Item Name</FormLabel>
                     <Input
                       name="name"
-                      value={getItem(editId)?.name}
-                      onChange={handleEditChange}
+                      value={draft?.name ?? ""}
+                      onChange={(event) => type("name", event.target.value)}
                       placeholder="Item Name"
                       autoFocus
                       required
@@ -587,8 +560,10 @@ function Items() {
                     <FormLabel>Item Price</FormLabel>
                     <Input
                       name="price"
-                      value={getItem(editId)?.price}
-                      onChange={handleEditChange}
+                      slotProps={{ input: { min: 0, step: 1 } }}
+                      onWheel={(event) => (event.target as HTMLElement).blur()}
+                      value={draft?.price ?? ""}
+                      onChange={(event) => type("price", event.target.value)}
                       type="number"
                       placeholder="Price"
                       required
@@ -598,8 +573,10 @@ function Items() {
                     <FormLabel>Base Price</FormLabel>
                     <Input
                       name="base_price"
-                      value={getItem(editId)?.base_price}
-                      onChange={handleEditChange}
+                      slotProps={{ input: { min: 0, step: 1 } }}
+                      onWheel={(event) => (event.target as HTMLElement).blur()}
+                      value={draft?.base_price ?? ""}
+                      onChange={(event) => type("base_price", event.target.value)}
                       type="number"
                       placeholder="Base Price"
                       required
@@ -609,8 +586,10 @@ function Items() {
                     <FormLabel>Time to Prepare (in mins)</FormLabel>
                     <Input
                       name="time_to_prepare"
-                      value={getItem(editId)?.time_to_prepare}
-                      onChange={handleEditChange}
+                      slotProps={{ input: { min: 0, step: 1 } }}
+                      onWheel={(event) => (event.target as HTMLElement).blur()}
+                      value={draft?.time_to_prepare ?? ""}
+                      onChange={(event) => type("time_to_prepare", event.target.value)}
                       type="number"
                       placeholder="Time To Prepare (in mins)"
                       required
@@ -621,25 +600,8 @@ function Items() {
                     <Select
                       name="type"
                       placeholder="Type"
-                      value={getItem(editId)?.type || ""}
-                      onChange={(event, value) => {
-                        const name = "type";
-                        setItems((prevItems) => {
-                          const updatedItems = { ...prevItems };
-                          for (const category in updatedItems) {
-                            const itemIndex = updatedItems[category].findIndex(
-                              (item) => item.item_id === editId
-                            );
-                            if (itemIndex !== -1) {
-                              updatedItems[category][itemIndex] = {
-                                ...updatedItems[category][itemIndex],
-                                [name]: value as string,
-                              };
-                            }
-                          }
-                          return updatedItems;
-                        });
-                      }}
+                      value={draft?.type ?? ""}
+                      onChange={(_, value) => value && type("type", value)}
                     >
                       {types.map((type) => (
                         <Option key={type} value={type}>
@@ -654,13 +616,8 @@ function Items() {
                       name="category"
                       freeSolo
                       placeholder="Category"
-                      value={getItem(editId)?.category}
-                      onInputChange={(_, value) =>
-                        handleEditChange(
-                          { target: { name: "category" } } as React.ChangeEvent<HTMLInputElement>,
-                          value
-                        )
-                      }
+                      inputValue={draft?.category ?? ""}
+                      onInputChange={(_, value) => type("category", value)}
                       options={categories}
                     />
                   </FormControl>
@@ -669,8 +626,8 @@ function Items() {
                       <FormLabel>Description</FormLabel>
                       <Textarea
                         name="description"
-                        value={getItem(editId)?.description}
-                        onChange={handleEditChange}
+                        value={draft?.description ?? ""}
+                        onChange={(event) => type("description", event.target.value)}
                         minRows={3}
                         placeholder="Description"
                         autoFocus
@@ -679,9 +636,14 @@ function Items() {
                     </FormControl>
                   </div>
                 </div>
-                <Button size="lg" loading={loading} type="submit">
-                  Edit Item
-                </Button>
+                <div className="flex justify-end gap-3">
+                  <Button size="lg" variant="outlined" color="neutral" disabled={loading} onClick={() => setEdit(false)}>
+                    Cancel
+                  </Button>
+                  <Button size="lg" loading={loading} type="submit">
+                    Save
+                  </Button>
+                </div>
               </Stack>
             </form>
           </DialogContent>

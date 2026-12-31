@@ -23,8 +23,8 @@ export default function OrderItems({ order, scroll = false }: { order: OrderType
         ))}
       </div>
       <div className="mt-2 pt-4 px-2 border-t space-y-2">
-        {offer > 0 && <Line name="Offer" amount={`−₹${offer}`} />}
         {gst > 0 && <Line name="GST" amount={`₹${gst}`} />}
+        {offer > 0 && <Line name="Offer" amount={`−₹${offer}`} />}
         {fee > 0 && <Line name="Platform fee" amount={`₹${fee}`} />}
         <Line name="Total Bill:" amount={`₹${total}`} />
       </div>

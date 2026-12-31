@@ -181,7 +181,7 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
               {field("max_discount", "Highest Discount", { placeholder: "No limit" })}
             </>
           )}
-          {field("min_order_value", "Minimum Order", { placeholder: "No minimum" }, "Compared with the prices guests see, with GST.")}
+          {field("min_order_value", "Minimum Order", { placeholder: "No minimum" }, "Compared with the total in the cart, with GST.")}
 
           <FormControl className="sm:col-span-2">
             <FormLabel>Only for these categories</FormLabel>
