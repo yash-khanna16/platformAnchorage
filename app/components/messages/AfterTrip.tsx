@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@mui/joy";
 import React, { useCallback, useEffect, useState } from "react";
-import { fetchMessage, isReady, isWaiting, Next, sayChanged, time } from "@/app/lib/messages";
+import { fetchMessage, isDue, isReady, isWaiting, Next, sayChanged, time } from "@/app/lib/messages";
 import { useAnswer } from "../useAnswer";
 import MessageBox from "./MessageBox";
 import { useOwnWindow } from "./MessagesProvider";
@@ -15,7 +15,7 @@ type Props = {
   onClose?: () => void;
 };
 
-const isNow = (message: Next) => isReady(message) && (["car_changed", "car_removed"].includes(message.at) || (message.plan?.from ?? 0) <= Date.now());
+const isNow = (message: Next) => isReady(message) && (["car_changed", "car_removed"].includes(message.at) || !message.plan || isDue(message.plan));
 
 // Once a trip is saved, the message that belongs to it is ready, for one guest after the other.
 export default function AfterTrip({ said, bookings, isNew = false, onClose }: Props) {

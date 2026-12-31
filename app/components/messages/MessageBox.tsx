@@ -2,7 +2,7 @@
 import { Schedule, WhatsApp } from "@mui/icons-material";
 import { Button } from "@mui/joy";
 import React, { useState } from "react";
-import { clock, fetchMessage, isReady, noteByHand, plannedFor, Ready, sendMessage, time, WHATSAPP_TAB, whatsAppLink } from "@/app/lib/messages";
+import { clock, fetchMessage, isDue, isReady, noteByHand, plannedFor, Ready, sendMessage, time, WHATSAPP_TAB, whatsAppLink } from "@/app/lib/messages";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import Bubble from "./Bubble";
 import NumberNote from "./NumberNote";
@@ -44,7 +44,7 @@ export default function MessageBox({ booking_id, message: given, title, canWait 
   const { kind, plan, seen, to, connected, email, text, button, by_hand } = message;
   const one = { booking_id, kind, seen };
   const [ownTitle, line] = headOf(message);
-  const waits = canWait && plan !== null && plan.from > Date.now();
+  const waits = canWait && plan !== null && !isDue(plan);
   const number = "number" in to ? to.number : null;
 
   const fail = async (why: string) => {
@@ -124,7 +124,7 @@ export default function MessageBox({ booking_id, message: given, title, canWait 
               </Button>
             )}
             {email
-              ? itself(plan && plan.from <= Date.now() ? "Send" : "Send now", "solid")
+              ? itself(plan && isDue(plan) ? "Send" : "Send now", "solid")
               : number && connected
                 ? itself(waits || line.startsWith("Planned") ? "Send now" : "Send", waits ? "outlined" : "solid")
                 : inWhatsApp(waits ? "Send now" : "Send in WhatsApp", waits ? "outlined" : "solid")}

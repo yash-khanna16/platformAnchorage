@@ -2,7 +2,7 @@
 import { WhatsApp } from "@mui/icons-material";
 import { Button, Switch } from "@mui/joy";
 import React, { useCallback, useState } from "react";
-import { fetchGuest, GuestMessage, keepQuiet, OneGuest, time, WHATSAPP_TAB, whatsAppLink } from "@/app/lib/messages";
+import { fetchGuest, GuestMessage, isDue, keepQuiet, OneGuest, time, WHATSAPP_TAB, whatsAppLink } from "@/app/lib/messages";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useOpening } from "../Opening";
 import { useAnswer } from "../useAnswer";
@@ -22,7 +22,7 @@ function stateOf({ email, sent, plan, waiting, when, can }: GuestMessage, { to, 
   if (plan?.failed) return { line: "It did not go out", act: offer("Send") };
   if (plan?.waits) return { line: "Waits for the driver", act: "Choose driver" };
   if (plan && blocked) return { line: "Waits for the guest's number" };
-  if (plan && plan.from > Date.now()) return { line: `${plan.by_itself && (email || (connected && by_itself)) ? "Planned for" : "From"} ${time(plan.from, true)}`, act: offer("Send now") };
+  if (plan && !isDue(plan)) return { line: `${plan.by_itself && (email || (connected && by_itself)) ? "Planned for" : "From"} ${time(plan.from, true)}`, act: offer("Send now") };
   if (plan) return plan.tap ? { line: "Can go out now", act: offer("Send") } : { line: "Goes out by itself in a moment" };
   if (sent) {
     const at = time(sent.at);

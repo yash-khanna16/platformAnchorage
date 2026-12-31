@@ -12,7 +12,7 @@ import MessageWindow from "@/app/components/messages/MessageWindow";
 import { NumberWindow } from "@/app/components/messages/NumberWindow";
 import { NO_INTERNET } from "@/app/components/messages/Window";
 import { useOpening } from "@/app/components/Opening";
-import { clock, dayOf, Guest, keepQuiet, noteArrived, time, Trip } from "@/app/lib/messages";
+import { clock, dayOf, Guest, isDue, keepQuiet, noteArrived, time, Trip } from "@/app/lib/messages";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Page = {
@@ -149,7 +149,7 @@ export function WhatsAppCell({ guest }: { guest: Guest }) {
     driver: () => [next!.name, "Waits for the driver", trip && <ChooseDriver key="1" trip={trip} />],
     planned: () => [
       next!.name,
-      next!.from > Date.now() ? `${next!.by_itself && connected && by_itself ? "Planned for" : "From"} ${time(next!.from, true)}` : "Goes out in a moment",
+      !isDue(next!) ? `${next!.by_itself && connected && by_itself ? "Planned for" : "From"} ${time(next!.from, true)}` : "Goes out in a moment",
       <Small key="1" onClick={() => open(next!.kind)}>
         Check
       </Small>,

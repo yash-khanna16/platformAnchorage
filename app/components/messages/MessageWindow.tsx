@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@mui/joy";
 import React, { useCallback, useEffect } from "react";
-import { fetchMessage, isReady, Next } from "@/app/lib/messages";
+import { fetchMessage, isDue, isReady, Next } from "@/app/lib/messages";
 import { useAnswer } from "../useAnswer";
 import MessageBox from "./MessageBox";
 import { useOwnWindow } from "./MessagesProvider";
@@ -19,7 +19,7 @@ export const NotLoaded = ({ message, again }: { message?: string; again: () => v
   </>
 );
 
-export const needsTap = (message: Next) => isReady(message) && !message.by_itself && message.plan !== null && message.plan.from <= Date.now();
+export const needsTap = (message: Next) => isReady(message) && !message.by_itself && message.plan !== null && isDue(message.plan);
 
 // One message to one guest. Without a kind the one that belongs to the step that was just taken. When
 // that goes out by itself, there is nothing to do here.

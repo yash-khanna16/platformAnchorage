@@ -42,10 +42,12 @@ export type To = { number: string } | { problem: "none" | "unclear" | "company" 
 export type Plan = {
   from: number;
   until: number;
+  due?: boolean; // by the server's clock. This computer's own is often some seconds behind
   waits: boolean; // for the driver
   failed: boolean; // it did not go out, or nobody knows
   by_itself: boolean;
 };
+export const isDue = ({ due, from }: Pick<Plan, "due" | "from">) => Boolean(due) || from <= Date.now();
 type Head = { kind: string; name: string; at: string; when: string; guest: string; plan: Plan | null };
 export type Ready = Head & {
   text: string;
@@ -183,7 +185,7 @@ export const time = (at: Time, short = false) => (dayOf(at) === dayOf(Date.now()
 
 // "Planned for 2:30 pm, 1 hour before the pick-up". Null: it can go out now.
 export function plannedFor({ plan, when, by_itself }: Pick<Ready, "plan" | "when" | "by_itself">) {
-  if (!plan || plan.from <= Date.now()) return null;
+  if (!plan || isDue(plan)) return null;
   const why = by_itself ? "goes out by itself" : /^\d/.test(when) && when;
   return `Planned for ${time(plan.from, true)}${why ? `, ${why}` : ""}`;
 }
