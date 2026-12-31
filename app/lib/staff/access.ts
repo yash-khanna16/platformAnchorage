@@ -35,6 +35,10 @@ export const PAGES = [
 
 export type Route = (typeof PAGES)[number]["route"];
 
+// Not in the menu, because it opens from another page. It is closed for the same people as before.
+const INSIDE = [{ route: "emails", needs: "menu" }] as const;
+export const pageAt = (route?: string) => [...PAGES, ...INSIDE].find((page) => page.route === route);
+
 // Everything that is open with this access, as the screens look it up. The marks `data-needs`
 // in the pages use the same words, see globals.css. "view" is somebody with "View only": everything
 // is open for them, and the last step of a change stops, see sayViewOnly in useAccess.ts.
