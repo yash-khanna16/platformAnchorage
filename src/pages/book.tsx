@@ -59,7 +59,8 @@ export function Book() {
   );
 }
 
-const EMPTY = { name: "", country: "+91", phone: "", email: "", arrival: "", invoice: "", company: "", gstin: "" };
+// `offers`: "yes" or "no" once the guest has touched the box.
+const EMPTY = { name: "", country: "+91", phone: "", email: "", arrival: "", invoice: "", company: "", gstin: "", offers: "", pickUp: "" };
 
 type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number; other?: Offer } | CodeProblem;
 const CODE = "#code"; // the step after the details
@@ -108,6 +109,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
   };
 
   const arrivals = arrivalsFor(search, start);
+  const rides = (start.cars ?? []).filter(({ pickUp }) => pickUp);
   // Without a code the server sends one, unless the email is confirmed.
   const book = async (code = "") => {
     const typed = form.passes();
@@ -129,6 +131,9 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         arrival: arrivals.some(({ id }) => id === typed.arrival) ? typed.arrival : "",
         company,
         gstin: company && cleanGstin(typed.gstin),
+        pickUp: rides.some(({ pickUp }) => pickUp === typed.pickUp) ? typed.pickUp : "",
+        offers: !start.offers ? "" : typed.offers === "yes" || typed.offers === "no" ? typed.offers : start.offers === "ticked" ? "left" : "",
+        offersText: start.offers ? say.offers(start.house.name) : "",
         expect: quote.total,
         visit: visit(),
         code,
@@ -247,6 +252,12 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
             {codeNext && !form.wrong("email") && <p class="small soft below">{texts.code.hint}</p>}
           </Field>
           <Arrival form={form} search={search} arrivals={arrivals} />
+          {rides.length > 0 && (
+            <Field id="pickUp" label={say.pickUp} optional>
+              <Select form={form} id="pickUp" options={[["", say.noPickUp], ...rides.map(({ pickUp = "", price }): [string, string] => [pickUp, say.pickUpFrom(pickUp, rupees(price))])]} />
+              {values.pickUp && <p class="small soft below">{say.pickUpNote}</p>}
+            </Field>
+          )}
           <label class="tick">
             <input id="invoice" type="checkbox" checked={!!values.invoice} onChange={(event) => form.set({ invoice: event.currentTarget.checked ? "yes" : "" })} />
             {say.invoice}
@@ -260,6 +271,12 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
                 <Input form={form} id="gstin" autocomplete="off" autocapitalize="characters" spellcheck={false} maxLength={20} numbers />
               </Field>
             </>
+          )}
+          {start.offers && (
+            <label class="tick">
+              <input id="offers" type="checkbox" checked={values.offers === "yes" || (!values.offers && start.offers === "ticked")} onChange={(event) => form.set({ offers: event.currentTarget.checked ? "yes" : "no" })} />
+              {say.offers(start.house.name)}
+            </label>
           )}
           <p class="fineprint">
             {say.id} {say.accept[0]}

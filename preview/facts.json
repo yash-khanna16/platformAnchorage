@@ -170,5 +170,67 @@
     "bathroom-1"
    ]
   }
+ ],
+ "cars": [
+  {
+   "icon": "plane",
+   "name": "Airport pick-up or drop",
+   "note": "Parking at actual cost",
+   "price": 788,
+   "pickUp": "Airport"
+  },
+  {
+   "icon": "train",
+   "name": "Railway station pick-up or drop",
+   "note": "Parking at actual cost",
+   "price": 1260,
+   "pickUp": "Railway station"
+  },
+  {
+   "icon": "bus",
+   "name": "Bus station drop",
+   "price": 1260
+  },
+  {
+   "icon": "metro",
+   "name": "Metro drop",
+   "note": "Chhatarpur, Yellow Line",
+   "price": 263
+  },
+  {
+   "icon": "car",
+   "name": "VFS Shivaji Stadium drop",
+   "price": 1050
+  },
+  {
+   "icon": "car",
+   "name": "Half day car",
+   "note": "4 hours, 40 km",
+   "price": 1050
+  },
+  {
+   "icon": "car",
+   "name": "Full day car",
+   "note": "8 hours, 80 km",
+   "price": 1995
+  },
+  {
+   "icon": "tour",
+   "name": "Delhi by night",
+   "note": "4 hours, 40 km, up to 5 people",
+   "price": 1575
+  },
+  {
+   "icon": "tour",
+   "name": "Delhi darshan",
+   "note": "10 hours, 100 km, up to 3 people",
+   "price": 2625
+  },
+  {
+   "icon": "tour",
+   "name": "Taj Mahal, Agra",
+   "note": "Same day return, up to 3 people",
+   "price": 7875
+  }
  ]
 }

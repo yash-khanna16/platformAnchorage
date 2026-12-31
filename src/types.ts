@@ -37,11 +37,16 @@ export type House = {
 // A company whose people stay here. Without a logo its name is shown.
 export type Company = { name: string; logo: { file: string; width: number; height: number } | null };
 
+// A car the house offers, with GST. `pickUp`: guests can order it while they book, under this name.
+export type Ride = { icon: string; name: string; note?: string; price: number; pickUp?: string };
+
 export type Start = {
   open: boolean;
   code?: "email"; // before booking, a code shows that this is theirs
+  offers?: "ticked" | "unticked"; // the form has a box for offers, and how it is at the start
   house: House;
   companies?: Company[];
+  cars?: Ride[];
   arrivals: { id: string; text: string }[];
   limits: { rooms: number; nights: number; daysAhead: number; openBookings: number };
   today: string;
@@ -73,6 +78,7 @@ export type Booking = {
   phone: string;
   email: string;
   total: number;
+  pickUp?: { name: string; price: number };
 };
 // "code": it was sent and has to be typed in, is wrong, or doesn't work any more. "email": nobody has this address.
 export type Refusal = "closed" | "taken" | "price" | "limit" | "not_found" | "inside" | "wait" | "code" | "email";

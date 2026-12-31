@@ -152,6 +152,15 @@ function Ticket({ booking }: { booking: Booking }) {
               <h2>{texts.rooms.room(booking.typeName)}</h2>
               <p class="soft">{people(booking)}</p>
               <Stay from={from} to={to} ready={coming && from < start.today} />
+              {coming && booking.pickUp && (
+                <p class="ride">
+                  <Icon name="car" size={22} />
+                  <span>
+                    {say.pickUp(booking.pickUp.name, rupees(booking.pickUp.price))}
+                    <small>{texts.book.pickUpNote}</small>
+                  </span>
+                </p>
+              )}
             </div>
             {coming && (
               <div class="due num">

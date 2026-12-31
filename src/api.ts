@@ -41,6 +41,9 @@ export type NewBooking = {
   company: string;
   gstin: string;
   expect: number;
+  pickUp: string; // where from, empty: none
+  offers: "" | "left" | "yes" | "no"; // ticked from the start and left so, ticked by the guest, or the tick taken away
+  offersText: string; // the words beside the box
   visit: string; // this tab: an email that was confirmed here needs no second code
   code: string; // from the email, "" to be sent one
 };

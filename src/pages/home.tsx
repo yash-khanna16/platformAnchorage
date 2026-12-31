@@ -13,6 +13,7 @@ const { home } = texts;
 
 export function Home() {
   const { start, draft } = useSite();
+  const { cars = [] } = start;
   const { site, address } = start.house;
   const { cover, has, meals, where } = site;
   return (
@@ -113,6 +114,30 @@ export function Home() {
         </section>
       )}
 
+      {cars.length > 0 && (
+        <section class="wrap block" id="cars">
+          <div class="headline">
+            <h2>{home.cars}</h2>
+            <span class="soft small">{home.taxes}</span>
+          </div>
+          <ul class="rides">
+            {cars.map(({ icon, name, note, price }) => (
+              <li key={name}>
+                <Icon name={icon} />
+                <span>
+                  {name}
+                  {note && <small>{note}</small>}
+                </span>
+                <b class="num">{rupees(price)}</b>
+              </li>
+            ))}
+          </ul>
+          <p class="book-car">
+            {home.carsCall} <Call />
+          </p>
+        </section>
+      )}
+
       <Sign />
 
       <section class="band">
@@ -126,6 +151,24 @@ export function Home() {
           </a>
         </div>
       </section>
+
+      {site.software && (
+        <section class="owners">
+          <div class="wrap">
+            <div>
+              <h2>{home.owners}</h2>
+              <p>{home.ownersText}</p>
+              <a class="btn" href="/software">
+                {home.ownersButton}
+              </a>
+            </div>
+            <div class="screens">
+              <Photo name="sw-rooms" alt={texts.software.pictures.rooms} sizes="(min-width: 760px) 720px, 520px" />
+              <Photo name="sw-phone-rooms" alt={texts.software.pictures.roomsPhone} sizes="190px" class="small-one" />
+            </div>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

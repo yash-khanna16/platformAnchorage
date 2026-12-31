@@ -49,11 +49,15 @@ export const Cancellation = () => (
   </Page>
 );
 
-export const Privacy = () => (
-  <Page title={texts.privacy.title}>
-    <List items={texts.privacy.parts} />
-  </Page>
-);
+export function Privacy() {
+  const { offers } = useSite().start;
+  const { title, parts, withOffers } = texts.privacy;
+  return (
+    <Page title={title}>
+      <List items={offers ? [...withOffers, ...parts.slice(1)] : parts} />
+    </Page>
+  );
+}
 
 export function Terms() {
   const { house, limits } = useSite().start;

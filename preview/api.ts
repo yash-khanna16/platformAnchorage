@@ -75,6 +75,7 @@ function nearest(stay: Search): Found["near"] {
 export const start: Start = {
   ...(facts as unknown as Start),
   code: "email",
+  offers: "ticked",
   companies: COMPANIES,
   today,
   first: today,
@@ -122,7 +123,7 @@ export const api: typeof real = {
     const offers = TYPES.map((type) => offer(type, search));
     return { open: true, offers, near: offers.some(({ fits }) => fits) ? [] : nearest(search) };
   },
-  book: async ({ type, from, to, guests, rooms, name, phone, email, expect, code, ...more }) => {
+  book: async ({ type, from, to, guests, rooms, name, phone, email, expect, code, pickUp, ...more }) => {
     await wait(900);
     const plan = more.plan as Plan;
     const { problem } = next;
@@ -139,7 +140,7 @@ export const api: typeof real = {
     if (price.total !== expect) return { ok: false, reason: "price", quote: price };
     if (!confirmed.has(email)) return sendCode(email);
     const typeName = TYPES.find(({ id }) => id === type)?.name ?? type;
-    const booking: Booking = { code: signs(5), key: signs(24), state: "confirmed", type, typeName, plan, guests, rooms, from, to, name, phone, email, total: price.total };
+    const booking: Booking = { code: signs(5), key: signs(24), state: "confirmed", type, typeName, plan, guests, rooms, from, to, name, phone, email, total: price.total, pickUp: start.cars?.map(({ pickUp = "", price }) => ({ name: pickUp, price })).find(({ name }) => name && name === pickUp) };
     bookings.push(booking);
     return { ok: true, booking };
   },

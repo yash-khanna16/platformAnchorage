@@ -83,6 +83,7 @@ textarea.input { height: auto; min-height: 96px; padding: 13px 14px; resize: ver
 .pick .input { padding-right: 34px; text-overflow: ellipsis; }
 .field .below { margin-top: 7px; }
 .tick { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; }
+.tick + .tick { margin-top: -14px; }
 .tick input { flex: none; width: 22px; height: 22px; accent-color: var(--navy); }
 #code { letter-spacing: .12em; text-transform: uppercase; }
 #gstin { text-transform: uppercase; }
