@@ -1283,6 +1283,7 @@ export async function putItem(
     price: number;
     time_to_prepare: number;
     type: string;
+    service?: object | null;
   }
 ) {
   try {

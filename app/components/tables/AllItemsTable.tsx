@@ -1,4 +1,5 @@
 import { fetchAllItems } from "@/app/actions/api";
+import { categoryName } from "@/app/admin/(navbar)/manage-items/items";
 import { Cancel, Search, ShoppingCart } from "@mui/icons-material";
 import { Checkbox, Input } from "@mui/joy";
 import React, { ChangeEvent, Dispatch, SetStateAction, useEffect, useState } from "react";
@@ -75,7 +76,7 @@ function AllItemsTable({ bookingId, token, selectedItems, setSelectedItems,maxTi
   const filteredItems = allItems.filter(
     (item: MenuItem) =>
       item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase())
+      categoryName(item.category).toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleSelectedQuantity = (itemId: string, e: ChangeEvent<HTMLInputElement>) => {
@@ -166,7 +167,7 @@ function AllItemsTable({ bookingId, token, selectedItems, setSelectedItems,maxTi
                         </div>
                       </div>
                       <span className="text-xs font-medium text-gray-600 bg-gray-100 px-2 py-1 rounded capitalize ml-2 flex-shrink-0">
-                        {item.category}
+                        {categoryName(item.category)}
                       </span>
                     </label>
                   </div>

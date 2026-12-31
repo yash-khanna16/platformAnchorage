@@ -56,6 +56,7 @@ export const own = {
     "tint-app": ["#ffc8bc", "#43201c"],
     "tint-new": ["#fdf0e1", "#33250f"], // a meal somebody has to decide about
     "tint-timeline": ["#ddddf8", "#2a2450"],
+    "tint-when": ["#e3effb", "#152c47"], // the time a guest wants something
     "coupon-flat": ["#f5f3ff", "#2a2147"],
     "coupon-percent": ["#f0f9ff", "#102c42"],
   },
@@ -80,6 +81,8 @@ export const own = {
     "coupon-flat": ["#7c3aed", "#b79bfb"],
     "coupon-percent": ["#0284c7", "#54b4ee"],
     waiting: ["#9a5b13", "#f0c27f"],
+    when: ["#12467b", "#b5d6fa"],
+    "when-now": ["#492b08", "#f2cd94"], // on tint-new
     "form-error": ["#ff0000", "#f87171"],
     search: ["#4A789C", "#8fb4d0"],
   },

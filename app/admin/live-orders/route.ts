@@ -76,22 +76,23 @@ export async function GET(request: NextRequest) {
 //   { step: "delay", order_id, delay }     total minutes on top of the preparation time
 //   { step: "reject", order_id, reason }   only works while the order waits to be accepted
 //   { step: "remove", order_id, reason }   works at any time
+// With `tellGuest` the guest reads the reason, so the form has to say so. The server does it for requests only.
 export async function POST(request: NextRequest) {
   const token = tokenIn(cookies());
   if (!token) return say(401, "Please sign in again.");
 
-  const { step, order_id, delay, reason } = await request.json().catch(() => ({}));
+  const { step, order_id, delay, reason, tellGuest } = await request.json().catch(() => ({}));
   if (!/^\d+$/.test(String(order_id))) return say(400, "Which order?");
   const orderid = String(order_id);
   // Headers can only carry plain letters, and phones type curly quotes.
-  const why = encodeURIComponent(String(reason ?? "").slice(0, 500));
+  const why = { reason: encodeURIComponent(String(reason ?? "").slice(0, 500)), ...(tellGuest === true ? { reasonforguest: "true" } : {}) };
 
   const steps: Record<string, [path: string, headers: Record<string, string>]> = {
     accept: ["updateOrderStatus", { orderid, status: "Accepted" }],
     deliver: ["updateOrderStatus", { orderid, status: "Delivered" }],
     delay: ["updateDelay", { orderid, delay: String(delay) }],
-    reject: ["deleteOrder", { orderid, reason: why, reject: "true", onlyifwaiting: "true" }],
-    remove: ["deleteOrder", { orderid, reason: why, reject: "true" }],
+    reject: ["deleteOrder", { orderid, ...why, reject: "true", onlyifwaiting: "true" }],
+    remove: ["deleteOrder", { orderid, ...why, reject: "true" }],
   };
   const chosen = steps[step];
   if (!chosen) return say(400, "That is not something an order can do.");

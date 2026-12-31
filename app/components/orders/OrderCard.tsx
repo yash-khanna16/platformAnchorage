@@ -9,7 +9,7 @@ import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
 import OrderItems from "./OrderItems";
 
-type OpenCardProps = {
+export type OpenCardProps = {
   order: OrderType;
   onAsk: (what: "reason" | "delay", order: OrderType) => void;
   onMessage: (text: string) => void;
@@ -45,7 +45,7 @@ export function OpenOrderCard({ order, onAsk, onMessage }: OpenCardProps) {
           </IconButton>
           <TimeLeft order={order} />
           <div className="flex space-x-3 lg:ml-6 my-3">
-            <button disabled={busy} onClick={() => run("deliver", `Order ${order.order_id} delivered`)} className="w-full py-3 border hover:bg-green-50 border-green-500 text-green-500 rounded-2xl">
+            <button disabled={busy} onClick={() => run("deliver", `Order ${order.order_id} delivered`)} className="w-full py-3 border border-current hover:bg-green-50 text-green-700 rounded-2xl">
               Set as Delivered
             </button>
             <button disabled={busy} onClick={() => onAsk("delay", order)} className="w-full py-3 border text-white hover:bg-red-600 border-red-500 bg-red-500 rounded-2xl">
@@ -55,7 +55,7 @@ export function OpenOrderCard({ order, onAsk, onMessage }: OpenCardProps) {
         </>
       ) : (
         <div className="flex space-x-3 lg:ml-6 my-3">
-          <button disabled={busy} onClick={() => run("accept", `Order ${order.order_id} accepted`)} className="w-full py-3 border hover:bg-green-50 border-green-500 text-green-500 rounded-2xl">
+          <button disabled={busy} onClick={() => run("accept", `Order ${order.order_id} accepted`)} className="w-full py-3 border border-current hover:bg-green-50 text-green-700 rounded-2xl">
             Accept
           </button>
           <button disabled={busy} onClick={() => onAsk("reason", order)} className="w-full py-3 border text-white hover:bg-red-600 border-red-500 bg-red-500 rounded-2xl">

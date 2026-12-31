@@ -15,13 +15,41 @@ export const placedAt = (order: OrderType) => Number(order.created_at);
 const minutesToPrepare = (order: OrderType) =>
   Math.max(0, ...order.items.map((item) => Number(item.time_to_prepare) || 0));
 
-// When the order should be with the guest. A meal booked for later carries the wait in `delay`.
-export const dueAt = (order: OrderType) =>
-  placedAt(order) + (minutesToPrepare(order) + (Number(order.delay) || 0)) * MINUTE;
+// Services (towels, a cleaning, a car) are the items of this category. An order of services only is a
+// request to the front desk.
+export const SERVICES = "essentials";
+export const isService = (item: { category?: string | null }) => item.category?.trim().toLowerCase() === SERVICES;
+export const isRequest = (order: OrderType) => order.items.length > 0 && order.items.every(isService);
+
+const time = (text?: string | null) => (text ? Date.parse(text) : null);
+export const wantedAt = (order: OrderType) => time(order.wanted_at); // the time a guest chose
+
+// When the order should be with the guest. A meal booked for later carries the wait in `delay`. A request
+// without a time counts from when the front desk said yes, as the guest reads it.
+export function dueAt(order: OrderType) {
+  const start = (isRequest(order) && time(order.accepted_at)) || placedAt(order);
+  return wantedAt(order) ?? start + (minutesToPrepare(order) + (Number(order.delay) || 0)) * MINUTE;
+}
+
+// A car the front desk added without its time, or a thing that takes no minutes. Nothing says when it is due.
+export const isOpenEnded = (order: OrderType) =>
+  isRequest(order) && wantedAt(order) === null && (minutesToPrepare(order) === 0 || order.items.some((item) => item.needs_time));
+
+// When an accepted order asks for attention again. Something with a time does so before it, by the minutes it
+// needs. If nobody said yes that early: at its time.
+export function ringsAt(order: OrderType) {
+  const wanted = wantedAt(order);
+  const accepted = time(order.accepted_at);
+  if (isOpenEnded(order)) return Infinity;
+  if (wanted === null || accepted === null) return dueAt(order);
+  const needs = minutesToPrepare(order) * MINUTE;
+  if (accepted >= wanted) return accepted + needs;
+  return accepted > wanted - needs ? wanted : wanted - needs;
+}
 
 export function stageOf(order: OrderType, now: number): Stage {
   if (order.status === "Delivered") return "delivered";
-  if (order.status === "Accepted") return now < dueAt(order) ? "preparing" : "late";
+  if (order.status === "Accepted") return now < ringsAt(order) ? "preparing" : "late";
   return now < dueAt(order) + KEEP_ASKING ? "waiting" : "missed";
 }
 

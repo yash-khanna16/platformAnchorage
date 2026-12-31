@@ -8,11 +8,12 @@ import MealQuestion from "@/app/components/meals/MealQuestion";
 import MealReminder from "@/app/components/meals/MealReminder";
 import { useMealNews } from "@/app/components/meals/MealNewsProvider";
 import { mealName } from "@/app/lib/meals";
-import { dayAndTime, dueAt, isMealOrder, stageOf } from "@/app/lib/orders/rules";
+import { dayAndTime, dueAt, isMealOrder, isRequest, stageOf } from "@/app/lib/orders/rules";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { useLiveOrders, useServerTime } from "./LiveOrdersProvider";
-import { DelayForm, ReasonForm } from "./OrderForms";
+import { DelayForm, formTitle, ReasonForm } from "./OrderForms";
 import OrderItems from "./OrderItems";
+import { RequestDetails } from "./RequestParts";
 import { useNewOrderSound } from "./useNewOrderSound";
 
 // Closing a popup hides it on this screen for a while. The order still waits.
@@ -25,7 +26,10 @@ const ASK_ABOUT_LATE_FOR = 24 * 60 * 60 * 1000;
 // moments are ignored, so nobody accepts an order by accident.
 const IGNORE_CLICKS_FOR = 700;
 
-// Pops up on every staff page for a new order, and again when an accepted order should
+const nameOf = (order: OrderType) => (isRequest(order) ? `Request from room ${order.room}` : `Order ${order.order_id}`);
+const howMany = (count: number, what: string) => `${count} New ${what}${count === 1 ? "" : "s"}`;
+
+// Pops up on every staff page for a new order or request, and again when an accepted one should
 // have been delivered. A guest who stands at the buffet and is not on the list comes first.
 export default function OrderAlerts() {
   const { orders, loaded, changedHere } = useLiveOrders();
@@ -42,11 +46,17 @@ export default function OrderAlerts() {
   const late = orders.filter((order) => stageOf(order, time) === "late" && time < dueAt(order) + ASK_ABOUT_LATE_FOR);
   const isShown = (order: OrderType) => (hiddenUntil[order.order_id] ?? 0) <= time;
   const queue = [...waiting, ...late].filter(isShown);
-  const soundNeedsClick = useNewOrderSound([...waiting.filter(isShown).map((one) => one.order_id), ...requests.map((one) => one.id)]);
+  const soundNeedsClick = useNewOrderSound([
+    ...waiting.filter(isShown).map((one) => one.order_id),
+    ...late.filter((one) => isRequest(one) && isShown(one)).map((one) => `${one.order_id} is due`), // a wake-up call can't wait for somebody to look
+    ...requests.map((one) => one.id),
+  ]);
   // Stay with an order while someone is typing about it. Otherwise new orders come first.
   const order = queue.find((one) => one.order_id === formOpenFor) ?? queue[0];
   const stage = order && stageOf(order, time);
   const question = formOpenFor ? undefined : requests[0]; // one window at a time
+  const likeIt = (one: OrderType) => !!order && isRequest(one) === isRequest(order);
+  const hide = (one: OrderType) => setHiddenUntil((all) => ({ ...all, [one.order_id]: time + HIDE_FOR }));
 
   const say = (text: string) => {
     setFormOpenFor(null);
@@ -55,7 +65,10 @@ export default function OrderAlerts() {
   };
 
   // The name of the browser tab, for when the front desk is looking at another tab.
-  const title = requests[0] ? `Not on the ${mealName[requests[0].meal]} List` : waiting.length > 0 ? `(${waiting.length}) New Order` : "";
+  let title = "";
+  if (requests[0]) title = `Not on the ${mealName[requests[0].meal]} List`;
+  else if (waiting.length > 0) title = `(${waiting.length}) New ${waiting.every(isRequest) ? "Request" : "Order"}`;
+  else if (order && isRequest(order)) title = "It's time";
   useEffect(() => {
     if (!title) return;
     const usual = document.title;
@@ -66,15 +79,15 @@ export default function OrderAlerts() {
   }, [title, page]);
 
   // When a colleague deals with a new order on another screen, say so as the popup closes.
-  const shownBefore = useRef<{ id: string; stage: string } | null>(null);
+  const shownBefore = useRef<{ id: string; name: string; stage: string } | null>(null);
   useEffect(() => {
     const before = shownBefore.current;
-    shownBefore.current = order ? { id: order.order_id, stage: stageOf(order, time) } : null;
+    shownBefore.current = order ? { id: order.order_id, name: nameOf(order), stage: stageOf(order, time) } : null;
     if (!loaded) return; // signed out, or no access to the orders any more: the order itself still waits
     if (before?.stage !== "waiting" || changedHere(before.id)) return;
     const now = orders.find((one) => one.order_id === before.id);
     if (now && stageOf(now, time) === "waiting") return;
-    say(`Order ${before.id} ${now ? "accepted" : "closed"}`);
+    say(`${before.name} ${now ? "accepted" : "closed"}`);
   }, [order, orders, loaded, time, changedHere]);
 
   return (
@@ -84,8 +97,7 @@ export default function OrderAlerts() {
         <Modal
           open
           onClose={(_, reason) => {
-            if (reason === "backdropClick" || formOpenFor) return;
-            setHiddenUntil((all) => ({ ...all, [order.order_id]: time + HIDE_FOR }));
+            if (reason !== "backdropClick" && !formOpenFor) hide(order);
           }}
         >
           <ModalDialog size="lg" sx={{ width: 650, maxWidth: "calc(100vw - 24px)" }}>
@@ -93,8 +105,10 @@ export default function OrderAlerts() {
               key={order.order_id + stage}
               order={order}
               isNew={stage === "waiting"}
-              count={waiting.length}
+              count={waiting.filter(likeIt).length}
+              time={time}
               onForm={(open) => setFormOpenFor(open ? order.order_id : null)}
+              onLater={() => hide(order)}
               onDone={say}
             />
           </ModalDialog>
@@ -123,11 +137,13 @@ type PopupProps = {
   order: OrderType;
   isNew: boolean;
   count: number;
+  time: number;
   onForm: (open: boolean) => void;
+  onLater: () => void;
   onDone: (message: string) => void;
 };
 
-function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
+function OrderPopup({ order, isNew, count, time, onForm, onLater, onDone }: PopupProps) {
   const { mealIds, takeStep } = useLiveOrders();
   const [form, setForm] = useState<"reason" | "delay" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -160,10 +176,49 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
       <>
         <DialogTitle>
           <WarningRounded />
-          {form === "reason" ? "Confirmation" : "Set Delay"}
+          {formTitle(form, order)}
         </DialogTitle>
         <Divider />
         <Form order={order} onCancel={() => open(null)} onDone={onDone} />
+      </>
+    );
+  }
+
+  const failed = problem && (
+    <div role="alert" className="text-sm text-red-700">
+      {problem}
+    </div>
+  );
+
+  if (isRequest(order)) {
+    return (
+      <>
+        <ModalClose />
+        <DialogTitle>{isNew ? howMany(count, "Request") : "It's time"}</DialogTitle>
+        <DialogContent>
+          <RequestDetails order={order} now={time} />
+        </DialogContent>
+        {failed}
+        <DialogActions>
+          <Button
+            size="lg"
+            color="success"
+            loading={busy}
+            onClick={() => (isNew ? run("accept", `${nameOf(order)} accepted`) : run("deliver", `${nameOf(order)} done`))}
+            sx={{ minWidth: 120 }}
+          >
+            {isNew ? "Accept" : "Done"}
+          </Button>
+          {isNew ? (
+            <Button size="lg" variant="plain" color="danger" disabled={busy} onClick={() => open("reason")}>
+              Can&apos;t do it
+            </Button>
+          ) : (
+            <Button size="lg" variant="plain" color="neutral" disabled={busy} onClick={() => ready.current && onLater()}>
+              Remind me in 5 min
+            </Button>
+          )}
+        </DialogActions>
       </>
     );
   }
@@ -173,7 +228,7 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
       <ModalClose />
       <DialogTitle>
         {isNew ? (
-          `${count} New Order${count === 1 ? "" : "s"}`
+          howMany(count, "Order")
         ) : (
           <div>
             <div>Order Expired</div>
@@ -197,11 +252,7 @@ function OrderPopup({ order, isNew, count, onForm, onDone }: PopupProps) {
           {order.remarks && <div className="my-3 border w-fit text-sm px-2 py-1 bg-slate-100 rounded-md">Instructions: {order.remarks}</div>}
         </div>
       </DialogContent>
-      {problem && (
-        <div role="alert" className="text-sm text-red-700">
-          {problem}
-        </div>
-      )}
+      {failed}
       <DialogActions>
         {isNew ? (
           <>

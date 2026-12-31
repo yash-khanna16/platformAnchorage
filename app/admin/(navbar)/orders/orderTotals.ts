@@ -8,6 +8,9 @@ export type ItemType = {
   category: string;
   available: boolean;
   time_to_prepare: number;
+  icon?: string | null; // of a service
+  many?: boolean; // the guest said how many
+  needs_time?: boolean; // the guest has to say when
 };
 
 export type OrderType = {
@@ -24,6 +27,9 @@ export type OrderType = {
   platform_fee_gst?: number;
   status: string;
   guest_name: string;
+  guest_phone?: string | null; // only of a request
+  wanted_at?: string | null; // when a guest wants a service
+  accepted_at?: string | null;
   items: ItemType[];
 };
 
