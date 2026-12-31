@@ -2,6 +2,7 @@
 import { EditNote, ErrorOutline, Schedule } from "@mui/icons-material";
 import { Chip, Switch } from "@mui/joy";
 import React from "react";
+import { useOpening } from "@/app/components/Opening";
 import { Draft, firstLine, forWhom, goesOut, Message, MessagesPage, momentOf, whoSends } from "./texts";
 
 const GROUPS = [
@@ -23,6 +24,7 @@ type Props = {
 };
 
 export default function List({ page, unsaved, busy, onOpen, onSwitch }: Props) {
+  const { open: openPage } = useOpening();
   const isNew = ({ kind }: Draft) => !page.messages.some((message) => message.kind === kind);
   return (
     <div className="overflow-hidden rounded-lg border bg-white max-md:rounded-xl">
@@ -63,6 +65,19 @@ export default function List({ page, unsaved, busy, onOpen, onSwitch }: Props) {
                   </li>
                 );
               })}
+              {group === "before" && (
+                <li className={`${ROW} relative py-3 text-sm min-[1340px]:py-2.5`}>
+                  <div className="min-w-0">
+                    <Name name="Welcome email" onOpen={() => openPage("/admin/emails", "Messages")} />
+                    <Chip size="sm" variant="outlined" color="neutral" className="ml-2 align-[1px]">
+                      Email
+                    </Chip>
+                  </div>
+                  <span className="max-[1339px]:text-gray-600">2 hours before the arrival</span>
+                  <span className="max-[1339px]:text-gray-600">Everybody</span>
+                  <span className={WIDE}>By itself</span>
+                </li>
+              )}
               {unsaved.filter(isNew).filter(isHere).map(({ kind, name }) => (
                 <li key={kind} className={`${ROW} relative py-3 text-sm min-[1340px]:py-2.5`}>
                   <div className="min-w-0">

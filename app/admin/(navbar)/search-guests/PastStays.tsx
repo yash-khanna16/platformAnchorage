@@ -1,5 +1,4 @@
 "use client";
-import SnowText from "@/app/snow/SnowText";
 import React, { useEffect, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import { fetchBookingLogs } from "@/app/actions/api";
@@ -30,7 +29,8 @@ type ReservationType = {
   status?: string; // Add this line
 };
 
-function Guests() {
+// Bookings whose stay is over.
+export default function PastStays() {
   const columns = [
     "room",
     "status",
@@ -150,11 +150,6 @@ function Guests() {
  
 
   return (
-    <div className="mx-5 mt-11 max-[1420px]:mx-10 max-lg:mx-5">
-      
-      <h1 className="text-3xl font-semibold text-slate-800">
-        <SnowText>Check Logs</SnowText>
-      </h1>
         <Reservations
           reload={reload}
           setReload={setReload}
@@ -167,8 +162,5 @@ function Guests() {
           headers={headers}
           location="logs"
         />
-    </div>
   );
 }
-
-export default Guests;

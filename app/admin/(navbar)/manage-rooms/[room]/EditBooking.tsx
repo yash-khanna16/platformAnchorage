@@ -17,14 +17,12 @@ import {
 import Input from "@mui/joy/Input";
 import { Alert, FormHelperText } from "@mui/material";
 import { useParams, useRouter } from "next/navigation";
-import Checkbox from "@mui/joy/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Lottie from "lottie-web";
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle, CleaningServices, Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { getMigrationRooms } from "@/app/actions/api";
-import CircularProgress from "@mui/joy/CircularProgress";
 import { Select, MenuItem } from "@mui/joy";
 
 interface FormData {
@@ -82,7 +80,6 @@ function EditBooking({
   const [alert, setAlert] = useState(false);
   const [message, setMessage] = useState("");
   const [token, setToken] = useState("");
-  const [checkBox, setCheckBox] = useState(false);
   const [roomNumberLoading, setRoomNumberLoading] = useState(true);
 
   useEffect(() => {
@@ -139,10 +136,6 @@ function EditBooking({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    // Other dates have other free rooms, so the room has to be chosen again.
-    if (["checkinDate", "checkinTime", "checkoutDate", "checkoutTime"].includes(name)) {
-      setCheckBox(false);
-    }
     // For the Phone Number field, restrict input to numbers only
     // if (name === "phoneNumber") {
     //   // Replace non-numeric characters with an empty string
@@ -292,18 +285,16 @@ function EditBooking({
     }
   };
 
-  const checkBoxChange = () => {
-    setCheckBox(!checkBox);
-  };
-
+  // Other dates have other free rooms, so the room has to be chosen again.
   useEffect(() => {
+    let isLate = false;
     const fetchRooms = async () => {
       const currentDate = new Date();
       const selectedCheckinDateTime = new Date(`${formData.checkinDate}T${formData.checkinTime}`);
       const selectedCheckoutDateTime = new Date(
         `${formData.checkoutDate}T${formData.checkoutTime}`
       );
-      if (checkBox) {
+      if (token !== "" && selectedCheckinDateTime < selectedCheckoutDateTime) {
         const formFormat = {
           checkin: currentDate < selectedCheckinDateTime ? selectedCheckinDateTime : currentDate,
           checkout: selectedCheckoutDateTime,
@@ -322,18 +313,18 @@ function EditBooking({
           booking_id: formData.booking_id,
         };
         const roomsAvailable = await getMigrationRooms(token, formFormat);
+        if (isLate) return;
         setAvailableRooms(roomsAvailable);
         setRoomNumberLoading(false);
       }
     };
-    if (checkBox) {
-      setRoomNumberLoading(true);
-      fetchRooms();
-    } else {
-      // Without the tick the guest stays in the current room, also when another one was picked.
-      setRoomNumber(formData.room);
-    }
-  }, [checkBox]);
+    setRoomNumberLoading(true);
+    setRoomNumber(formData.room);
+    fetchRooms();
+    return () => {
+      isLate = true;
+    };
+  }, [token, formData.checkinDate, formData.checkinTime, formData.checkoutDate, formData.checkoutTime]);
 
   const handleChangeDropdown = (event: React.SyntheticEvent | null, newValue: string | null) => {
     if (newValue && newValue !== formData.room) {
@@ -346,7 +337,7 @@ function EditBooking({
           (room: { room: string; max_people: number; conflicts: BookingData[] }) =>
             room.room === newValue
         );
-      if (filteredRoom[0].conflicts.length > 0) {
+      if (filteredRoom[0].full) {
         setOpenConflictModal({
           open: true,
           value: filteredRoom[0].max_people,
@@ -595,24 +586,12 @@ function EditBooking({
           </div>
         </div> */}
         <div>
-          <FormControl>
-            <div className="flex space-x-5">
-              <FormLabel>Want to migrate?</FormLabel>
-              <Checkbox checked={checkBox} onChange={checkBoxChange} />
-            </div>
-          </FormControl>
-          {!checkBox ? (
-            ""
-          ) : roomNumberLoading ? (
-            <div className="flex justify-center">
-              <CircularProgress />
-            </div>
-          ) : (
             <div>
-              <FormControl sx={{ m: 1, minWidth: 120 }}>
-                <FormLabel id="demo-simple-select-helper-label">Room Number</FormLabel>
+              <FormControl size="lg" className="space-y-1">
+                <FormLabel>Room</FormLabel>
                 <Select
-                  placeholder="Room Number"
+                  size="lg"
+                  disabled={roomNumberLoading}
                   value={roomNumber}
                   onChange={handleChangeDropdown}
                   slotProps={{
@@ -673,7 +652,6 @@ function EditBooking({
                 </Select>
               </FormControl>
             </div>
-          )}
         </div>
       </div>
       <Button loading={loading} type="submit" size="lg" fullWidth>
@@ -705,21 +683,10 @@ function EditBooking({
       >
         <ModalDialog size="lg">
           <ModalClose style={{ zIndex: "10" }} />
-          <DialogTitle className="text-red-500">Caution</DialogTitle>
+          <DialogTitle className="text-red-500">Room {roomNumber} is full</DialogTitle>
           <DialogContent className="h-fit ">
             <div className="flex flex-col overflow-hidden">
-              {openConflictModal.full && (
-                <div className="mb-2 font-semibold text-red-500">
-                  This room is full for part of the stay. With this guest there will be more than
-                  four.
-                </div>
-              )}
-              <div className="font-semibold">
-                It will conflict with{" "}
-                {openConflictModal.conflicts.length > 1
-                  ? `${openConflictModal.conflicts.length} bookings`
-                  : `${openConflictModal.conflicts.length} booking`}
-              </div>
+              <div className="font-semibold">With this guest there will be more than four for part of the stay.</div>
               <div className="overflow-auto scrollNone">
                 {openConflictModal.conflicts.length > 0 && (
                   <div className="grid grid-cols-[1.5fr,1fr,1fr] gap-2 mt-5 text-red-500 font-semibold mb-2 min-w-[500px]">
