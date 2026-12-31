@@ -80,7 +80,7 @@ export default function DriverWindow({ trip }: { trip: string }) {
             <FormLabel>Car Number</FormLabel>
             <Select size="lg" placeholder="Select Car" value={car ?? all.car} onChange={(_, number) => setCar(number)}>
               {all.cars.map(({ name, number }) => (
-                <Option key={number} value={number}>
+                <Option key={number} value={number} label={number}>
                   {number}
                   <span className="text-gray-600">{name}</span>
                 </Option>

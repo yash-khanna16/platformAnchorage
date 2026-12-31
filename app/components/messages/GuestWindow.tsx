@@ -54,6 +54,7 @@ export default function GuestWindow({ booking_id }: { booking_id: string }) {
     );
   }
   const { name, room, shown, to, trip, off, stopped, connected, by_itself, messages } = guest;
+  const flips = connected && by_itself ? "Messages to this guest" : "Reminders for this guest";
 
   const act = (what: Act, kind: string) => {
     if (what === "Choose driver" && trip) return show(<DriverWindow trip={trip.id} />);
@@ -112,8 +113,8 @@ export default function GuestWindow({ booking_id }: { booking_id: string }) {
             disabled={busy}
             onChange={flip}
             className="ml-auto min-h-[44px]"
-            slotProps={{ input: { "aria-label": "Messages to this guest" } }}
-            endDecorator={<span className="text-sm">{connected && by_itself ? "Messages to this guest" : "Reminders for this guest"}</span>}
+            slotProps={{ input: { "aria-label": flips } }}
+            endDecorator={<span className="text-sm">{flips}</span>}
           />
         </Buttons>
       )}

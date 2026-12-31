@@ -10,10 +10,11 @@ import MessageWindow from "./MessageWindow";
 
 const idOf = ({ what, booking_id, kind, trip, failed }: Waiting) => `${what} ${kind ? booking_id + kind + failed : trip}`;
 
-function wordsFor({ what, names, message, failed, pick_up }: Waiting): string {
+function wordsFor({ what, names, message, at, failed, pick_up }: Waiting): string {
   const guest = names.join(" and ");
   if (what === "driver") return `No driver yet for ${guest}${pick_up ? `, pick-up at ${clock(pick_up)}` : ""}.`;
-  return failed ? `${message} for ${guest} did not go out.` : `${message} for ${guest} can go out now.`;
+  if (at === "car_removed") return `${guest} does not know yet that the pick-up is cancelled.`;
+  return `${at === "car_changed" ? "New driver details" : message} for ${guest} ${failed ? "did not go out" : "can go out now"}.`;
 }
 
 // At the bottom of every page: the next thing the front desk has to do. On Arrivals itself the orange

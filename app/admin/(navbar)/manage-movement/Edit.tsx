@@ -501,7 +501,9 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       return false;
     }
     setReload(!reload);
-    show(<AfterTrip said="Movement Updated Successfully!" bookings={bookingsOf(passengers)} />);
+    // The first driver of a trip counts like a new trip: the desk sees when his details go out.
+    const isFirst = formData.driver === "default" && newDriver !== "default";
+    show(<AfterTrip said="Movement Updated Successfully!" bookings={bookingsOf(passengers)} isNew={isFirst} />);
     return true;
   };
 

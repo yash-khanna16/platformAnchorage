@@ -13,12 +13,16 @@ const bar = {
 };
 
 // What has to be done, at the bottom of every page. An open window lies above it, so that it never
-// covers a button there.
+// covers a button there, and the page gets a little longer, so that its last buttons can be moved out
+// from behind it.
 export default function Reminders() {
   return (
-    <Box className="pointer-events-none fixed inset-x-3 bottom-3 z-[1000] flex flex-col items-center gap-2" sx={{ "& > .MuiSnackbar-root": bar }}>
-      <MessageReminder />
-      <MealReminder />
-    </Box>
+    <>
+      <Box className="peer pointer-events-none fixed inset-x-3 bottom-3 z-[1000] flex flex-col items-center gap-2" sx={{ "& > .MuiSnackbar-root": bar }}>
+        <MessageReminder />
+        <MealReminder />
+      </Box>
+      <div aria-hidden="true" className="h-20 peer-empty:hidden print:hidden" />
+    </>
   );
 }

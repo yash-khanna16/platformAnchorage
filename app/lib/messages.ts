@@ -26,6 +26,7 @@ export type Waiting = {
   names: string[];
   kind: string | null;
   message: string | null;
+  at: string | null; // the message's moment
   failed: boolean;
   trip: string | null;
   pick_up: number | null;
