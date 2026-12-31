@@ -107,10 +107,12 @@ export default function GuestWindow({ booking_id }: { booking_id: string }) {
             Open the chat
           </Button>
           <Switch
+            component="label"
             checked={!off}
             disabled={busy}
             onChange={flip}
             className="ml-auto min-h-[44px]"
+            slotProps={{ input: { "aria-label": "Messages to this guest" } }}
             endDecorator={<span className="text-sm">{connected && by_itself ? "Messages to this guest" : "Reminders for this guest"}</span>}
           />
         </Buttons>

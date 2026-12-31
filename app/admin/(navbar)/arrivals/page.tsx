@@ -3,7 +3,7 @@ import { Close, Warning } from "@mui/icons-material";
 import { IconButton, Input, Snackbar, Switch } from "@mui/joy";
 import { useSearchParams } from "next/navigation";
 import React, { Suspense, useCallback, useMemo, useState } from "react";
-import { NOTE } from "@/app/components/messages/NumberNote";
+import TroubleNote from "@/app/components/messages/TroubleNote";
 import { useMessagesChanged } from "@/app/components/messages/useMessagesChanged";
 import { NO_INTERNET } from "@/app/components/messages/Window";
 import { useAnswer, Waiting } from "@/app/components/useAnswer";
@@ -19,11 +19,6 @@ const Heading = () => (
     <SnowText>Arrivals</SnowText>
   </h1>
 );
-
-const TROUBLE = {
-  balance: "The balance at WhatsApp is used up, so nothing goes out by itself. Please top it up at Meta.",
-  connection: "The connection to WhatsApp does not work right now. Until it does, please send with “Change in WhatsApp”.",
-};
 
 // Who comes on a day, how far each of them is, and what the front desk has to do for it.
 function Arrivals() {
@@ -67,16 +62,18 @@ function Arrivals() {
           <>
             {connected && (
               <Switch
+                component="label"
                 data-needs="menu"
                 checked={by_itself}
                 disabled={busy}
                 onChange={flip}
                 size="lg"
                 className="!mt-4 min-h-[44px] !justify-start"
+                slotProps={{ input: { "aria-label": "Messages go out by themselves" } }}
                 endDecorator={<span className="text-[15px] leading-[22px]">{by_itself ? "Messages go out by themselves" : "Everything waits for your tap on Send"}</span>}
               />
             )}
-            {shown.trouble && <div className={`${NOTE} mt-4`}>{TROUBLE[shown.trouble]}</div>}
+            <TroubleNote trouble={shown.trouble} />
             {shown.guests.length > 0 ? (
               <Coming guests={shown.guests} />
             ) : (

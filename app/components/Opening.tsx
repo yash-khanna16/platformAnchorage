@@ -1,6 +1,6 @@
 "use client";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { CircularProgress } from "@mui/joy";
 
 type Opening = {
@@ -20,7 +20,6 @@ export function useOpening() {
 // seconds, and without a sign people tap again and again.
 export function OpeningProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const path = usePathname();
   const [waiting, startWaiting] = useTransition();
   const [page, setPage] = useState({ address: "", name: "" });
   const onItsWay = useRef("");
@@ -31,13 +30,14 @@ export function OpeningProvider({ children }: { children: React.ReactNode }) {
 
   const open = useCallback<Opening["open"]>(
     (address, name) => {
-      // A second tap on the same page changes nothing. A tap on another page wins.
-      if (address === (onItsWay.current || path)) return;
+      // A second tap on the same page changes nothing. A tap on another page wins. From one message or
+      // one day, the page itself is another one.
+      if (address === (onItsWay.current || window.location.pathname + window.location.search)) return;
       onItsWay.current = address;
       setPage({ address, name });
       startWaiting(() => router.push(address));
     },
-    [router, path]
+    [router]
   );
 
   return (

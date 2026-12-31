@@ -2,15 +2,15 @@
 // server decides what goes out and when. Asked and changed through app/admin/live-messages/route.ts.
 import { Answer, change, read, tell } from "./answers";
 
-const ADDRESS = "/admin/live-messages";
-const see = <Data>(what: string, more: Record<string, string> = {}) => read<Data>(`${ADDRESS}?${new URLSearchParams({ what, ...more })}`);
+export const ADDRESS = "/admin/live-messages";
+export const see = <Data>(what: string, more: Record<string, string> = {}) => read<Data>(`${ADDRESS}?${new URLSearchParams({ what, ...more })}`);
 
 // The window hears this whenever something was changed that messages belong to.
 export const MESSAGES_CHANGED = "messages-changed";
 export function sayChanged() {
   window.dispatchEvent(new Event(MESSAGES_CHANGED));
 }
-async function set<Data>(step: string, body: object, how: typeof tell = tell): Promise<Answer<Data>> {
+export async function set<Data>(step: string, body: object, how: typeof tell = tell): Promise<Answer<Data>> {
   const answer = await how<Data>(ADDRESS, { step, ...body });
   if (answer.ok) sayChanged();
   return answer;
