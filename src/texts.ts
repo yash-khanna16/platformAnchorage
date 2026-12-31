@@ -169,7 +169,7 @@ export const texts = {
     change: "Change",
     changeEmail: "Change the email",
     code: "Code",
-    slow: "It can take a minute. Please look in your spam folder too.",
+    slow: "It can take a minute. Please look under Promotions and in spam too.",
     again: "Send it again",
     sentAgain: "Sent again",
     wrong: "This code isn’t right. Please check it.",
