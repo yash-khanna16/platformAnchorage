@@ -100,6 +100,38 @@
   ],
   "v": "6a2713a6"
  },
+ "dish-chai": {
+  "width": 180,
+  "height": 130,
+  "widths": [
+   180
+  ],
+  "v": "45c86cfb"
+ },
+ "dish-dal": {
+  "width": 330,
+  "height": 239,
+  "widths": [
+   330
+  ],
+  "v": "a2ac8751"
+ },
+ "dish-maggi": {
+  "width": 330,
+  "height": 239,
+  "widths": [
+   330
+  ],
+  "v": "3167d550"
+ },
+ "dish-pakora": {
+  "width": 330,
+  "height": 239,
+  "widths": [
+   330
+  ],
+  "v": "2542fa45"
+ },
  "food": {
   "width": 603,
   "height": 452,
@@ -137,123 +169,195 @@
   ],
   "v": "7d5adf55"
  },
- "sw-alert": {
-  "width": 1300,
-  "height": 942,
-  "widths": [
-   480,
-   800,
-   1300
-  ],
-  "v": "b98e73d1"
- },
- "sw-cars": {
-  "width": 1680,
-  "height": 902,
-  "widths": [
-   480,
-   800,
-   1200,
-   1680
-  ],
-  "v": "9943d7a1"
- },
- "sw-checkin": {
-  "width": 780,
-  "height": 1200,
-  "widths": [
-   480,
-   780
-  ],
-  "v": "33d18367"
- },
- "sw-companies": {
-  "width": 940,
-  "height": 1209,
-  "widths": [
-   480,
-   800,
-   940
-  ],
-  "v": "5b1d30b0"
- },
- "sw-meals": {
-  "width": 1680,
-  "height": 902,
-  "widths": [
-   480,
-   800,
-   1200,
-   1680
-  ],
-  "v": "355973b7"
- },
- "sw-menu": {
-  "width": 840,
-  "height": 1818,
-  "widths": [
-   480,
-   840
-  ],
-  "v": "b04822de"
- },
- "sw-order": {
-  "width": 840,
-  "height": 1017,
-  "widths": [
-   480,
-   840
-  ],
-  "v": "f8521bb7"
- },
- "sw-phone-rooms": {
-  "width": 720,
-  "height": 1558,
-  "widths": [
-   480,
-   720
-  ],
-  "v": "fd871597"
- },
- "sw-requests": {
-  "width": 780,
-  "height": 1200,
-  "widths": [
-   480,
-   780
-  ],
-  "v": "688a8014"
- },
- "sw-rooms": {
-  "width": 2240,
-  "height": 1400,
+ "sw-arrivals": {
+  "width": 1920,
+  "height": 1080,
   "widths": [
    480,
    800,
    1200,
    1680,
-   2240
+   1920
   ],
-  "v": "04e71639"
+  "v": "3b65f1ba"
  },
- "sw-website": {
-  "width": 1200,
-  "height": 1009,
+ "sw-arrivals-dark": {
+  "width": 600,
+  "height": 1077,
   "widths": [
    480,
-   800,
-   1200
+   600
   ],
-  "v": "318702da"
+  "v": "986e4271"
  },
- "sw-website-phone": {
-  "width": 840,
+ "sw-arrivals-phone": {
+  "width": 720,
+  "height": 1292,
+  "widths": [
+   480,
+   720
+  ],
+  "v": "675e7146"
+ },
+ "sw-board": {
+  "width": 1040,
   "height": 1040,
   "widths": [
    480,
-   840
+   800,
+   1040
   ],
-  "v": "e0d1077e"
+  "v": "5e408fce"
+ },
+ "sw-cars": {
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   800,
+   1200,
+   1680,
+   1920
+  ],
+  "v": "65472af6"
+ },
+ "sw-cars-dark": {
+  "width": 600,
+  "height": 1077,
+  "widths": [
+   480,
+   600
+  ],
+  "v": "865abbb6"
+ },
+ "sw-cars-phone": {
+  "width": 720,
+  "height": 1292,
+  "widths": [
+   480,
+   720
+  ],
+  "v": "8a3c529b"
+ },
+ "sw-meals": {
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   800,
+   1200,
+   1680,
+   1920
+  ],
+  "v": "9c09188c"
+ },
+ "sw-meals-dark": {
+  "width": 600,
+  "height": 1077,
+  "widths": [
+   480,
+   600
+  ],
+  "v": "6aa45072"
+ },
+ "sw-meals-phone": {
+  "width": 720,
+  "height": 1292,
+  "widths": [
+   480,
+   720
+  ],
+  "v": "7d474745"
+ },
+ "sw-numbers": {
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   800,
+   1200,
+   1680,
+   1920
+  ],
+  "v": "5369896f"
+ },
+ "sw-numbers-dark": {
+  "width": 600,
+  "height": 1077,
+  "widths": [
+   480,
+   600
+  ],
+  "v": "6801e377"
+ },
+ "sw-numbers-phone": {
+  "width": 720,
+  "height": 1292,
+  "widths": [
+   480,
+   720
+  ],
+  "v": "c5d603f2"
+ },
+ "sw-rides": {
+  "width": 900,
+  "height": 692,
+  "widths": [
+   480,
+   800,
+   900
+  ],
+  "v": "c3e53dea"
+ },
+ "sw-rooms": {
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   800,
+   1200,
+   1680,
+   1920
+  ],
+  "v": "86e76e9d"
+ },
+ "sw-rooms-dark": {
+  "width": 600,
+  "height": 1077,
+  "widths": [
+   480,
+   600
+  ],
+  "v": "dad9584e"
+ },
+ "sw-rooms-phone": {
+  "width": 720,
+  "height": 1292,
+  "widths": [
+   480,
+   720
+  ],
+  "v": "6ea1c96d"
+ },
+ "sw-site": {
+  "width": 900,
+  "height": 693,
+  "widths": [
+   480,
+   800,
+   900
+  ],
+  "v": "c74f6be7"
+ },
+ "sw-teatime": {
+  "width": 900,
+  "height": 692,
+  "widths": [
+   480,
+   800,
+   900
+  ],
+  "v": "365c150c"
  },
  "terrace": {
   "width": 1211,

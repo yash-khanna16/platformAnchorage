@@ -163,8 +163,8 @@ export function Home() {
               </a>
             </div>
             <div class="screens">
-              <Photo name="sw-rooms" alt={texts.software.pictures.rooms} sizes="(min-width: 760px) 720px, 520px" />
-              <Photo name="sw-phone-rooms" alt={texts.software.pictures.roomsPhone} sizes="190px" class="small-one" />
+              <Photo name="sw-rooms" alt={texts.software.whole.pages.rooms.picture} sizes="(min-width: 760px) 720px, 520px" />
+              <Photo name="sw-rooms-dark" alt="" sizes="190px" class="small-one" />
             </div>
           </div>
         </section>

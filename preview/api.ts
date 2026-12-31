@@ -76,6 +76,7 @@ export const start: Start = {
   ...(facts as unknown as Start),
   code: "email",
   offers: "ticked",
+  google: "to try out", // only the words, nothing is counted here
   companies: COMPANIES,
   today,
   first: today,

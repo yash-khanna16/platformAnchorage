@@ -44,6 +44,7 @@ export type Start = {
   open: boolean;
   code?: "email"; // before booking, a code shows that this is theirs
   offers?: "ticked" | "unticked"; // the form has a box for offers, and how it is at the start
+  google?: string; // visits are counted in this property of Google Analytics
   house: House;
   companies?: Company[];
   cars?: Ride[];

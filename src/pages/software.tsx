@@ -1,34 +1,42 @@
-// The page about the software behind the guesthouse, for other guesthouses.
-import { useState } from "preact/hooks";
+// The page about the software behind the guesthouse, for other guesthouses: what it brings their owners,
+// and what they can try. For something new: its words in texts.ts and its picture in the folder "software".
+import type { ComponentChildren } from "preact";
+import { useRef, useState } from "preact/hooks";
 import { checkName, checkRooms, checkSomething, clean, fullPhone } from "../check.ts";
 import { Call, Flag, Parts, Send } from "../parts/bits.tsx";
 import { Failed, Field, Input, useForm, Wrong } from "../parts/form.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { Photo } from "../parts/photo.tsx";
+import { TryMessages, TryOrder, TryRating, TryRequests, useBell } from "../parts/play.tsx";
 import { greeted, phoneText } from "../say.ts";
 import { useSite } from "../site.ts";
+import css from "../styles/software.css";
 import { texts } from "../texts.ts";
 import { useRequest } from "./companies.tsx";
 
 const { software: say } = texts;
 
-export const SoftwareTop = () => (
-  <header class="top over ware">
-    <a class="brand" href="/software">
-      <Flag />
-      <span class="word">{say.name}</span>
-    </a>
-    <nav class="links" aria-label={texts.menu.pages}>
-      <a href="/">{say.guestHouse}</a>
-      <a class="demo" href="#demo">
-        {say.demo}
-      </a>
-    </nav>
-    <a class="demo only-phone" href="#demo" aria-label={say.demo}>
-      {say.demoShort}
-    </a>
-  </header>
-);
+// Stays in view, so the way back to the guesthouse is always there. The looks of this page come with it,
+// so that the pages of the guesthouse stay small.
+export function SoftwareTop() {
+  const { name } = useSite().start.house;
+  return (
+    <>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
+      <header class="ware-bar">
+        <div class="wrap">
+          <a class="back" href="/" aria-label={say.back(name)}>
+            <Icon name="left" size={20} />
+            <span class="word">{name}</span>
+          </a>
+          <a class="demo" href="#demo">
+            {say.demo}
+          </a>
+        </div>
+      </header>
+    </>
+  );
+}
 
 export function SoftwareFoot() {
   const { name, address } = useSite().start.house;
@@ -65,126 +73,122 @@ export function SoftwareFoot() {
   );
 }
 
-// What the software does, a picture beside a few words. For something new: a line here, its words in
-// texts.ts and its picture in the folder "software".
-type Part = { name: keyof typeof say.parts; photo: string; kind: string; sizes: string; onPhone?: string };
-const WIDE = "(min-width: 760px) 800px, 650px";
-const TALL = "(min-width: 760px) 460px, 310px";
-// The way of a guest: first the booking and the check-in, then the orders, then what the staff do with it.
-const BEFORE: Part[] = [
-  { name: "website", photo: "sw-website", kind: "plate site", sizes: "508px", onPhone: "sw-website-phone" },
-  { name: "checkIn", photo: "sw-checkin", kind: "plate held", sizes: "(min-width: 760px) 280px, 250px" },
-];
-const AFTER: Part[] = [
-  { name: "requests", photo: "sw-requests", kind: "plate held", sizes: "(min-width: 760px) 280px, 250px" },
-  { name: "meals", photo: "sw-meals", kind: "plate", sizes: WIDE },
-  { name: "cars", photo: "sw-cars", kind: "plate", sizes: WIDE },
-  { name: "companies", photo: "sw-companies", kind: "plate tall-one", sizes: TALL },
-];
-
-const Shows = ({ parts }: { parts: Part[] }) => (
-  <section class="wrap">
-    {parts.map(({ name, photo, kind, sizes, onPhone }, nr) => {
-      const { title, text, picture } = say.parts[name];
-      return (
-        <div class={nr % 2 ? "show flip" : "show"} key={name}>
-          <div class={kind}>
-            <Photo name={photo} alt={picture} sizes={sizes} class={onPhone && "only-wide"} />
-            {onPhone && <Photo name={onPhone} alt={picture} sizes="310px" class="only-phone" />}
-          </div>
-          <div>
-            <h2>{title}</h2>
-            <p>{text}</p>
-          </div>
-        </div>
-      );
-    })}
-  </section>
-);
+const EARNS = [
+  ["offers", "sw-teatime"],
+  ["cars", "sw-rides"],
+  ["website", "sw-site"],
+] as const;
 
 export function Software() {
-  const { pictures, steps } = say;
+  const bell = useBell();
+  const { name, site } = useSite().start.house;
   return (
     <main class="ware">
       <section class="lead">
         <div class="wrap">
-          <div class="say">
-            <h1 tabIndex={-1}>{say.lead}</h1>
-            <div>
-              <p>
-                {say.leadText[0]}
-                <a href="/">{say.leadText[1]}</a>
-                {say.leadText[2]}
-              </p>
-              <a class="btn" href="#demo">
-                {say.demo}
-              </a>
-            </div>
-          </div>
-          <div class="stage">
-            <Photo name="sw-rooms" alt={pictures.rooms} sizes="(min-width: 760px) 1000px, 1px" class="desk only-wide" first />
-            <Photo name="sw-phone-rooms" alt={pictures.roomsPhone} sizes="(min-width: 760px) 250px, 212px" class="hand one" first />
-            <Photo name="sw-menu" alt={pictures.menu} sizes="148px" class="hand two only-phone" first />
-          </div>
+          <p class="mark">
+            <Flag />
+            <span class="word">{say.name}</span>
+          </p>
+          <h1 tabIndex={-1}>{say.lead}</h1>
+          <p>{say.leadText}</p>
+          <TryOrder bell={bell} />
         </div>
       </section>
 
       <section class="wrap">
-        <ul class="facts">
-          {say.facts.map(([icon, text]) => (
-            <li key={text}>
-              <Icon name={icon} size={26} />
-              <span>{text}</span>
+        <ul class="earns">
+          {EARNS.map(([what, photo]) => (
+            <li key={what}>
+              <Photo name={photo} alt={say.earns[what].picture} sizes="(min-width: 760px) 346px, 290px" />
+              <h2>{say.earns[what].title}</h2>
+              <p>{say.earns[what].text}</p>
             </li>
           ))}
         </ul>
       </section>
 
-      <Shows parts={BEFORE} />
+      <Trial name="requests">
+        <TryRequests bell={bell} />
+      </Trial>
+      <Trial name="messages">
+        <TryMessages />
+      </Trial>
+      <Trial name="ratings">
+        <TryRating />
+      </Trial>
 
-      <section class="ground">
+      <Whole />
+
+      <section class="own">
+        <Photo name={site.cover.photo} alt="" sizes="100vw" />
         <div class="wrap">
-          <h2>{say.order}</h2>
-          <ol class="steps">
-            <li>
-              <p>{steps[0]}</p>
-              <Photo name="sw-menu" alt={pictures.menuOffer} sizes="(min-width: 760px) 288px, 100vw" class="cut" />
-            </li>
-            <li>
-              <p>{steps[1]}</p>
-              <Photo name="sw-alert" alt={pictures.alert} sizes="(min-width: 760px) 420px, 100vw" class="alert" />
-            </li>
-            <li>
-              <p>{steps[2]}</p>
-              <Photo name="sw-order" alt={pictures.order} sizes="(min-width: 760px) 288px, 100vw" class="cut" />
-            </li>
-          </ol>
+          <h2>{say.own.title}</h2>
+          <p>{say.own.text(name)}</p>
+          <a class="btn" href="/">
+            {say.own.link}
+          </a>
         </div>
       </section>
 
-      <Shows parts={AFTER} />
-
-      <section class="wrap">
-        <div class="lists">
-          <h2>{say.also}</h2>
-          <ul>
-            {say.alsoList.map(([icon, text]) => (
-              <li key={text}>
-                <Icon name={icon} size={22} />
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p class="soft small made-up">{say.madeUp}</p>
-      </section>
-
-      <section class="ground ask" id="demo">
+      <section class="ask" id="demo">
         <div class="wrap">
           <Demo />
         </div>
       </section>
     </main>
+  );
+}
+
+const Trial = ({ name, children }: { name: "requests" | "messages" | "ratings"; children: ComponentChildren }) => (
+  <section class={`trial ${name}`}>
+    <div class="wrap">
+      <div>
+        <h2>{say[name].title}</h2>
+        <p>{say[name].text}</p>
+      </div>
+      {children}
+    </div>
+  </section>
+);
+
+// The screens of the staff, one after the other: on a computer with a phone in front of it.
+type Page = keyof typeof say.whole.pages;
+const PAGES = Object.keys(say.whole.pages) as Page[];
+function Whole() {
+  const { title, text, pages } = say.whole;
+  const [open, setOpen] = useState<Page>(PAGES[0]);
+  const tabs = useRef<HTMLDivElement>(null);
+  const turn = (event: KeyboardEvent) => {
+    const at = PAGES.indexOf(open);
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1 + PAGES.length, Home: 0, End: PAGES.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setOpen(PAGES[next % PAGES.length]);
+    tabs.current?.querySelectorAll("button")[next % PAGES.length].focus();
+  };
+  const page = pages[open];
+  return (
+    <section class="wrap whole">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div class="tabs" role="tablist" aria-label={title} ref={tabs} onKeyDown={turn}>
+        {PAGES.map((name) => (
+          <button key={name} id={`tab-${name}`} type="button" role="tab" aria-selected={name === open} aria-controls="screens" tabIndex={name === open ? 0 : -1} onClick={() => setOpen(name)}>
+            {pages[name].tab}
+          </button>
+        ))}
+      </div>
+      <div id="screens" role="tabpanel" aria-labelledby={`tab-${open}`}>
+        <p key={open}>{page.text}</p>
+        <div class="devices" key={`${open}-screens`}>
+          <Photo name={`sw-${open}`} alt={page.picture} sizes="(min-width: 760px) 960px, 1px" class="wide only-wide" />
+          <Photo name={`sw-${open}-phone`} alt={page.picture} sizes="230px" class="held light only-phone" />
+          <Photo name={`sw-${open}-dark`} alt="" sizes="230px" class="held dark" />
+        </div>
+      </div>
+      <p class="soft small">{say.madeUp}</p>
+    </section>
   );
 }
 
@@ -221,6 +225,14 @@ function Demo() {
       <div>
         <h2>{say.demo}</h2>
         <p>{say.demoText}</p>
+        <ul class="facts">
+          {say.facts.map(([icon, text]) => (
+            <li key={text}>
+              <Icon name={icon} size={24} />
+              {text}
+            </li>
+          ))}
+        </ul>
         <Call />
       </div>
       <form class="form" noValidate onSubmit={submit}>

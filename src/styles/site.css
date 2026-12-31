@@ -276,6 +276,9 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
 /* Pages to read */
 .read { max-width: 700px; }
 .read .rules { margin-top: 24px; }
+.rules .btn { min-height: 46px; margin-top: 12px; padding: 0 20px; }
+.rules .switch { display: block; margin-top: 8px; font-weight: 600; }
+.rules .switch:empty { display: none; }
 .read li { position: relative; padding: 7px 0 7px 20px; font-size: 17px; }
 .read li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 7px; height: 1px; background: var(--brass); }
 .read p { margin-top: 18px; font-size: 17px; }

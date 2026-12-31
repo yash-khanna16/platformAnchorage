@@ -1,6 +1,7 @@
 // Puts the website together in dist: one file for the server, one for the browser, letters and photos.
 import esbuild from "esbuild";
 import fs from "node:fs";
+import path from "node:path";
 
 fs.rmSync("dist", { recursive: true, force: true });
 fs.mkdirSync("dist/public/_site", { recursive: true });
@@ -12,16 +13,19 @@ const shared = { bundle: true, minify: true, metafile: true, logLevel: "warning"
 const inline = { name: "inline", setup: (build) => build.onLoad({ filter: /rupee\.woff2$/ }, ({ path }) => ({ contents: fs.readFileSync(path), loader: "dataurl" })) };
 const styles = await esbuild.build({
   ...shared,
-  entryPoints: ["src/styles/all.css"],
+  entryPoints: ["src/styles/all.css", "src/styles/software.css"], // the second one only for the page about the software
   outdir: "dist/public/_site",
   loader: { ".woff2": "file" },
   target: ["chrome87", "safari14.1", "firefox78"],
   plugins: [inline],
   write: false,
 });
-for (const { path, contents } of styles.outputFiles) if (!path.endsWith(".css")) fs.writeFileSync(path, contents);
-const css = styles.outputFiles.find(({ path }) => path.endsWith(".css")).text.trim();
-const stylesAsText = { name: "styles", setup: (build) => build.onLoad({ filter: /all\.css$/ }, () => ({ contents: css, loader: "text" })) };
+const css = {};
+for (const { path: file, contents, text } of styles.outputFiles) {
+  if (file.endsWith(".css")) css[path.basename(file)] = text.trim();
+  else fs.writeFileSync(file, contents);
+}
+const stylesAsText = { name: "styles", setup: (build) => build.onLoad({ filter: /\.css$/ }, ({ path: file }) => ({ contents: css[path.basename(file)], loader: "text" })) };
 
 const code = { ...shared, jsx: "automatic", jsxImportSource: "preact", loader: { ".svg": "text" }, plugins: [stylesAsText], define: { PREVIEW: "false" } };
 const client = await esbuild.build({
@@ -36,4 +40,4 @@ await esbuild.build({ ...code, entryPoints: ["src/server.tsx"], outfile: "dist/s
 fs.writeFileSync("dist/package.json", '{ "type": "module" }\n');
 
 const [file] = Object.keys(client.metafile.outputs);
-console.log(`${file}: ${Math.round(fs.statSync(file).size / 1024)} KB, styles: ${Math.round(css.length / 1024)} KB`);
+console.log(`${file}: ${Math.round(fs.statSync(file).size / 1024)} KB, styles: ${Math.round(css["all.css"].length / 1024)} KB`);

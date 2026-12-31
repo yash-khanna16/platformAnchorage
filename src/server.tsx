@@ -145,7 +145,7 @@ function draw(given: Given, isPage: boolean): string {
 ${head.filter(Boolean).join("\n")}
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#111D5E"><meta name="format-detection" content="telephone=no">
-${fonts.map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join("")}
+${fonts.filter((font) => software || !font.startsWith("/_site/guest-")).map((font) => `<link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`).join("")}
 <style>${css}</style>
 <script>${EARLY}</script>
 <script type="module" src="${script}"></script>

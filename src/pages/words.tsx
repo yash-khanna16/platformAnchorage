@@ -1,5 +1,7 @@
 // The short pages with rules, the contact page, and the page for addresses that lead nowhere.
 import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import { count, isCounted } from "../count.ts";
 import { Call, Empty, Parts } from "../parts/bits.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { phoneLink, phoneText } from "../say.ts";
@@ -26,10 +28,10 @@ function Page({ title, children }: { title: string; children: ComponentChildren 
   );
 }
 
-const List = ({ items }: { items: string[] }) => (
+const List = ({ items }: { items: ComponentChildren[] }) => (
   <ul class="rules">
-    {items.map((item) => (
-      <li key={item}>{item}</li>
+    {items.map((item, nr) => (
+      <li key={nr}>{item}</li>
     ))}
   </ul>
 );
@@ -50,12 +52,43 @@ export const Cancellation = () => (
 );
 
 export function Privacy() {
-  const { offers } = useSite().start;
-  const { title, parts, withOffers } = texts.privacy;
+  const { code, offers, google } = useSite().start;
+  const { privacy } = texts;
   return (
-    <Page title={title}>
-      <List items={offers ? [...withOffers, ...parts.slice(1)] : parts} />
+    <Page title={privacy.title}>
+      <List
+        items={[
+          ...(offers ? privacy.useAndOffers : privacy.use),
+          privacy.law,
+          ...(google ? [<Counting key="count" />, privacy.found] : [privacy.noCookies]),
+          privacy.typed,
+          ...(code ? [privacy.code] : []),
+          privacy.yours,
+        ]}
+      />
     </Page>
+  );
+}
+
+// The words about the counting of visits, and the button that ends it for this browser.
+function Counting() {
+  const { privacy } = texts;
+  const [on, setOn] = useState(true);
+  useEffect(() => setOn(isCounted()), []);
+  const change = () => {
+    count(!on);
+    setOn(!on);
+  };
+  return (
+    <>
+      {privacy.counted}
+      <span class="switch" role="status">
+        {!on && privacy.notCounted}
+      </span>
+      <button class="btn line" type="button" onClick={change}>
+        {on ? privacy.dontCount : privacy.countAgain}
+      </button>
+    </>
   );
 }
 
