@@ -40,8 +40,8 @@ export async function GET(request: NextRequest) {
 
 // { step, ... }: the rest goes to the server as it is, which checks it.
 export async function POST(request: NextRequest) {
-  const { step, code, password, ...body } = await request.json().catch(() => ({}));
+  const { step, password, ...body } = await request.json().catch(() => ({}));
   if (!Object.hasOwn(CHANGE, step)) return say(400, "That is not something the Website page can do.");
-  const headers = step === "cancel" ? { bookingcode: String(code), ...passwordHeaders(String(password)) } : {};
+  const headers = step === "cancel" ? { bookingcode: String(body.code), ...passwordHeaders(String(password)) } : {};
   return askServer(CHANGE[step as keyof typeof CHANGE], headers, body);
 }

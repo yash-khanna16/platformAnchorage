@@ -71,6 +71,7 @@ export default function Bookings({ bookings, onCancelled }: Props) {
                 <td className="break-words">
                   {booking.name}
                   <Phone {...booking} />
+                  <Unchecked {...booking} />
                 </td>
                 <td>
                   <Rooms {...booking} />
@@ -98,6 +99,7 @@ export default function Bookings({ bookings, onCancelled }: Props) {
               <Status {...booking} />
             </div>
             <Phone {...booking} />
+            <Unchecked {...booking} />
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
               <Fact name="Code">
                 <span className="font-semibold tracking-wider">{booking.code}</span>
@@ -155,6 +157,13 @@ const Phone = ({ phone }: { phone: string }) => (
     </a>
   </div>
 );
+
+const Unchecked = ({ unchecked, state }: WebsiteBooking) =>
+  unchecked && state === "confirmed" ? (
+    <div className="text-sm text-red-700">
+      <span className="inline-block">Email not checked,</span> <span className="inline-block">please call</span>
+    </div>
+  ) : null;
 
 function Status(booking: WebsiteBooking) {
   const { text, color } = LOOKS[lookOf(booking)];

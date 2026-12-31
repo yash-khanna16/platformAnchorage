@@ -3,7 +3,7 @@ import { Add } from "@mui/icons-material";
 import { Alert, Button, IconButton, Switch } from "@mui/joy";
 import React, { Fragment, useMemo, useState } from "react";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
-import { Plan, saveWebsiteSettings, switchWebsite, WebsiteSettings } from "@/app/lib/website";
+import { Plan, saveWebsiteSettings, Switches, switchWebsite, WebsiteSettings } from "@/app/lib/website";
 import { Form, formOf, savedForm } from "./form";
 import OtherDays from "./OtherDays";
 import Price from "./Price";
@@ -12,7 +12,7 @@ import RoomPicker from "./RoomPicker";
 type Props = { settings: WebsiteSettings; onChange: (settings: WebsiteSettings) => void; say: (message: string) => void };
 
 export default function Settings({ settings, onChange, say }: Props) {
-  const { open, roomTypes, allRooms, saved } = settings;
+  const { open, code, roomTypes, allRooms, saved } = settings;
   const [form, setForm] = useState(() => formOf(settings));
   const [picking, setPicking] = useState(""); // the type whose rooms are being chosen
   const [busy, setBusy] = useState<"" | "switch" | "save">("");
@@ -22,16 +22,16 @@ export default function Settings({ settings, onChange, say }: Props) {
   const changed = JSON.stringify(savedForm(form)) !== before;
   const sells = Object.values(settings.types).some(({ rooms, prices }) => rooms.length > 0 && prices.room.length + prices.breakfast.length > 0);
 
-  // Works at once and leaves alone what may be half typed.
-  const flip = async (on: boolean) => {
+  // These work at once and leave alone what may be half typed.
+  const flip = async (switches: Switches, done: string) => {
     if (sayViewOnly()) return;
     setBusy("switch");
     setProblem("");
-    const answer = await switchWebsite(on);
+    const answer = await switchWebsite(switches);
     setBusy("");
     if (!answer.ok) return setProblem(answer.message ?? "Not changed. Check the internet and try again.");
-    onChange({ ...settings, open: answer.data.open });
-    say(on ? "Website bookings are on" : "Website bookings are off");
+    onChange({ ...settings, open: answer.data.open, code: answer.data.code });
+    say(done);
   };
 
   const save = async (event: React.FormEvent) => {
@@ -56,16 +56,19 @@ export default function Settings({ settings, onChange, say }: Props) {
   return (
     <form onSubmit={save} noValidate className="mt-5 max-w-[860px] space-y-5">
       <Box title="Take bookings now">
-        <div className="flex items-center gap-3">
-          <Switch checked={open} disabled={busy !== ""} onChange={({ target }) => flip(target.checked)} slotProps={{ input: { "aria-label": "Take bookings now" } }} />
-          <span>
-            {!open
-              ? "The website asks guests to call. Switch on to take bookings again."
-              : sells
-              ? "Guests can book on the website. Switch off to stop new bookings at once."
-              : "Guests can book as soon as there are rooms and prices below."}
-          </span>
-        </div>
+        <Flip label="Take bookings now" on={open} busy={busy !== ""} onFlip={(on) => flip({ open: on }, on ? "Website bookings are on" : "Website bookings are off")}>
+          {!open
+            ? "The website asks guests to call. Switch on to take bookings again."
+            : sells
+            ? "Guests can book on the website. Switch off to stop new bookings at once."
+            : "Guests can book as soon as there are rooms and prices below."}
+        </Flip>
+      </Box>
+
+      <Box title="Check the email with a code">
+        <Flip label="Check the email with a code" on={!!code} busy={busy !== ""} onFlip={(on) => flip({ code: on ? "email" : null }, on ? "Guests need a code now" : "Guests book without a code now")}>
+          {code ? "Guests type in a code from their email before they can book." : "Guests can book with any email address."}
+        </Flip>
       </Box>
 
       <Box title="Rooms and prices">
@@ -147,6 +150,14 @@ export default function Settings({ settings, onChange, say }: Props) {
 
 const PLANS = ["room", "breakfast"] as const;
 const PLAN: Record<Plan, string> = { room: "Room only", breakfast: "With breakfast" };
+
+type FlipProps = { label: string; on: boolean; busy: boolean; onFlip: (on: boolean) => void; children: React.ReactNode };
+const Flip = ({ label, on, busy, onFlip, children }: FlipProps) => (
+  <div className="flex items-center gap-3">
+    <Switch checked={on} disabled={busy} onChange={({ target }) => onFlip(target.checked)} slotProps={{ input: { "aria-label": label } }} />
+    <span>{children}</span>
+  </div>
+);
 
 const Box = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="bg-white border border-gray-200 rounded-2xl p-5 max-md:p-4 space-y-4">

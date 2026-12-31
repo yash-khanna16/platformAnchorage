@@ -61,6 +61,7 @@ export type WebsiteBooking = {
   total: number; // with GST, for the whole stay
   state: "confirmed" | "inside" | "over" | "cancelled";
   arrived: boolean; // has checked in
+  unchecked: boolean; // the code could not be sent, so nobody knows if the email is theirs
 };
 
 export const fetchWebsiteBookings = () => read<WebsiteBooking[]>("bookings");
@@ -73,6 +74,7 @@ export type Days = { from: string; to: string }; // both included
 
 export type WebsiteSettings = {
   open: boolean;
+  code: "email" | null; // before booking, guests type in a code from their email
   types: Record<string, { rooms: string[]; prices: Prices }>;
   other: (Days & { type: string; change: number | null })[]; // a night costs so much more, or less. null: nothing typed yet
   closed: Days[];
@@ -84,7 +86,8 @@ export type WebsiteSettings = {
 
 export const fetchWebsiteSettings = () => read<WebsiteSettings>("settings");
 export const saveWebsiteSettings = (settings: Pick<WebsiteSettings, "types" | "other" | "closed" | "saved">) => change<WebsiteSettings>("save", settings);
-export const switchWebsite = (open: boolean) => change<WebsiteSettings>("switch", { open });
+export type Switches = Partial<Pick<WebsiteSettings, "open" | "code">>;
+export const switchWebsite = (switches: Switches) => change<WebsiteSettings>("switch", switches);
 
 // The companies on the website and on the login page. Each of these answers with the new list.
 export const fetchCompanies = () => read<Company[]>("companies");
