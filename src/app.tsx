@@ -17,6 +17,7 @@ import { Cancellation, Contact, HouseRules, Missing, Privacy, Terms } from "./pa
 import { go, goBack, Move, Place, restoreScroll, scrollToPart, startRouter } from "./router.ts";
 import { Draft, fromQuery, stillGood } from "./search.ts";
 import { Site, SiteContext } from "./site.ts";
+import { seePage } from "./track.ts";
 import type { Booking, Found, Start } from "./types.ts";
 
 declare global {
@@ -106,6 +107,7 @@ export function App(given: Given) {
   useLayoutEffect(() => {
     if (!move) return;
     document.title = headOf(place.path, start).title;
+    seePage(place.path);
     if (move === "layer") return place.layer === null ? focusOpener() : undefined;
     if (move !== "first") document.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     const samePage = place.path === shown.current;

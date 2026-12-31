@@ -1,12 +1,12 @@
 // The short pages with rules, the contact page, and the page for addresses that lead nowhere.
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { count, isCounted } from "../count.ts";
 import { Call, Empty, Parts } from "../parts/bits.tsx";
 import { Icon } from "../parts/icon.tsx";
 import { phoneLink, phoneText } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { count, isCounted } from "../track.ts";
 
 function Page({ title, children }: { title: string; children: ComponentChildren }) {
   const { before } = useSite().place;
@@ -60,7 +60,8 @@ export function Privacy() {
         items={[
           ...(offers ? privacy.useAndOffers : privacy.use),
           privacy.law,
-          ...(google ? [<Counting key="count" />, privacy.found] : [privacy.noCookies]),
+          google ? <Counting key="count" /> : privacy.noCookies,
+          privacy.found,
           privacy.typed,
           ...(code ? [privacy.code] : []),
           privacy.yours,

@@ -1,4 +1,5 @@
 // Everything the website asks the server.
+import { source } from "./found.ts";
 import type { Answer, Booking, Found, Search, Start } from "./types.ts";
 
 // `net`: the server could not be reached. `down`: it could not answer. `said`: it says what is wrong.
@@ -52,11 +53,11 @@ export type NewRequest = { id: string; topic: "company" | "software"; name: stri
 export const api = {
   start: () => ask<Start>("start"),
   rooms: ({ from, to, guests, rooms }: Search) => ask<Found>(`rooms?from=${from}&to=${to}&guests=${guests}&rooms=${rooms}`),
-  book: (booking: NewBooking) => ask<Answer<{ booking: Booking }>>("book", booking, 30),
+  book: (booking: NewBooking) => ask<Answer<{ booking: Booking }>>("book", { ...booking, source: source() }, 30),
   open: (code: string, key: string) => ask<Answer<{ booking: Booking }>>("booking", { code, key }),
   find: (code: string, phone: string) => ask<Answer<{ booking: Booking }>>("find", { code, phone }),
   cancel: (code: string, key: string) => ask<Answer<{ booking: Booking }>>("cancel", { code, key }, 30),
-  request: (request: NewRequest) => ask<Answer<{}>>("request", request),
+  request: (request: NewRequest) => ask<Answer<{}>>("request", { ...request, source: source() }),
 };
 
 // A number of its own for everything that is sent, so that sending it again can't count twice.

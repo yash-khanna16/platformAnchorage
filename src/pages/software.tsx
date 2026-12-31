@@ -1,7 +1,7 @@
 // The page about the software behind the guesthouse, for other guesthouses: what it brings their owners,
 // and what they can try. For something new: its words in texts.ts and its picture in the folder "software".
 import type { ComponentChildren } from "preact";
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { checkName, checkRooms, checkSomething, clean, fullPhone } from "../check.ts";
 import { Call, Flag, Parts, Send } from "../parts/bits.tsx";
 import { Failed, Field, Input, useForm, Wrong } from "../parts/form.tsx";
@@ -12,6 +12,7 @@ import { greeted, phoneText } from "../say.ts";
 import { useSite } from "../site.ts";
 import css from "../styles/software.css";
 import { texts } from "../texts.ts";
+import { seeParts } from "../track.ts";
 import { useRequest } from "./companies.tsx";
 
 const { software: say } = texts;
@@ -79,12 +80,20 @@ const EARNS = [
   ["website", "sw-site"],
 ] as const;
 
+// `data-part`: what a part is called in the count of visits.
 export function Software() {
   const bell = useBell();
   const { name, site } = useSite().start.house;
+  const page = useRef<HTMLElement>(null);
+  const cards = useRef<HTMLUListElement>(null);
+  const [slides, setSlides] = useState(false); // on a phone the cards stand side by side, also for the arrow keys
+  useEffect(() => {
+    setSlides((cards.current?.scrollWidth ?? 0) > (cards.current?.clientWidth ?? 0));
+    return seeParts(page.current as HTMLElement);
+  }, []);
   return (
-    <main class="ware">
-      <section class="lead">
+    <main class="ware" ref={page}>
+      <section class="lead" data-part="Orders">
         <div class="wrap">
           <p class="mark">
             <Flag />
@@ -96,8 +105,8 @@ export function Software() {
         </div>
       </section>
 
-      <section class="wrap">
-        <ul class="earns">
+      <section class="wrap" data-part="Earnings">
+        <ul class="earns" ref={cards} tabIndex={slides ? 0 : undefined}>
           {EARNS.map(([what, photo]) => (
             <li key={what}>
               <Photo name={photo} alt={say.earns[what].picture} sizes="(min-width: 760px) 346px, 290px" />
@@ -120,7 +129,7 @@ export function Software() {
 
       <Whole />
 
-      <section class="own">
+      <section class="own" data-part="Our house">
         <Photo name={site.cover.photo} alt="" sizes="100vw" />
         <div class="wrap">
           <h2>{say.own.title}</h2>
@@ -131,7 +140,7 @@ export function Software() {
         </div>
       </section>
 
-      <section class="ask" id="demo">
+      <section class="ask" id="demo" data-part="Demo form">
         <div class="wrap">
           <Demo />
         </div>
@@ -140,8 +149,9 @@ export function Software() {
   );
 }
 
+const PARTS = { requests: "Room service", messages: "WhatsApp", ratings: "Ratings" };
 const Trial = ({ name, children }: { name: "requests" | "messages" | "ratings"; children: ComponentChildren }) => (
-  <section class={`trial ${name}`}>
+  <section class={`trial ${name}`} data-part={PARTS[name]}>
     <div class="wrap">
       <div>
         <h2>{say[name].title}</h2>
@@ -169,7 +179,7 @@ function Whole() {
   };
   const page = pages[open];
   return (
-    <section class="wrap whole">
+    <section class="wrap whole" data-part="Screens">
       <h2>{title}</h2>
       <p>{text}</p>
       <div class="tabs" role="tablist" aria-label={title} ref={tabs} onKeyDown={turn}>
@@ -193,7 +203,7 @@ function Whole() {
 }
 
 function Demo() {
-  const { busy, problem, send } = useRequest();
+  const { busy, problem, typing, send } = useRequest("Software demo");
   const [sent, setSent] = useState<{ name: string; phone: string } | null>(null);
   const form = useForm(
     "demo",
@@ -235,7 +245,7 @@ function Demo() {
         </ul>
         <Call />
       </div>
-      <form class="form" noValidate onSubmit={submit}>
+      <form class="form" noValidate onInput={typing} onSubmit={submit}>
         <Field id="owner" label={say.owner} wrong={form.wrong("owner")}>
           <Input form={form} id="owner" autocomplete="name" maxLength={80} />
         </Field>

@@ -82,7 +82,7 @@
 .veg { flex: none; display: inline-block; width: 13px; height: 13px; border: 1.5px solid #15803D; border-radius: 2px; background: radial-gradient(circle, #15803D 3px, #fff 3.6px); }
 .g-groups { display: flex; gap: 7px; margin: 13px 0 0 11px; overflow: hidden; }
 .g-groups span { flex: none; padding: 6px 12px; border: 1px solid #D1D5DB; border-radius: 99px; font-size: 12px; font-weight: 600; color: #4B5563; }
-.g-groups span:first-child { border-color: #DC2626; background: #FEF2F2; color: #DC2626; }
+.g-groups span:first-child { border-color: #DC2626; background: #FEF2F2; color: #B91C1C; }
 .g-list { display: flex; justify-content: space-between; gap: 12px; margin: 13px 12px 0; padding-bottom: 12px; border-bottom: 1px dashed #D1D5DB; }
 .g-list p { display: grid; grid-template-columns: auto 1fr; gap: 2px 7px; align-content: start; font-weight: 600; }
 .g-list p .veg { margin-top: 3px; }
@@ -238,7 +238,7 @@
 
 /* All screens of the staff */
 .whole { padding-top: 60px; }
-.tabs { display: flex; margin: 22px -4px 0; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; margin: 22px -4px 0; border-bottom: 1px solid var(--line); }
 .tabs button { flex: 1 1 auto; min-height: 48px; padding: 0 4px; font-size: 15px; font-weight: 600; text-align: center; color: var(--grey); }
 .tabs button:hover { color: var(--navy); }
 .tabs [aria-selected="true"] { color: var(--navy); box-shadow: inset 0 -3px var(--brass); }

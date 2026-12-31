@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { Trouble } from "../api.ts";
 import { recall, remember } from "../memory.ts";
 import { texts } from "../texts.ts";
+import { track } from "../track.ts";
 import { Call, Note } from "./bits.tsx";
 import { Icon } from "./icon.tsx";
 
@@ -44,7 +45,8 @@ export function useForm<T extends Record<string, string>>(name: string, empty: T
       setTried(true);
       const first = (Object.keys(checks) as (keyof T & string)[]).find(check);
       if (!first) return newest.current;
-      const input = document.getElementById(first);
+      const input = document.getElementById(first) as HTMLInputElement | null;
+      track("form_wrong", { part: input?.labels?.[0]?.textContent?.trim() ?? first });
       input?.focus({ preventScroll: true });
       input?.scrollIntoView({ block: "center" });
       return null;

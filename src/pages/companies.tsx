@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { api, newId, NewRequest, Trouble } from "../api.ts";
 import { checkName, checkSomething, clean, fullPhone } from "../check.ts";
 import { forget } from "../memory.ts";
@@ -9,32 +9,44 @@ import { Photo } from "../parts/photo.tsx";
 import { greeted } from "../say.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { track, whyNot } from "../track.ts";
 
 const { companies: say } = texts;
 
-// Sends a request once, however often it is tried.
-export function useRequest() {
+// Sends a request once, however often it is tried. `lead`: what it is called in the count of visits.
+export function useRequest(lead: "Company rate" | "Software demo") {
   const [id, setId] = useState(newId);
   const [busy, once] = useOnce();
   const [problem, setProblem] = useState<{ minutes?: number; trouble?: Trouble }>({});
+  const typed = useRef(false);
+  const typing = () => {
+    if (!typed.current) track("form_start", { lead_type: lead });
+    typed.current = true;
+  };
+  const refused = (reason: string) => track("lead_refused", { lead_type: lead, reason });
   const send = (request: Omit<NewRequest, "id">, sent: () => void) =>
     once(async () => {
       setProblem({});
       try {
         const answer = await api.request({ ...request, id });
-        if (!answer.ok) return setProblem({ minutes: answer.minutes ?? 60 });
+        if (!answer.ok) {
+          refused("Too many tries");
+          return setProblem({ minutes: answer.minutes ?? 60 });
+        }
+        track("generate_lead", { lead_type: lead });
         setId(newId());
         sent();
       } catch (error) {
+        refused(whyNot(error));
         setProblem({ trouble: error as Trouble });
       }
     });
-  return { busy, problem, send };
+  return { busy, problem, typing, send };
 }
 
 export function Companies() {
   const { companies: photo } = useSite().start.house.site;
-  const { busy, problem, send } = useRequest();
+  const { busy, problem, typing, send } = useRequest("Company rate");
   const [thanks, setThanks] = useState("");
   const form = useForm(
     "company",
@@ -68,7 +80,7 @@ export function Companies() {
       <div class="cols">
         <div class="narrow">
           <h1 tabIndex={-1}>{say.title}</h1>
-          <form class="form" noValidate onSubmit={submit}>
+          <form class="form" noValidate onInput={typing} onSubmit={submit}>
             <Field id="who" label={say.name} wrong={form.wrong("who")}>
               <Input form={form} id="who" autocomplete="name" maxLength={80} />
             </Field>

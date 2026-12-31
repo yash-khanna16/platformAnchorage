@@ -7,10 +7,11 @@ import { Icon } from "../parts/icon.tsx";
 import { Layer, open } from "../parts/layer.tsx";
 import { Photo } from "../parts/photo.tsx";
 import { closeLayer, go } from "../router.ts";
-import { addDays, greeted, rupees, sayRange } from "../say.ts";
+import { addDays, greeted, nightsBetween, rupees, sayRange } from "../say.ts";
 import { NOTHING } from "../search.ts";
 import { useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { track } from "../track.ts";
 import type { Booking, House } from "../types.ts";
 import { Stay } from "./book.tsx";
 import { people } from "./rooms.tsx";
@@ -157,7 +158,7 @@ function Ticket({ booking }: { booking: Booking }) {
                   <Icon name="car" size={22} />
                   <span>
                     {say.pickUp(booking.pickUp.name, rupees(booking.pickUp.price))}
-                    <small>{texts.book.pickUpNote}</small>
+                    <small>{texts.book.pickUpNote(booking.pickUp.note)}</small>
                   </span>
                 </p>
               )}
@@ -214,13 +215,14 @@ function Ticket({ booking }: { booking: Booking }) {
 }
 
 export function Cancel({ booking }: { booking: Booking }) {
-  const { setBooking } = useSite();
+  const { start, setBooking } = useSite();
   const [busy, once] = useOnce();
   const [failed, setFailed] = useState(false);
   const cancel = async () => {
     setFailed(false);
     try {
       const answer = await api.cancel(booking.code, booking.key);
+      if (answer.ok) track("booking_cancelled", { days_ahead: nightsBetween(start.today, booking.from) });
       // Meanwhile they have arrived, or the desk has taken the booking away.
       const now = answer.ok ? answer : await api.open(booking.code, booking.key);
       closeLayer();

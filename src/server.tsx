@@ -174,9 +174,23 @@ function away(): string {
 // gets what they wanted a moment later (see app.tsx).
 const EARLY = `addEventListener("click",function(e){var b=e.target.closest("button");if(b)window.tapped=b},true)`;
 
+// What a page may load and where it may send something. The counting of visits needs Google's script and
+// a way to its counter: https://developers.google.com/tag-platform/security/guides/csp
+const [tag, counter] = ["https://www.googletagmanager.com", "https://*.google-analytics.com"];
+const policy = (counted: boolean) => {
+  const google = (hosts: string) => (counted ? ` ${hosts}` : "");
+  return [
+    "default-src 'none'",
+    `script-src 'self' 'sha256-${createHash("sha256").update(EARLY).digest("base64")}'${google(tag)}`,
+    "style-src 'unsafe-inline'",
+    `img-src 'self' data:${google(`${tag} ${counter}`)}`,
+    "font-src 'self' data:",
+    `connect-src 'self'${google(`${tag} ${counter} https://*.google.com`)}`,
+    "manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  ].join("; ");
+};
 const SAFE = {
-  "content-security-policy":
-    `default-src 'none'; script-src 'self' 'sha256-${createHash("sha256").update(EARLY).digest("base64")}'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`,
+  "content-security-policy": policy(false),
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
 };
@@ -195,8 +209,8 @@ function send(request: IncomingMessage, response: ServerResponse, status: number
   response.end(request.method === "HEAD" ? undefined : bytes);
 }
 
-const sendText = (request: IncomingMessage, response: ServerResponse, status: number, type: string, body: string) =>
-  send(request, response, status, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-cache", ...SAFE }, body);
+const sendText = (request: IncomingMessage, response: ServerResponse, status: number, type: string, body: string, more: Record<string, string> = {}) =>
+  send(request, response, status, { "content-type": `${type}; charset=utf-8`, "cache-control": "no-cache", ...SAFE, ...more }, body);
 
 const sendFile = (request: IncomingMessage, response: ServerResponse, file: File) =>
   send(
@@ -348,7 +362,7 @@ async function answer(request: IncomingMessage, response: ServerResponse): Promi
   const isPage = pages.includes(pathname);
   const place = { path: pathname, query: search, hash: "", layer: null, before: null };
   const found = pathname === "/rooms" ? await readRooms(search, start) : undefined;
-  sendText(request, response, isPage ? 200 : 404, "text/html", draw({ start, place, found }, isPage));
+  sendText(request, response, isPage ? 200 : 404, "text/html", draw({ start, place, found }, isPage), start.google ? { "content-security-policy": policy(true) } : {});
 }
 
 const server = http.createServer((request, response) => {

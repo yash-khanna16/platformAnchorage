@@ -7,6 +7,7 @@ import { bookLink, fromQuery, isSame, toQuery } from "../search.ts";
 import { many, nightsBetween, phoneText, rupees, sayDays, sayRange } from "../say.ts";
 import { useRooms, useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { choice, track, whyNot } from "../track.ts";
 import type { Offer, Plan, RoomType, Search, Start } from "../types.ts";
 
 const { rooms: say } = texts;
@@ -22,6 +23,8 @@ export function Rooms() {
   const folded = search !== null && !changing; // on the phone the dates take only one line
   const old = search !== null && !isSame(draft, search); // something else is chosen, but not asked for yet
   const closed = !start.open || found?.open === false;
+  const none = closed ? "Booking closed" : trouble ? whyNot(trouble) : "";
+  useEffect(() => void (none && track("rooms_none", { reason: none })), [none]);
   return (
     <main class="wrap page">
       <div class={search ? "unseen" : "headline"}>
@@ -153,9 +156,15 @@ const About = ({ type }: { type: RoomType }) => (
 function Offers({ search, found, near }: { search: Search; found: Offer[]; near: { from: string; to: string }[] }) {
   const { start } = useSite();
   const free = found.filter(isFree);
+  const some = found.some((offer) => offer.free > 0); // but not enough of one kind
+  useEffect(() => {
+    const { from, to, guests, rooms } = search;
+    if (free.length === 0) return track("rooms_none", { reason: some && near.length === 0 ? "Too many guests" : "Full" });
+    const items = free.map(({ id, name }) => ({ item_id: id, item_name: name }));
+    track("view_item_list", { nights: nightsBetween(from, to), guests, rooms, days_ahead: nightsBetween(start.today, from), items });
+  }, [toQuery(search)]);
   if (free.length === 0) {
     const dates = sayRange(search.from, search.to);
-    const some = found.some((offer) => offer.free > 0); // but not enough of one kind
     const title = !some ? say.none(dates) : near.length ? say.few(dates) : say.big(search.guests);
     return (
       <>
@@ -216,7 +225,7 @@ function FreeOffer({ offer, search, first }: { offer: Offer; search: Search; fir
                   {offer.rooms > 1 && `, ${many(offer.rooms, "room")}`}
                   {each}
                 </span>
-                <a class="btn" href={bookLink(search, offer.id, plan)} aria-label={say.bookThis(offer.name, say.plans[plan], total)}>
+                <a class="btn" href={bookLink(search, offer.id, plan)} aria-label={say.bookThis(offer.name, say.plans[plan], total)} onClick={() => track("select_item", choice(offer, plan, rate.total))}>
                   {say.book}
                 </a>
               </div>

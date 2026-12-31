@@ -193,14 +193,15 @@ export function TryOrder({ bell }: { bell: Bell }) {
               </p>
               <div class="g-snacks">
                 {words.snacks.map((one, nr) => (
-                  <button key={one.name} type="button" class={nr === 1 ? "nudge" : undefined} aria-label={words.label(one.name, rupees(one.price))} onClick={() => order(nr)}>
+                  <button key={one.name} type="button" class={nr === 1 ? "nudge" : undefined} onClick={() => order(nr)}>
                     <span class="g-dish">
                       <Photo name={one.photo} alt="" sizes="110px" first />
                       <Photo name="dish-chai" alt="" sizes="60px" class="g-chai" first />
                       <Veg />
                     </span>
-                    <span class="g-name">{one.name}</span>
-                    <span class="g-price">{rupees(one.price)}</span>
+                    <span class="g-name">{one.name}</span>{" "}
+                    <span class="g-price">{rupees(one.price)}</span>{" "}
+                    <span class="unseen">{words.withGift}</span>
                   </button>
                 ))}
               </div>
@@ -594,7 +595,9 @@ export function TryRating() {
             <Steps names={order.steps} at={2} />
           </div>
           <div class="g-card">
-            <h3 role="status">{stars ? words.thanks : words.how}</h3>
+            <h3>
+              <span role="status">{stars ? words.thanks : words.how}</span>
+            </h3>
             <div class="g-stars">
               {[1, 2, 3, 4, 5].map((count) => (
                 <button key={count} type="button" class={[count <= stars && "on", count === 2 && !stars && "nudge"].filter(Boolean).join(" ") || undefined} aria-label={words.star(count)} aria-pressed={count <= stars} onClick={() => rate(count)}>

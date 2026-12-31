@@ -79,7 +79,7 @@ export type Booking = {
   phone: string;
   email: string;
   total: number;
-  pickUp?: { name: string; price: number };
+  pickUp?: { name: string; price: number; note?: string };
 };
 // "code": it was sent and has to be typed in, is wrong, or doesn't work any more. "email": nobody has this address.
 export type Refusal = "closed" | "taken" | "price" | "limit" | "not_found" | "inside" | "wait" | "code" | "email";

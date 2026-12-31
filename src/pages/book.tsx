@@ -12,6 +12,7 @@ import { addDays, many, nightsBetween, rupees, sayDay } from "../say.ts";
 import { bookLink, fromQuery, NOTHING, toQuery } from "../search.ts";
 import { useRooms, useSite } from "../site.ts";
 import { texts } from "../texts.ts";
+import { choice, track, whyNot } from "../track.ts";
 import type { Offer, Plan, Quote, Search, Start } from "../types.ts";
 import { Code, CodeProblem, Sent } from "./code.tsx";
 import { isFree, people } from "./rooms.tsx";
@@ -65,6 +66,10 @@ const EMPTY = { name: "", country: "+91", phone: "", email: "", arrival: "", inv
 type Problem = { reason: "taken" | "price" | "limit" | "closed"; before?: number; other?: Offer } | CodeProblem;
 const CODE = "#code"; // the step after the details
 
+// For the count of visits
+const REFUSED = { taken: "Room gone", price: "Price changed", limit: "Too many bookings", closed: "Booking closed" };
+const OFFERS = { left: "Left ticked", yes: "Ticked", no: "Unticked", "": "Left unticked" };
+
 function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: Offer }) {
   const { start, place, found, setBooking, setDraft } = useSite();
   const [quote, setQuote] = useState(offer.rates[plan] as Quote);
@@ -86,6 +91,12 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
     gstin: (gstin, { invoice }) => (invoice ? checkGstin(gstin) : ""),
   });
   const { values } = form;
+  const sale = (total: number) => ({ ...choice(offer, plan, total), value: total, currency: "INR" });
+  useEffect(() => {
+    if (recall("chosen") === place.query) return; // the same page once more
+    remember("chosen", place.query);
+    track("begin_checkout", sale(quote.total));
+  }, []);
   const reason = problem?.reason;
   const details = `/book${place.query}`;
 
@@ -117,6 +128,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
     // While the code goes out once more, the page stays as it is.
     if (code || !atCode || reason === "trouble") setProblem(null);
     const email = typed.email.trim();
+    const offers = !start.offers ? "" : typed.offers === "yes" || typed.offers === "no" ? typed.offers : start.offers === "ticked" ? "left" : "";
     try {
       const { from, to, guests } = search;
       const company = typed.invoice ? clean(typed.company) : "";
@@ -132,7 +144,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         company,
         gstin: company && cleanGstin(typed.gstin),
         pickUp: rides.some(({ pickUp }) => pickUp === typed.pickUp) ? typed.pickUp : "",
-        offers: !start.offers ? "" : typed.offers === "yes" || typed.offers === "no" ? typed.offers : start.offers === "ticked" ? "left" : "",
+        offers,
         offersText: start.offers ? say.offers(start.house.name) : "",
         expect: quote.total,
         visit: visit(),
@@ -144,7 +156,11 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         return;
       }
       if (!answer.ok && answer.reason === "code") {
-        if (answer.code !== "sent") return setProblem({ reason: answer.code ?? "wrong" });
+        if (answer.code !== "sent") {
+          track("code_failed", { reason: answer.code === "old" ? "Expired" : "Wrong" });
+          return setProblem({ reason: answer.code ?? "wrong" });
+        }
+        track("code_sent");
         setProblem(null);
         setConfirmed("");
         setSent({ email, at: Date.now(), times: sent?.email === email ? sent.times + 1 : 1 });
@@ -154,6 +170,10 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
       found.clear();
       if (answer.ok) {
         const { booking } = answer;
+        if (start.code && !code && email !== confirmed) track("code_failed", { reason: "Email service away" });
+        track("purchase", { ...sale(booking.total), transaction_id: newId(), nights: nightsBetween(from, to) }); // a number nobody else knows
+        if (start.offers) track("offers_choice", { reason: OFFERS[offers] });
+        if (booking.pickUp) track("pickup_added", { item: booking.pickUp.name });
         forget("attempt");
         setConfirmed(email);
         setDraft(NOTHING);
@@ -165,16 +185,21 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
         return;
       }
       if (code && answer.reason !== "wait") setConfirmed(email); // what is left is about the room
+      if (answer.reason in REFUSED) track("booking_refused", { reason: REFUSED[answer.reason as keyof typeof REFUSED] });
+      else track(atCode ? "code_failed" : "booking_refused", { reason: "Too many tries" });
       if (answer.reason === "price" && answer.quote) {
         setProblem({ reason: "price", before: quote.total });
         setQuote(answer.quote);
       } else if (answer.reason === "taken") {
         const now = await api.rooms(search).catch(() => null);
         if (now) found.set(toQuery(search), { found: now, at: Date.now() });
-        setProblem({ reason: "taken", other: now?.offers.find((one) => one.id !== offer.id && isFree(one) && one.rates[plan]) });
+        const others = (now?.offers ?? []).filter((one) => one.id !== offer.id && isFree(one) && one.rates[plan]);
+        const gap = (one: Offer) => Math.abs((one.rates[plan] as Quote).total - quote.total);
+        setProblem({ reason: "taken", other: others.sort((a, b) => gap(a) - gap(b))[0] }); // the one nearest in price
       } else if (answer.reason === "limit" || answer.reason === "closed") setProblem({ reason: answer.reason });
       else setProblem({ reason: "wait", minutes: answer.minutes });
     } catch (error) {
+      track("booking_refused", { reason: whyNot(error) });
       setProblem({ reason: "trouble", trouble: error instanceof Trouble ? error : new Trouble("down") });
     }
   };
@@ -255,7 +280,7 @@ function Details({ search, plan, offer }: { search: Search; plan: Plan; offer: O
           {rides.length > 0 && (
             <Field id="pickUp" label={say.pickUp} optional>
               <Select form={form} id="pickUp" options={[["", say.noPickUp], ...rides.map(({ pickUp = "", price }): [string, string] => [pickUp, say.pickUpFrom(pickUp, rupees(price))])]} />
-              {values.pickUp && <p class="small soft below">{say.pickUpNote}</p>}
+              {values.pickUp && <p class="small soft below">{say.pickUpNote(rides.find(({ pickUp }) => pickUp === values.pickUp)?.note)}</p>}
             </Field>
           )}
           <label class="tick">
@@ -331,7 +356,7 @@ function Above({ problem, list, search, plan, quote, most, send }: AboveProps) {
   if (problem.reason === "taken") {
     const other = problem.other?.rates[plan] && problem.other;
     const take = other && (
-      <a class="btn" href={bookLink(search, other.id, plan)} data-instead>
+      <a class="btn" href={bookLink(search, other.id, plan)} data-instead onClick={() => track("select_item", choice(other, plan, (other.rates[plan] as Quote).total))}>
         {say.takeOther(other.name)}
       </a>
     );
