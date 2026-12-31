@@ -59,7 +59,7 @@ put_back() {
     "${D[@]}" rename "$BEFORE" "$NAME" >/dev/null 2>&1
   fi
   "${D[@]}" update --restart=always "$NAME" >/dev/null 2>&1
-  "${D[@]}" start "$NAME" >/dev/null
+  for _ in 1 2 3 4 5; do "${D[@]}" start "$NAME" >/dev/null 2>&1 && break; sleep 2; done   # its port may still be taken for a moment
   if is_up "$NAME"; then say "The old version is live again."; else say "PROBLEM: the old version did not start. Run: ${D[*]} logs --tail 50 $NAME"; fi
 }
 tidy() {
