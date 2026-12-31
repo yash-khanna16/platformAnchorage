@@ -1,4 +1,4 @@
-import type { Days, Plan, Prices, WebsiteSettings } from "@/app/actions/website";
+import type { Days, Plan, Prices, WebsiteSettings } from "@/app/lib/website";
 
 // What is typed: amounts as text, so that a field can be empty or half typed.
 export type Typed = Record<Plan, string[]>; // a field for one guest, for two, and so on

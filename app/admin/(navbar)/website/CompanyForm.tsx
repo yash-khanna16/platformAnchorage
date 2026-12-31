@@ -1,10 +1,10 @@
 "use client";
 import { Alert, Button, DialogTitle, FormControl, FormHelperText, FormLabel, Input, Modal, ModalClose, ModalDialog } from "@mui/joy";
 import React, { useRef, useState } from "react";
-import { removeCompany, saveCompany } from "@/app/actions/website";
 import { Mark } from "@/app/components/brand/Companies";
 import type { Company } from "@/app/lib/brand";
-import answerOf from "../manage-staff/answerOf";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
+import { removeCompany, saveCompany } from "@/app/lib/website";
 import Confirm from "../manage-staff/Confirm";
 import { LOGO } from "./Companies";
 import { Ink, logoInk } from "./logoInk";
@@ -38,18 +38,17 @@ export default function CompanyForm({ company, onSaved, onClose }: Props) {
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (name.trim().length < 2) return setWrong({ name: "Enter the name." });
+    if (sayViewOnly()) return;
     setBusy(true);
     setWrong({});
-    const answer = await answerOf(
-      saveCompany({ id, name, logo: picture && { picture: picture.src.split(",")[1], width: picture.width, height: picture.height } })
-    );
+    const answer = await saveCompany({ id, name, logo: picture && { picture: picture.src.split(",")[1], width: picture.width, height: picture.height } });
     if (answer.ok) return onSaved(answer.data, company ? "Saved" : `${name.trim()} added`);
     setWrong({ all: answer.message ?? "Not saved. Check the internet and try again." });
     setBusy(false);
   };
 
   const remove = async () => {
-    const answer = await answerOf(removeCompany(id));
+    const answer = await removeCompany(id);
     if (!answer.ok) return answer.message ?? "Not removed. Check the internet and try again.";
     onSaved(answer.data, `${company?.name} removed`);
   };

@@ -2,10 +2,9 @@
 import { Button, Chip, Table } from "@mui/joy";
 import Link from "next/link";
 import React, { useState } from "react";
-import { cancelWebsiteBooking, WebsiteBooking } from "@/app/actions/website";
 import { useOpening } from "@/app/components/Opening";
 import DeleteDialog from "@/app/components/staff/DeleteDialog";
-import answerOf from "../manage-staff/answerOf";
+import { cancelWebsiteBooking, WebsiteBooking } from "@/app/lib/website";
 import { dayText, daysText, listText, longDay, phoneText, rupees } from "./words";
 
 // In the order of the list. `missing` should be here since yesterday and has not checked in.
@@ -122,7 +121,7 @@ export default function Bookings({ bookings, onCancelled }: Props) {
           no="Keep it"
           onClose={() => setToCancel(null)}
           remove={async (password) => {
-            const answer = await answerOf(cancelWebsiteBooking(toCancel.code, password));
+            const answer = await cancelWebsiteBooking(toCancel.code, password);
             if (!answer.ok) return { ok: false, message: answer.message ?? "Not cancelled. Check the internet and try again." };
             onCancelled(answer.data, toCancel.code);
             return { ok: true, message: "" };

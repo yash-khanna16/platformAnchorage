@@ -3,7 +3,7 @@ import { Check, ContentCopy } from "@mui/icons-material";
 import { Alert, Button, DialogTitle, FormControl, FormLabel, Input, Modal, ModalClose, ModalDialog, Option, Select } from "@mui/joy";
 import dayjs from "dayjs";
 import React, { useState } from "react";
-import type { WebsiteSettings } from "@/app/actions/website";
+import type { WebsiteSettings } from "@/app/lib/website";
 
 const day = (from: string | undefined, later: number) => dayjs(from).add(later, "day").format("YYYY-MM-DD");
 

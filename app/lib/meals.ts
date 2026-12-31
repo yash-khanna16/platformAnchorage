@@ -1,6 +1,7 @@
 // The daily meal list, as the server sends it to Manage Meals, and how this app talks about it.
 // The server decides who is suggested, what changed and when a meal is on.
 
+import { checkOrder, lastTurn, stamp } from "./inOrder";
 import { insist } from "./insist";
 
 export const MEALS = ["breakfast", "lunch", "dinner"] as const;
@@ -41,9 +42,6 @@ export const today = () => new Date(Date.now() + 5.5 * 60 * 60 * 1000).toISOStri
 
 // ---- Talking to the server, through app/admin/live-meals/route.ts
 
-const TOO_LATE = 409; // see stamp()
-const TAB = "meals-tab";
-
 // The window hears this when the server says that something about the meals changed, and
 export const MEALS_CHANGED = "meals-changed";
 // this when something was saved from here.
@@ -70,7 +68,7 @@ async function talk<T>(url: string, body?: () => object): Promise<T> {
   try {
     const answer = await insist(async (signal) => {
       const text = body && JSON.stringify(body());
-      const number = turn;
+      const number = lastTurn();
       const response = await fetch(url, {
         method: body ? "POST" : "GET",
         headers: { "Content-Type": "application/json" },
@@ -78,12 +76,7 @@ async function talk<T>(url: string, body?: () => object): Promise<T> {
         cache: "no-store",
         signal,
       });
-      if (response.status === TOO_LATE) {
-        // Refused, and nothing newer went out from here: the clock was set back, or the tab was doubled.
-        // Under a new name it goes through.
-        if (number === turn) sessionStorage.removeItem(TAB);
-        throw new Error("Overtaken by a later try");
-      }
+      checkOrder(response, number);
       return { status: response.status, data: response.ok ? ((await response.json()) as T) : null };
     });
     status = answer.status;
@@ -106,16 +99,7 @@ async function save<T>(body: () => object) {
 }
 
 export const readMealDay = async (day: string) => inRows(await talk<DayAnswer>(`/admin/live-meals?day=${day}`));
-// What got stuck on a bad line can arrive half a minute later, and would undo what was saved in the
-// meantime. So every try has a rising number, and the server leaves out what is older than the last one
-// from the same tab. A tab keeps its name when somebody loads the page again because it hangs.
-let turn = 0;
-function stamp() {
-  const page = sessionStorage.getItem(TAB) ?? Math.random().toString(36).slice(2);
-  sessionStorage.setItem(TAB, page);
-  turn = Math.max(turn + 1, Date.now());
-  return { page, turn };
-}
+// Two of these can overtake each other on a bad line, so they are numbered.
 export const saveMealDay = async (step: "plates" | "informed" | "came", body: object) =>
   inRows(await save<DayAnswer>(() => ({ step, ...body, ...stamp() })));
 

@@ -2,8 +2,8 @@
 import { Add } from "@mui/icons-material";
 import { Alert, Button, IconButton, Switch } from "@mui/joy";
 import React, { Fragment, useMemo, useState } from "react";
-import { Plan, saveWebsiteSettings, switchWebsite, WebsiteSettings } from "@/app/actions/website";
-import answerOf from "../manage-staff/answerOf";
+import { sayViewOnly } from "@/app/lib/staff/useAccess";
+import { Plan, saveWebsiteSettings, switchWebsite, WebsiteSettings } from "@/app/lib/website";
 import { Form, formOf, savedForm } from "./form";
 import OtherDays from "./OtherDays";
 import Price from "./Price";
@@ -24,9 +24,10 @@ export default function Settings({ settings, onChange, say }: Props) {
 
   // Works at once and leaves alone what may be half typed.
   const flip = async (on: boolean) => {
+    if (sayViewOnly()) return;
     setBusy("switch");
     setProblem("");
-    const answer = await answerOf(switchWebsite(on));
+    const answer = await switchWebsite(on);
     setBusy("");
     if (!answer.ok) return setProblem(answer.message ?? "Not changed. Check the internet and try again.");
     onChange({ ...settings, open: answer.data.open });
@@ -35,10 +36,10 @@ export default function Settings({ settings, onChange, say }: Props) {
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!changed || busy) return;
+    if (!changed || busy || sayViewOnly()) return;
     setBusy("save");
     setProblem("");
-    const answer = await answerOf(saveWebsiteSettings({ ...savedForm(form), saved }));
+    const answer = await saveWebsiteSettings({ ...savedForm(form), saved });
     setBusy("");
     if (!answer.ok) return setProblem(answer.message ?? "Not saved. Check the internet and try again.");
     setForm(formOf(answer.data));

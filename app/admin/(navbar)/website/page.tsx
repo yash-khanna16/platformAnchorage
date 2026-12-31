@@ -2,8 +2,8 @@
 import { InsertLink } from "@mui/icons-material";
 import { Alert, Button, Snackbar, Tab, TabList, TabPanel, Tabs } from "@mui/joy";
 import React, { useCallback, useEffect, useState } from "react";
-import { Answer, fetchCompanies, fetchWebsiteBookings, fetchWebsiteSettings } from "@/app/actions/website";
-import answerOf from "../manage-staff/answerOf";
+import { Answer, fetchCompanies, fetchWebsiteBookings, fetchWebsiteSettings } from "@/app/lib/website";
+import SnowText from "@/app/snow/SnowText";
 import Bookings from "./Bookings";
 import Companies from "./Companies";
 import Settings from "./Settings";
@@ -34,7 +34,7 @@ export default function Website() {
     // Room at the end on the phone: a message at the bottom must not cover the Save button.
     <div className="m-10 max-xl:mx-5 max-md:mx-4 max-md:my-5 max-md:pb-24">
       <div className="flex flex-wrap items-center justify-between gap-3 min-h-[44px]">
-        <h1 className="font-semibold text-slate-800 text-3xl max-md:text-[28px]">Website</h1>
+        <h1 className="font-semibold text-slate-800 text-3xl max-md:text-[28px]"><SnowText>Website</SnowText></h1>
         <Button
           variant="outlined"
           color="neutral"
@@ -104,7 +104,7 @@ function useAnswer<Data>(ask: () => Promise<Answer<Data>>) {
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     setFailed(false);
-    const answer = await answerOf(ask());
+    const answer = await ask();
     if (answer.ok) setData(answer.data);
     else setFailed(true);
   }, [ask]);

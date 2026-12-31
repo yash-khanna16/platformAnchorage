@@ -3,7 +3,7 @@ import { Add, Close } from "@mui/icons-material";
 import { Button, IconButton, Input, Option, Select } from "@mui/joy";
 import dayjs from "dayjs";
 import React, { useRef } from "react";
-import type { Days } from "@/app/actions/website";
+import type { Days } from "@/app/lib/website";
 import { Form, newKey } from "./form";
 import Price from "./Price";
 
