@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { PAGES } from "./access";
+import { pageAt } from "./access";
 
 // What is open for this person, from data-access on <html>. For showing or hiding something,
 // `data-needs="..."` on the element is enough.
@@ -39,7 +39,7 @@ export async function refreshAccess() {
     if (!response.ok) return;
     const { open } = await response.json();
     document.documentElement.setAttribute("data-access", open.join(" "));
-    const page = PAGES.find(({ route }) => route === window.location.pathname.split("/")[2]);
+    const page = pageAt(window.location.pathname.split("/")[2]);
     if (page && !open.includes(page.needs)) window.location.assign("/admin/no-access");
   } catch {
     // No connection. It is asked again the next time.

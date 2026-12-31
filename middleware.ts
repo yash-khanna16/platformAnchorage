@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { firstPage, PAGES } from "./app/lib/staff/access";
+import { firstPage, pageAt, PAGES } from "./app/lib/staff/access";
 import { askWho, OPEN, remember, tokenIn } from "./app/lib/staff/session";
 
 // Before a page opens: is somebody signed in, and is the page open for them? This brings everybody
@@ -40,7 +40,7 @@ export default async function middleware(req: NextRequest) {
   // Without an answer, what was open the last time still counts.
   const open = staff.state === "in" ? staff.open : req.cookies.get(OPEN)?.value.split(".");
 
-  const page = PAGES.find(({ route }) => route === at);
+  const page = pageAt(at);
   let response = NextResponse.next();
   if (!at || at === "login") {
     const first = open ? firstPage(open) : PAGES[0];
