@@ -1,11 +1,12 @@
 "use client";
 import { WarningRounded } from "@mui/icons-material";
-import { Button, DialogActions, DialogTitle, Divider, FormControl, FormHelperText, FormLabel, Input, Modal, ModalDialog } from "@mui/joy";
+import { Button, DialogActions, DialogTitle, FormControl, FormHelperText, FormLabel, Input, Modal, ModalDialog } from "@mui/joy";
 import React, { useState } from "react";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 type Props = {
   children: React.ReactNode; // what is being deleted, as a question
+  note?: React.ReactNode; // what comes with it
   remove: (password: string) => Promise<{ ok: boolean; message: string } | undefined>;
   onDeleted: (message: string) => void;
   onClose: () => void;
@@ -14,7 +15,7 @@ type Props = {
 };
 
 // Asks for the person's own password before something is deleted. After a wrong one it stays open.
-export default function DeleteDialog({ children, remove, onDeleted, onClose, yes = "Delete", no = "Cancel" }: Props) {
+export default function DeleteDialog({ children, note, remove, onDeleted, onClose, yes = "Delete", no = "Cancel" }: Props) {
   const [password, setPassword] = useState("");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,10 +41,9 @@ export default function DeleteDialog({ children, remove, onDeleted, onClose, yes
       <ModalDialog variant="outlined" role="alertdialog" component="form" onSubmit={submit} sx={{ width: 402, maxWidth: "calc(100vw - 32px)" }}>
         <DialogTitle>
           <WarningRounded />
-          Confirmation
+          <span className="min-w-0 break-words">{children}</span>
         </DialogTitle>
-        <Divider />
-        <div className="break-words">{children}</div>
+        {note && <p className="text-sm text-gray-600">{note}</p>}
         <FormControl error={!!problem}>
           <FormLabel>Your password</FormLabel>
           <Input

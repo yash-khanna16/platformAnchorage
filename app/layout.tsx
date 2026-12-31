@@ -11,7 +11,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Anchorage",
-  description: "A hotel Management website",
+  description: "Staff login",
 };
 
 export default function RootLayout({

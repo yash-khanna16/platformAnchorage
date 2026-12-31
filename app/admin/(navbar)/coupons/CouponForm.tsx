@@ -8,7 +8,6 @@ import {
   createFilterOptions,
   DialogTitle,
   FormControl,
-  FormHelperText,
   FormLabel,
   Input,
   ModalClose,
@@ -84,11 +83,10 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
     items?.find((item) => item.item_id === id)?.name ?? coupon?.free_items.find((item) => item.item_id === id)?.name ?? "Deleted item";
   const guestOf = (email: string): Guest => guests.find((guest) => same(guest.email, email)) ?? { email, name: email, room: "" };
 
-  const field = (name: Texts, label: string, props: React.ComponentProps<typeof Input> = {}, help?: string) => (
+  const field = (name: Texts, label: string, props: React.ComponentProps<typeof Input> = {}) => (
     <FormControl>
       <FormLabel>{label}</FormLabel>
       <Input name={name} value={form[name]} onChange={(event) => setForm({ ...form, [name]: event.target.value })} {...props} />
-      {help && <FormHelperText>{help}</FormHelperText>}
     </FormControl>
   );
 
@@ -119,17 +117,17 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
     setSaving(false);
   };
 
-  const dishes = (label: string, list: Pick[], setList: (list: Pick[]) => void, help: string) => (
+  const dishes = (label: string, list: Pick[], setList: (list: Pick[]) => void, empty = "") => (
     <FormControl className="sm:col-span-2">
       <FormLabel>{label}</FormLabel>
       <Autocomplete
         multiple
+        placeholder={list.length === 0 ? empty : ""}
         options={(items ?? []).map((item) => item.item_id)}
         value={list.map((pick) => pick.item_id)}
         getOptionLabel={nameOf}
         onChange={(_, ids) => setList(ids.map((id) => list.find((pick) => pick.item_id === id) ?? { item_id: id, qty: "1" }))}
       />
-      <FormHelperText>{help}</FormHelperText>
       {list.map((pick) => (
         <div key={pick.item_id} className="flex items-center justify-between mt-2 text-sm text-slate-700">
           <span>{nameOf(pick.item_id)}</span>
@@ -155,11 +153,11 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
       <ModalClose />
       <form onSubmit={save} className="mt-4 space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          {field("code", "Coupon Code", {
+          {field("code", "Code, only for staff", {
             required: true,
             placeholder: "WELCOME50",
             onChange: (event) => setForm({ ...form, code: event.target.value.toUpperCase() }),
-          }, "Only staff see the code.")}
+          })}
           <FormControl>
             <FormLabel>Coupon Type</FormLabel>
             <Select value={form.coupon_type} onChange={(_, value) => value && setForm({ ...form, coupon_type: value })}>
@@ -170,10 +168,10 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
               ))}
             </Select>
           </FormControl>
-          {field("coupon_type_description", "Title", { required: true, placeholder: "₹50 off your first order" }, "Guests see this.")}
-          {field("description", "Text under the title", { required: true, placeholder: "On orders above ₹299" }, "Guests see this.")}
+          {field("coupon_type_description", "Title", { required: true, placeholder: "₹50 off your first order" })}
+          {field("description", "Text under the title", { required: true, placeholder: "On orders above ₹299" })}
 
-          {form.coupon_type === "free_item" && dishes("Free Items", freeItems, setFreeItems, "The guest gets these for free.")}
+          {form.coupon_type === "free_item" && dishes("Free Items", freeItems, setFreeItems)}
           {form.coupon_type === "flat_discount" && field("discount_value", "Discount", { required: true, placeholder: "₹50" })}
           {form.coupon_type === "percentage_discount" && (
             <>
@@ -181,21 +179,22 @@ export default function CouponForm({ token, coupon, onSaved }: { token: string; 
               {field("max_discount", "Highest Discount", { placeholder: "No limit" })}
             </>
           )}
-          {field("min_order_value", "Minimum Order", { placeholder: "No minimum" }, "Compared with the total in the cart, with GST.")}
+          {field("min_order_value", "Minimum Order, with GST", { placeholder: "No minimum" })}
 
           <FormControl className="sm:col-span-2">
             <FormLabel>Only for these categories</FormLabel>
             <Autocomplete
               multiple
+              placeholder={onlyCategories.length === 0 ? "Whole menu" : ""}
               options={Array.from(categoryIds.keys())}
               value={onlyCategories}
               onChange={(_, value) => setOnlyCategories(value)}
             />
           </FormControl>
-          {dishes("Only for these items", onlyItems, setOnlyItems, "The order needs one of these items, in this quantity or more, or one of the categories. Leave both empty for the whole menu.")}
+          {dishes("Only for these items", onlyItems, setOnlyItems, "Whole menu")}
 
-          {field("start_date", "Start Date", { type: "date" }, "Empty: starts now.")}
-          {field("end_date", "End Date", { type: "date" }, "Empty: no end. This day is included.")}
+          {field("start_date", "First day", { type: "date" })}
+          {field("end_date", "Last day", { type: "date" })}
           {field("usage_limit", "Uses in total", { placeholder: "No limit" })}
           {field("user_usage_limit", "Uses per guest", { placeholder: "No limit" })}
 

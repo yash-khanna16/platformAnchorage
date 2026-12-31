@@ -125,6 +125,12 @@ export default function Bookings({ bookings, onCancelled }: Props) {
         <DeleteDialog
           yes="Cancel booking"
           no="Keep it"
+          note={
+            <>
+              {toCancel.rooms.length > 1 ? `Rooms ${listText(toCancel.rooms)} are` : `Room ${toCancel.rooms[0]} is`} free again{" "}
+              {lookOf(toCancel) === "missing" ? `until ${longDay(toCancel.to)}` : `from ${daysText(toCancel.from, toCancel.to)}`}. The guest gets an email.
+            </>
+          }
           onClose={() => setToCancel(null)}
           remove={async (password) => {
             const answer = await cancelWebsiteBooking(toCancel.code, password);
@@ -134,17 +140,7 @@ export default function Bookings({ bookings, onCancelled }: Props) {
           }}
           onDeleted={() => setToCancel(null)}
         >
-          <p>
-            Cancel{" "}
-            <b>
-              {toCancel.code}, {toCancel.name}
-            </b>
-            ?
-          </p>
-          <p className="mt-2 text-sm text-gray-600">
-            {toCancel.rooms.length > 1 ? `Rooms ${listText(toCancel.rooms)} are` : `Room ${toCancel.rooms[0]} is`} free again{" "}
-            {lookOf(toCancel) === "missing" ? `until ${longDay(toCancel.to)}` : `from ${daysText(toCancel.from, toCancel.to)}`}. The guest gets an email.
-          </p>
+          Cancel {toCancel.code}, {toCancel.name}?
         </DeleteDialog>
       )}
     </>

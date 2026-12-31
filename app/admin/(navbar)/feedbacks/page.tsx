@@ -155,7 +155,7 @@ function Feedback() {
 
   return (
     <div className="m-5 lg:mx-8">
-      <div className="text-4xl font-semibold mt-8 my-5"><SnowText>Feedbacks</SnowText></div>
+      <div className="text-3xl font-semibold text-slate-800 mt-8 my-5"><SnowText>Feedbacks</SnowText></div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {cards.map((c) => (
           <button

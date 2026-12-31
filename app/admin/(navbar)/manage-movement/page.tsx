@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Reservations from "./MovementReservation";
 import { fetchMovement } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { Typography } from "@mui/material";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import Edit from "./Edit";
 
@@ -145,9 +144,9 @@ function Movements() {
   return (
     <div className="mx-5 my-11 max-[1420px]:mx-10 max-lg:mx-5">
       <div className="mb-6">
-        <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-          <SnowText>Search Movement</SnowText>
-        </Typography>
+        <h1 className="text-3xl font-semibold text-slate-800">
+          <SnowText>Manage Movement</SnowText>
+        </h1>
       </div>
       <Reservations
         reload={reload}

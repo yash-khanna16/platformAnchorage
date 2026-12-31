@@ -54,25 +54,24 @@ export default function Ordering() {
       {!form && !view.isMissing && <div className="my-5 text-gray-600">Loading...</div>}
       {form && (
         <div className="my-5 space-y-5">
-          <Box title="Take orders now">
-            <div className="flex items-center gap-3">
+          <Box
+            title="Take food orders now"
+            side={
               <Switch
                 checked={form.open}
                 disabled={isBusy}
                 onChange={({ target }) =>
                   saveSwitch({ open: target.checked }, target.checked ? "Guests can order food again" : "Food orders are stopped")
                 }
-                slotProps={{ input: { "aria-label": "Take orders now" } }}
+                slotProps={{ input: { "aria-label": "Take food orders now" } }}
               />
-              <span>
-                {form.open ? "Guests can order food. Switch off to stop food orders at once." : "Food orders are stopped. Switch on to take orders again."}
-              </span>
-            </div>
-            <Hint>Services can always be asked for. Their hours are in Manage Items.</Hint>
+            }
+          >
+            {!form.open && <Hint>Food orders are stopped.</Hint>}
           </Box>
           <Box title="Full kitchen">
             <Row name="Open" what="Kitchen" part={KITCHEN} view={view} hours={form.kitchen} />
-            <Hint>At other times guests can order only the dishes marked “Day and night” in Manage Items.</Hint>
+            <Hint>At other times: only dishes marked “Day and night”.</Hint>
           </Box>
           <Box title="Buffets">
             {form.buffets.map((buffet) => (
@@ -95,7 +94,8 @@ export default function Ordering() {
                 </Select>
               </Row>
             ))}
-            <div className="flex items-center gap-3 border-t border-gray-200 pt-4">
+            <div className="flex items-center justify-between gap-3 border-t border-gray-200 pt-4">
+              <span className="font-medium">Take orders during buffets</span>
               <Switch
                 checked={form.during_buffets}
                 disabled={isBusy}
@@ -107,26 +107,20 @@ export default function Ordering() {
                 }
                 slotProps={{ input: { "aria-label": "Take orders during buffets" } }}
               />
-              <span>
-                <span className="block font-medium">Take orders during buffets</span>
-                <span className="block text-sm text-gray-600">
-                  {form.during_buffets ? "Guests can also order food while a buffet is on." : "No other food is sold while a buffet is on."}
-                </span>
-              </span>
             </div>
           </Box>
           {form.snow !== undefined && (
-            <Box title="Falling snow">
-              <div className="flex items-center gap-3">
+            <Box
+              title="Falling snow"
+              side={
                 <Switch
                   checked={form.snow}
                   disabled={isBusy}
                   onChange={({ target }) => saveSwitch({ snow: target.checked }, target.checked ? "It's snowing" : "The snow is off")}
                   slotProps={{ input: { "aria-label": "Falling snow" } }}
                 />
-                <span>{form.snow ? "It snows in the guest app and here. Switch off when winter is over." : "No snow in the guest app and here."}</span>
-              </div>
-            </Box>
+              }
+            />
           )}
         </div>
       )}
@@ -147,10 +141,13 @@ export default function Ordering() {
   );
 }
 
-function Box({ title, children }: { title: string; children: React.ReactNode }) {
+function Box({ title, side, children }: { title: string; side?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="bg-white border border-gray-200 rounded-2xl p-5 space-y-4">
-      <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+        {side}
+      </div>
       {children}
     </section>
   );

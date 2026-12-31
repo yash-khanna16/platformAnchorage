@@ -174,9 +174,11 @@ function PlatesToday() {
     ["Dinner Veg", plates.dinner.veg, veg],
     ["Dinner N.Veg", plates.dinner.nonVeg, nonVeg],
   ];
+  const needed = chips.filter(([, count]) => count > 0);
+  if (needed.length === 0) return null;
   return (
     <div className="flex flex-wrap gap-3">
-      {chips.map(([name, count, look]) => (
+      {needed.map(([name, count, look]) => (
         <div key={name} className={`text-sm border px-2 font-medium py-1 rounded-2xl w-fit ${look}`}>
           {name}: {count}
         </div>

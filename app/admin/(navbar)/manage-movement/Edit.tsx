@@ -14,7 +14,6 @@ import {
   FormHelperText,
   Modal,
   ModalClose,
-  Divider,
   ModalDialog,
   Option,
   Snackbar,
@@ -724,7 +723,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               required
               fullWidth
               size="lg"
-              placeholder="Enter Pick Up Location"
             />
           </FormControl>
           <FormControl size="lg" className="my-1">
@@ -736,7 +734,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
               required
               fullWidth
               size="lg"
-              placeholder="Enter Drop Location"
             />
           </FormControl>
 
@@ -940,7 +937,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                     }}
                     fullWidth
                     size="lg"
-                    placeholder="Enter Company"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1 ">
@@ -954,7 +950,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                     }}
                     fullWidth
                     size="lg"
-                    placeholder="Enter Rank"
                   />
                 </FormControl>
                 <FormControl size="lg" className="my-1">
@@ -967,7 +962,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                     }}
                     fullWidth
                     size="lg"
-                    placeholder="Enter Remark"
                   />
                 </FormControl>
               </div>
@@ -1011,7 +1005,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   disabled
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -1022,7 +1015,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   disabled
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
@@ -1035,7 +1027,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   }}
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
             </div>
@@ -1088,7 +1079,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   disabled
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -1101,7 +1091,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   disabled
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1 hover:cursor-not-allowed">
@@ -1114,7 +1103,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   disabled
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
             </div>
@@ -1166,7 +1154,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Passenger Name"
                 />
                 {manualErrors.name && (
                   <FormControl error>
@@ -1186,7 +1173,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   fullWidth
                   size="lg"
                   type="tel"
-                  placeholder="Phone Number"
                 />
                 {manualErrors.name && (
                   <FormControl error>
@@ -1204,7 +1190,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Company"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
@@ -1216,7 +1201,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Company"
                 />
               </FormControl>
               <FormControl size="lg" className="my-1">
@@ -1228,7 +1212,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                   required
                   fullWidth
                   size="lg"
-                  placeholder="Enter Remark"
                 />
               </FormControl>
             </div>
@@ -1321,13 +1304,11 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this passenger?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete Passenger ?</div>
           <DialogActions>
             <Button variant="solid" color="danger" onClick={handleManualDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setManualDel(false)}>
               Cancel
@@ -1344,13 +1325,11 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this passenger?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete Passenger ?</div>
           <DialogActions>
             <Button variant="solid" color="danger" onClick={handleDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDelPassenger(false)}>
               Cancel

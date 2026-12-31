@@ -13,7 +13,7 @@ type FormProps = {
 };
 
 export const formTitle = (what: "reason" | "delay", order: OrderType) =>
-  what === "delay" ? "Set Delay" : isRequest(order) ? "Can't do it" : "Confirmation";
+  what === "delay" ? "Delay by how many minutes?" : isRequest(order) ? "Can't do it" : stageOf(order, Date.now()) === "waiting" ? "Reject this order?" : `Delete order ${order.order_id}?`;
 
 // Runs a step and keeps the form open, with the reason, if it did not work.
 function useStep(onDone: FormProps["onDone"]) {
@@ -89,7 +89,6 @@ export function ReasonForm({ order, onCancel, onDone }: FormProps) {
         run(() => takeStep(step, order, { reason }), isNew ? "Order rejected" : "Order deleted");
       }}
     >
-      <div>{isNew ? "Are you sure you want to reject this order?" : `Are you sure you want to delete Order No: ${order.order_id}`}</div>
       <Input required autoFocus className="my-5" placeholder="Reason" value={reason} onChange={(event) => setReason(event.target.value)} />
       <Buttons busy={busy} problem={problem} onCancel={onCancel} />
     </form>
@@ -109,12 +108,11 @@ export function DelayForm({ order, onCancel, onDone }: FormProps) {
         run(() => takeStep("delay", order, { delay: delayAfter(order, Number(minutes), now()) }), `Order delayed for ${minutes} mins`);
       }}
     >
-      <div>Enter the time to delay (in mins)</div>
       <Input
         required
         autoFocus
         className="my-5"
-        placeholder="Delay (in mins)"
+        placeholder="Minutes"
         type="number"
         slotProps={{ input: { min: 1, max: 1440, step: 1 } }}
         value={minutes}

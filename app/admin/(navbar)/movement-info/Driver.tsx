@@ -6,7 +6,7 @@ import { NumberWindow } from "@/app/components/messages/NumberWindow";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import TripWarning from "./TripWarning";
 import { Cancel, WarningRounded } from "@mui/icons-material";
-import { Avatar, Badge, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
+import { Avatar, Badge, Button, DialogActions, DialogTitle, Modal, ModalDialog } from "@mui/joy";
 import React, { useEffect, useState } from "react";
 
 type PropsType = {
@@ -20,7 +20,7 @@ const Driver: React.FC<PropsType> = ({ driver, token, onDeleted, onError }) => {
   const { name, status, number, phone } = driver;
   const { show } = useMessages();
   const changeNumber = () =>
-    show(<NumberWindow title={name} hint="Guests get it with the driver details." driver={name} number={number ?? phone ?? ""} />);
+    show(<NumberWindow title={name} driver={name} number={number ?? phone ?? ""} />);
   const [del, setDel] = useState(false);
   const [loading, setLoading] = useState(false)
 
@@ -95,16 +95,12 @@ const Driver: React.FC<PropsType> = ({ driver, token, onDeleted, onError }) => {
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete driver {name}?
           </DialogTitle>
-          <Divider />
-          <div>
-            Are you sure you want to delete driver <strong>{name}</strong>?
-          </div>
           <TripWarning what="driver" open={warned} />
           <DialogActions>
             <Button variant="solid" color="danger" loading={loading} onClick={handleDelete}>
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDel(false)}>
               Cancel

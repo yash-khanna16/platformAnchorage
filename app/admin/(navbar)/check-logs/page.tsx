@@ -5,7 +5,7 @@ import Reservations from "../manage-rooms/[room]/Reservations";
 import { fetchBookingLogs } from "@/app/actions/api";
 import { useDebouncedCallback } from "use-debounce";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { Box, Typography, IconButton, DialogContent, DialogActions } from "@mui/material";
+import { Box, IconButton, DialogContent, DialogActions } from "@mui/material";
 import CheckInFormPDF from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInFormPDF";
 import { PDFViewer } from "@react-pdf/renderer";
 import { Skeleton } from "@mui/joy";
@@ -152,9 +152,9 @@ function Guests() {
   return (
     <div className="mx-5 mt-11 max-[1420px]:mx-10 max-lg:mx-5">
       
-      <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
-        <SnowText>Search Logs</SnowText>
-      </Typography>
+      <h1 className="text-3xl font-semibold text-slate-800">
+        <SnowText>Check Logs</SnowText>
+      </h1>
         <Reservations
           reload={reload}
           setReload={setReload}

@@ -14,7 +14,6 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Divider,
   FormControl,
   FormLabel,
   IconButton,
@@ -267,7 +266,7 @@ function Items() {
 
   return (
     <div className="m-10 max-xl:mx-5">
-      <div className=" font-semibold text-slate-800 text-3xl"><SnowText>Menu Listing</SnowText></div>
+      <div className=" font-semibold text-slate-800 text-3xl"><SnowText>Manage Items</SnowText></div>
       <div className="text-order-text w-full my-5 ">
         <div className="w-full gap-x-3 flex justify-end">
           <Button
@@ -385,7 +384,6 @@ function Items() {
             <span className="text-2xl">Add New Item</span>
           </DialogTitle>
           <DialogContent>
-            <span className="text-lg">Enter details of the new item.</span>{" "}
             <form
               className=""
               onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
@@ -467,7 +465,6 @@ function Items() {
                         setNewItem({ ...newItem, time_to_prepare: Number(e.target.value) });
                       }}
                       type="number"
-                      placeholder="Time To Prepare(in mins)"
                       autoFocus
                       required
                     />
@@ -475,7 +472,6 @@ function Items() {
                   <FormControl size="lg">
                     <FormLabel>Type</FormLabel>
                     <Select
-                      placeholder="veg"
                       required
                       value={newItem.type}
                       onChange={(event, value) => {
@@ -499,7 +495,6 @@ function Items() {
                           setNewItem({ ...newItem, description: e.target.value });
                         }}
                         minRows={3}
-                        placeholder="Paneer Butter Masala is a rich, creamy Indian dish featuring tender paneer cubes in a spiced tomato-based gravy, flavored with butter and aromatic spices"
                         autoFocus
                         required
                       />
@@ -546,7 +541,6 @@ function Items() {
             <span className="text-2xl">Edit Item</span>
           </DialogTitle>
           <DialogContent>
-            <span className="text-lg">Enter details of the item.</span>
             <form onSubmit={saveEdit}>
               <Stack spacing={2}>
                 <div className="gap-3 grid grid-cols-2 max-sm:grid-cols-1">
@@ -556,7 +550,6 @@ function Items() {
                       name="name"
                       value={draft?.name ?? ""}
                       onChange={(event) => type("name", event.target.value)}
-                      placeholder="Item Name"
                       autoFocus
                       required
                     />
@@ -570,7 +563,6 @@ function Items() {
                       value={draft?.price ?? ""}
                       onChange={(event) => type("price", event.target.value)}
                       type="number"
-                      placeholder="Price"
                       required
                     />
                   </FormControl>
@@ -583,7 +575,6 @@ function Items() {
                       value={draft?.base_price ?? ""}
                       onChange={(event) => type("base_price", event.target.value)}
                       type="number"
-                      placeholder="Base Price"
                       required
                     />
                   </FormControl>
@@ -596,7 +587,6 @@ function Items() {
                       value={draft?.time_to_prepare ?? ""}
                       onChange={(event) => type("time_to_prepare", event.target.value)}
                       type="number"
-                      placeholder="Time To Prepare (in mins)"
                       required
                     />
                   </FormControl>
@@ -604,7 +594,6 @@ function Items() {
                     <FormLabel>Type</FormLabel>
                     <Select
                       name="type"
-                      placeholder="Type"
                       value={draft?.type ?? ""}
                       onChange={(_, value) => value && type("type", value)}
                     >
@@ -620,7 +609,6 @@ function Items() {
                     <Autocomplete
                       name="category"
                       freeSolo
-                      placeholder="Category"
                       inputValue={draft?.category ?? ""}
                       onInputChange={(_, value) => type("category", value)}
                       options={categories.map(categoryName)}
@@ -634,7 +622,6 @@ function Items() {
                         value={draft?.description ?? ""}
                         onChange={(event) => type("description", event.target.value)}
                         minRows={3}
-                        placeholder="Description"
                         autoFocus
                         required
                       />
@@ -681,10 +668,8 @@ function Items() {
         <ModalDialog variant="outlined" size="md">
           <DialogTitle>
             <WarningRounded />
-            Confirmation
+            Delete this item?
           </DialogTitle>
-          <Divider />
-          <div>Are you sure you want to delete this item?</div>
           <DialogActions>
             <Button
               variant="solid"
@@ -718,7 +703,7 @@ function Items() {
                 }
               }}
             >
-              Confirm
+              Delete
             </Button>
             <Button variant="plain" color="neutral" onClick={() => setDel(false)}>
               Cancel
@@ -740,8 +725,6 @@ function Items() {
             <span className="text-2xl">Edit Category</span>
           </DialogTitle>
           <DialogContent>
-            <span className="text-lg">Enter details of the category</span>
-
             <form
               onSubmit={async (event: React.FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
@@ -776,7 +759,6 @@ function Items() {
                     onChange={(e) => {
                       setNewCategory({ ...newCategory, category: e.target.value });
                     }}
-                    placeholder="Category Name"
                     autoFocus
                     required
                   />
@@ -796,7 +778,6 @@ function Items() {
                       }
                     }}
                     type="number"
-                    placeholder="Sequence"
                     required
                   />
                 </FormControl>

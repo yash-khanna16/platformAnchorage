@@ -217,6 +217,7 @@ export default function Customers({ customers, onChange, say }: Props) {
       {toStop && (
         <Confirm
           danger
+          ask={toStop.agreed ? `Stop offers for ${toStop.name}?` : `Remove ${[toStop.name, toStop.company].filter(Boolean).join(", ")} from this list?`}
           yes={KINDS[toStop.kind].act}
           onClose={() => setToStop(null)}
           onYes={async () => {
@@ -229,21 +230,13 @@ export default function Customers({ customers, onChange, say }: Props) {
         >
           {toStop.agreed ? (
             <>
-              <p>
-                Stop offers for <b>{toStop.name}</b>?
-              </p>
-              <p className="mt-2 text-sm text-gray-600">They get no more offers and leave this list.</p>
+              <p className="text-sm text-gray-600">They get no more offers and leave this list.</p>
               <p className="mt-2 text-sm text-gray-600">
                 Agreed on {dayjs(toStop.since).format("D MMMM YYYY, h:mm a")}: “{toStop.agreed.words}”, {toStop.agreed.ticked ? "ticked by the guest" : "ticked from the start"}.
               </p>
             </>
           ) : (
-            <>
-              <p>
-                Remove <b>{[toStop.name, toStop.company].filter(Boolean).join(", ")}</b> from this list?
-              </p>
-              <p className="mt-2 text-sm text-gray-600">{toStop.byDesk ? "You can add them again." : "The email with their request stays in your mailbox."}</p>
-            </>
+            <p className="text-sm text-gray-600">{toStop.byDesk ? "You can add them again." : "The email with their request stays in your mailbox."}</p>
           )}
         </Confirm>
       )}
@@ -255,10 +248,7 @@ export default function Customers({ customers, onChange, say }: Props) {
 function Lost({ name, onSave, onClose }: { name: string; onSave: (reason: string) => Promise<string | void>; onClose: () => void }) {
   const [reason, setReason] = useState("");
   return (
-    <Confirm yes="Save" onYes={() => onSave(reason.trim())} onClose={onClose}>
-      <p className="mb-3">
-        <b>{name}</b> is lost.
-      </p>
+    <Confirm ask={`Why is ${name} lost?`} yes="Save" onYes={() => onSave(reason.trim())} onClose={onClose}>
       <Choice label="Why?" options={REASONS} value={reason} onPick={setReason} />
       <FormControl className="mt-3">
         <FormLabel>Or in your words</FormLabel>

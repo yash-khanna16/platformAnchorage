@@ -5,7 +5,7 @@ import Reservations from "../manage-rooms/[room]/Reservations";
 import { searchAllGuests } from "@/app/actions/api";
 import { useDebouncedCallback } from "use-debounce";
 import { getAuthAdmin } from "@/app/actions/cookie";
-import { Box, Typography, IconButton, DialogContent, DialogActions } from "@mui/material";
+import { Box, IconButton, DialogContent, DialogActions } from "@mui/material";
 import CheckInFormPDF from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInFormPDF";
 import { PDFViewer } from "@react-pdf/renderer";
 import { Skeleton } from "@mui/joy";
@@ -235,9 +235,9 @@ type OrderDataType = {
        {/* <PDFViewer width="100%" height={1000}>
         <CheckInFormPDF data={filteredRows[0]} />
       </PDFViewer> */}
-      <Typography className="text-5xl max-[960px]:text-4xl" component="div" fontWeight="bold">
+      <h1 className="text-3xl font-semibold text-slate-800">
         <SnowText>Search Reservations</SnowText>
-      </Typography>
+      </h1>
         <Reservations
           reload={reload}
           setReload={setReload}
