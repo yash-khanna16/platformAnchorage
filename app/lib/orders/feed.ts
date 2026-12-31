@@ -28,7 +28,7 @@ const WHILE_NOT = 20 * 1000;
 const SAY_NOTHING_FOR = 10 * 1000; // most drops are over before anyone needs to know
 
 async function readOrders(signal: AbortSignal): Promise<{ status: number; snapshot: Snapshot | null }> {
-  const response = await fetch("/admin/live-orders", { cache: "no-store", signal });
+  const response = await fetch("/admin/live-orders?times=1", { cache: "no-store", signal });
   return { status: response.status, snapshot: response.ok ? await response.json() : null };
 }
 

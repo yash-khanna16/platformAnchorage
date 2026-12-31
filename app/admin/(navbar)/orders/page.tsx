@@ -44,7 +44,7 @@ function Orders() {
   useEffect(() => {
     const request = new AbortController();
     let tryAgain: ReturnType<typeof setTimeout>;
-    fetch("/admin/live-orders?finished=1", { cache: "no-store", signal: request.signal })
+    fetch("/admin/live-orders?finished=1&times=1", { cache: "no-store", signal: request.signal })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((answer: { orders: OrderType[] }) => setFinished(answer.orders))
       .catch((error) => {

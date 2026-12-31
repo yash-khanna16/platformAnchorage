@@ -10,6 +10,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import loadConfig from "@/config/config";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
+import { whenOf } from "@/app/lib/orders/requests";
 import { isOpen, MealIds } from "@/app/lib/orders/rules";
 import { tokenIn } from "@/app/lib/staff/session";
 
@@ -45,6 +46,11 @@ const mealIds = (): MealIds => ({
   tea: process.env.NEXT_PUBLIC_TEA_ID ?? "",
 });
 
+// A page that was opened before guests could choose a time has no place for it, so there it stands in the note.
+// The pages of today say ?times=1. This can go once nobody has such an old page open any more.
+const forOldPage = (order: OrderType, now: number): OrderType =>
+  order.wanted_at ? { ...order, remarks: [`For ${whenOf(order, now)?.[0]}`, order.remarks].filter(Boolean).join(". ") } : order;
+
 // The open orders, or with ?finished=1 the history.
 export async function GET(request: NextRequest) {
   const token = tokenIn(cookies());
@@ -58,9 +64,10 @@ export async function GET(request: NextRequest) {
     const all: OrderType[] = await response.json();
     const now = Date.now();
     const finished = request.nextUrl.searchParams.has("finished");
+    const orders = all.filter((order) => isOpen(order, now) !== finished);
     const { BACKEND_URL } = await loadConfig();
     return NextResponse.json({
-      orders: all.filter((order) => isOpen(order, now) !== finished),
+      orders: request.nextUrl.searchParams.has("times") ? orders : orders.map((order) => forOldPage(order, now)),
       now,
       mealIds: mealIds(),
       server: { url: BACKEND_URL, token },
