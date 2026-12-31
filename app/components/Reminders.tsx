@@ -13,8 +13,8 @@ const bar = {
 };
 
 // What has to be done, at the bottom of every page. An open window lies above it, so that it never
-// covers a button there, and the page gets a little longer, so that its last buttons can be moved out
-// from behind it.
+// covers a button there, and the page gets a little longer, more with two of them, so that its last
+// buttons can be moved out from behind it.
 export default function Reminders() {
   return (
     <>
@@ -22,7 +22,7 @@ export default function Reminders() {
         <MessageReminder />
         <MealReminder />
       </Box>
-      <div aria-hidden="true" className="h-20 peer-empty:hidden print:hidden" />
+      <div aria-hidden="true" className="h-20 peer-has-[>:nth-child(2)]:h-40 peer-empty:hidden print:hidden" />
     </>
   );
 }
