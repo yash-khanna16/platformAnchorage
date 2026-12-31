@@ -242,7 +242,7 @@ export default function Customers({ customers, onChange, say }: Props) {
               <p>
                 Remove <b>{[toStop.name, toStop.company].filter(Boolean).join(", ")}</b> from this list?
               </p>
-              <p className="mt-2 text-sm text-gray-600">The email with their request stays in your mailbox.</p>
+              <p className="mt-2 text-sm text-gray-600">{toStop.byDesk ? "You can add them again." : "The email with their request stays in your mailbox."}</p>
             </>
           )}
         </Confirm>

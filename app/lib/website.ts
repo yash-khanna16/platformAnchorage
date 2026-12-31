@@ -39,8 +39,9 @@ export type Customer = {
   phone: string | null;
   email: string | null;
   since: string; // when they agreed or asked, by India's clock: "2026-12-31T19:52"
-  found: string | null; // where they found us, in plain words: "Google Maps". null: from before we asked
+  found: string | null; // where they found us, in plain words: "Company email". null: from before we asked
   about: string; // what they wrote
+  byDesk?: boolean; // typed in by the front desk, after a call
   stay?: { typeName: string; from: string; to: string; count: number }; // the last one, and how many bookings
   agreed?: { words: string; ticked: boolean }; // the words beside the box. ticked: by the guest, not from the start
   state?: CustomerState; // how far we are. Guests who get offers have none
@@ -61,7 +62,7 @@ export type Days = { from: string; to: string }; // both included
 export type WebsiteSettings = {
   open: boolean;
   code: "email" | null; // before booking, guests type in a code from their email
-  offers: "ticked" | "unticked" | null; // how the box for offers is at the start
+  offers: "ticked" | "unticked" | null; // how the box for offers is at the start. null: the form has none
   types: Record<string, { rooms: string[]; prices: Prices }>;
   other: (Days & { type: string; change: number | null })[]; // a night costs so much more, or less. null: nothing typed yet
   closed: Days[];

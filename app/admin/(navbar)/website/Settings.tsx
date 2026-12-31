@@ -71,11 +71,13 @@ export default function Settings({ settings, onChange, say }: Props) {
         </Flip>
       </Box>
 
-      <Box title="“Send me offers” is ticked from the start">
-        <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")}>
-          {offers === "ticked" ? "Guests who don’t want offers take the tick away. From May 2027 the law wants guests to tick it themselves." : "Only guests who tick the box themselves get offers."}
-        </Flip>
-      </Box>
+      {offers && (
+        <Box title="“Send me offers” is ticked from the start">
+          <Flip label="“Send me offers” is ticked from the start" on={offers === "ticked"} busy={busy !== ""} onFlip={(on) => flip({ offers: on ? "ticked" : "unticked" }, on ? "The box is ticked from the start now" : "Guests tick the box themselves now")}>
+            {offers === "ticked" ? "Guests who don’t want offers take the tick away. From May 2027 the law wants guests to tick it themselves." : "Only guests who tick the box themselves get offers."}
+          </Flip>
+        </Box>
+      )}
 
       <Box title="Rooms and prices">
         {roomTypes.map(({ id, name, takes }) => (

@@ -6,7 +6,7 @@ import { addCustomer, Customer } from "@/app/lib/website";
 import Choice from "./Choice";
 
 const WANTS = ["Rooms for a company", "Our software"];
-const FOUND = ["Google Maps", "Recommended", "MakeMyTrip", "WhatsApp", "Email", "Walked in"];
+const FOUND = ["Google", "Recommended", "MakeMyTrip", "WhatsApp", "Email", "Walked in"];
 
 type Props = { onSaved: (customers: Customer[], message: string) => void; onClose: () => void };
 
