@@ -68,7 +68,8 @@ wrong() { printf '\nWRONG: %s\n' "$*"; exit 1; }   # while changing: puts everyt
 [ -d "$NGINX/conf.d" ] || give_up "I could not find the settings of the web server."
 PORT="$(port_of "$NAME")"
 [ -n "$PORT" ] || give_up "the website does not run here yet. First: bash $(dirname "$0")/deploy.sh"
-DOMAIN="$(curl -s -m 20 "http://127.0.0.1:$PORT/api/site/start" | sed -n 's/.*"website":"https:\/\/\([^"\/]*\)".*/\1/p')"
+FACTS="$(curl -s -m 20 "http://127.0.0.1:$PORT/api/site/start")"
+DOMAIN="$(sed -n 's/.*"website":"https:\/\/\([^"\/]*\)".*/\1/p' <<< "$FACTS")"
 OPEN="$("${S[@]}" grep -lE "include $OWN/" "$NGINX"/conf.d/*.conf 2>/dev/null)"
 
 case "${1:-}" in
@@ -171,7 +172,8 @@ echo "PASS  the files of the staff app open"
 if [ "$1" = open ]; then
   check() { [ "$2" = "$3" ] && echo "PASS  $1" || wrong "$1: $2 instead of $3"; }
   grep -q 'id="given"' <<< "$(page "$DOMAIN" /)" || wrong "the first page is not the website."
-  for path in / /rooms /booking /contact /software /robots.txt /icon.svg /api/site/start; do check "$path opens" "$(answer "$DOMAIN" "$path")" "200 "; done
+  [[ "$FACTS" == *'"software":true'* ]] && SOFTWARE=/software || SOFTWARE=""   # only its maker has a page about it
+  for path in / /rooms /booking /contact $SOFTWARE /robots.txt /icon.svg /api/site/start; do check "$path opens" "$(answer "$DOMAIN" "$path")" "200 "; done
   check "www. leads to the address without it" "$(answer "www.$DOMAIN" /rooms)" "301 https://$DOMAIN/rooms"
   API="$(for file in "$NGINX"/conf.d/*.conf; do "${S[@]}" cat "$file" | grep -q "$OWN/server.conf" && "${S[@]}" cat "$file" | awk "$BLOCKS"; done | tr -s ' ' '\n' | grep . | head -1)"
   for path in /api/site/start /API/site/start //api//site/start /api/%73ite/start; do check "the server's own address doesn't answer $path" "$(answer "$API" "$path")" "404 "; done

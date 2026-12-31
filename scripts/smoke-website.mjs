@@ -27,7 +27,9 @@ const start = await get("/api/site/start");
 const facts = start.body;
 check("the server sends the guesthouse and its rooms", !!facts?.house?.name && facts.types?.length > 0, start.status === 200 ? "no rooms: fill in the settings first" : `got ${start.status}: release the server part first`);
 
-for (const page of ["/", "/rooms", "/companies", "/booking", "/contact", "/house-rules", "/cancellation", "/terms", "/privacy"]) {
+const pages = ["/", "/rooms", "/companies", "/booking", "/contact", "/house-rules", "/cancellation", "/terms", "/privacy"];
+if (facts?.house?.site?.software) pages.push("/software");
+for (const page of pages) {
   const answer = await get(page);
   check(`the page ${page} opens`, answer.status === 200 && answer.text.includes('id="given"'), `got ${answer.status}`);
 }
