@@ -8,8 +8,7 @@ import { useMealNews } from "./MealNewsProvider";
 
 const PAGE = "/admin/manage-meals";
 
-// At the bottom of every other page, as long as the kitchen doesn't know the list. An open window
-// lies above it, so that it never covers a button there.
+// At the bottom of every other page, as long as the kitchen doesn't know the list.
 export default function MealReminder() {
   const { reminder } = useMealNews();
   const { open } = useOpening();
@@ -25,8 +24,6 @@ export default function MealReminder() {
       open={!closed.includes(id)}
       color="warning"
       variant="soft"
-      anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
-      sx={{ zIndex: "popup" }}
       startDecorator={<Warning />}
       endDecorator={
         <>

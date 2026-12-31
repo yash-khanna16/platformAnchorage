@@ -13,7 +13,8 @@ export type CarType = OpenTrips & {
 };
 export type DriverType = OpenTrips & {
   name: string;
-  phone: string;
+  phone: string | null; // as it was typed
+  number: string | null; // the same to read, null when nobody can call it
   status: number;
 };
 

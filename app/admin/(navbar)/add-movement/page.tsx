@@ -1,6 +1,6 @@
 "use client";
 import SnowText from "@/app/snow/SnowText";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Reservations from "../manage-rooms/[room]/Reservations";
 import {
   searchAllGuests,
@@ -9,8 +9,14 @@ import {
   fetchAvailableDrivers,
 } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import AfterTrip from "@/app/components/messages/AfterTrip";
+import DriverNumber from "@/app/components/messages/DriverNumber";
+import { useMessages } from "@/app/components/messages/MessagesProvider";
+import { useOpening } from "@/app/components/Opening";
+import PlaceChips from "@/app/components/PlaceChips";
+import { fetchPlaces, saveDriverPhone } from "@/app/lib/messages";
 import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import {
   DialogActions,
@@ -31,7 +37,7 @@ import {
 } from "@mui/joy";
 import { Typography } from "@mui/material";
 import { Cancel, WarningRounded } from "@mui/icons-material";
-import { CheckCircle, Close, Info } from "@mui/icons-material";
+import { Close, Info } from "@mui/icons-material";
 
 type ReservationType = {
   additional_info: string | null;
@@ -92,7 +98,9 @@ type ErrorType = {
 };
 
 function AddMovement() {
-  const router = useRouter();
+  const { open: openPage } = useOpening();
+  const { show } = useMessages();
+  const forGuest = useSearchParams().get("booking"); // "Add pick-up" was tapped for this guest
   const withEmail = useAccess()("bookings"); // the server leaves it out for others
   const columns = [
     "name",
@@ -124,7 +132,6 @@ function AddMovement() {
   const [message, setMessage] = useState("");
   const [driverCar, setDriverCar] = useState(true);
   const [open, setOpen] = useState(false);
-  const [openConfirm, setOpenConfirm] = useState(false);
   const [manually, setManually] = useState(false);
   const [token, setToken] = useState("");
   const [filteredRows, setFilteredRows] = useState<ReservationType[]>([]);
@@ -167,8 +174,30 @@ function AddMovement() {
     company: "",
     rank: "",
   });
-  const [availableDrivers, setAvailableDrivers] = useState([]);
+  const [availableDrivers, setAvailableDrivers] = useState<{ name: string; number: string | null }[]>([]);
   const [availableCars, setAvailableCars] = useState([]);
+  const driver = availableDrivers.find(({ name }) => name === formData.driverName);
+  const [driverPhone, setDriverPhone] = useState("");
+  const [places, setPlaces] = useState<{ ours: string[]; others: string[] }>({ ours: [], others: [] });
+
+  useEffect(() => {
+    fetchPlaces().then((answer) => {
+      if (answer.ok) setPlaces(answer.data);
+    });
+  }, []);
+
+  // The guest and the day are filled in already.
+  const isFilledIn = useRef(false);
+  useEffect(() => {
+    const guest = rows.find(({ booking_id }) => booking_id === forGuest);
+    if (!guest || isFilledIn.current) return;
+    isFilledIn.current = true;
+    const [day, month, year] = guest.checkin.split(" ")[0].split("-");
+    const [today, arrives] = [new Date().toLocaleDateString("en-CA"), `${year}-${month}-${day}`];
+    const on = arrives < today ? today : arrives; // somebody who is late comes today
+    setSelectedPassenger((passengers) => [...passengers, { ...guest, rank: guest.rank ?? "", remark: "" }]);
+    setFormData((data) => ({ ...data, pickUpDate: data.pickUpDate || on, returnDate: data.returnDate || on }));
+  }, [rows, forGuest]);
 
   useEffect(() => {
     let outdated = false;
@@ -191,9 +220,9 @@ function AddMovement() {
             const drivers = await fetchAvailableDrivers(token, from, to);
             if (outdated) return;
             const carsNumber = cars.map((data: { name: string; number: string }) => data.number);
-            const driverName = drivers.map((data: { name: string; phone: string }) => data.name);
+            const driverName = drivers.map((data: { name: string }) => data.name);
             setAvailableCars(carsNumber);
-            setAvailableDrivers(driverName);
+            setAvailableDrivers(drivers);
             // A driver or car picked earlier has to be free at the new times too.
             setFormData((prevData) => ({
               ...prevData,
@@ -275,128 +304,44 @@ function AddMovement() {
     }
     if (sayViewOnly()) return;
     setLoading(true);
-    if (selectedPassenger.length === 0) {
-      const newManualPassenger = manualPassenger.map((entry: PassengerType) => {
-        return {
-          booking_id: null,
-          name: entry.name,
-          phone: entry.phoneNumber,
-          remark: entry.remark,
-          company: entry.company,
-          rank:entry.rank
-        };
-      });
-      const dataSend = {
+    const fail = (why = "Something went wrong! Please try again later.") => {
+      setLoading(false);
+      setMessage(why);
+      setAlert(true);
+    };
+    const number = driver && !driver.number ? driverPhone.trim() : "";
+    const saved = number ? await saveDriverPhone(formData.driverName, number) : null;
+    if (saved && !saved.ok) return fail(saved.message);
+    try {
+      const result = await addMovement(token, {
         pickup_location: formData.pickUpLocation,
         pickup_time: pickUpDateTime,
         return_time: returnDateTime,
         drop_location: formData.dropLocation,
         driver: formData.driverName,
         car_number: formData.carName,
-        passengers: newManualPassenger,
-      };
-      console.log(dataSend);
-      try {
-        const result = await addMovement(token, dataSend);
-        setMessage(result.message);
-        setAlert(true);
-        if (result.message === "Movement added successfully!") {
-          setOpenConfirm(true);
-        } else {
-          setLoading(false);
-        }
-      } catch {
-        console.log("something went wrong");
-        setLoading(false);
-        setAlert(true);
-        setMessage("Something went wrong! Please try again later.");
-      }
-    } else if (manualPassenger.length === 0) {
-      const newSelectedPassenger = selectedPassenger.map((entry: GuestType) => {
-        return {
-          booking_id: entry.booking_id,
-          name: entry.name,
-          phone: entry.phone,
-          remark: entry.remark,
-          company: entry.company,
-        };
+        passengers: [
+          ...manualPassenger.map(({ name, phoneNumber, remark, company, rank }) => ({ booking_id: null, name, phone: phoneNumber, remark, company, rank })),
+          ...selectedPassenger.map(({ booking_id, name, phone, remark, company }) => ({ booking_id, name, phone, remark, company })),
+        ],
       });
-      const dataSend = {
-        pickup_location: formData.pickUpLocation,
-        pickup_time: pickUpDateTime,
-        return_time: returnDateTime,
-        drop_location: formData.dropLocation,
-        driver: formData.driverName,
-        car_number: formData.carName,
-        passengers: newSelectedPassenger,
-      };
-      console.log(dataSend);
-      try {
-        const result = await addMovement(token, dataSend);
-        setMessage(result.message);
-        setAlert(true);
-        if (result.message === "Movement added successfully!") {
-          setOpenConfirm(true);
-        } else {
-          setLoading(false);
-        }
-      } catch {
-        console.log("something went wrong");
-        setLoading(false);
-        setAlert(true);
-        setMessage("Something went wrong! Please try again later.");
-      }
-    } else {
-      const newManualPassenger = manualPassenger.map((entry: PassengerType) => {
-        return {
-          booking_id: null,
-          name: entry.name,
-          phone: entry.phoneNumber,
-          remark: entry.remark,
-          company: entry.company,
-          rank:entry.rank,
-        };
-      });
-      const newSelectedPassenger = selectedPassenger.map((entry: GuestType) => {
-        return {
-          booking_id: entry.booking_id,
-          name: entry.name,
-          phone: entry.phone,
-          remark: entry.remark,
-          company: entry.company,
-        };
-      });
-      const allPassenger = [...newManualPassenger, ...newSelectedPassenger];
-      const dataSend = {
-        pickup_location: formData.pickUpLocation,
-        pickup_time: pickUpDateTime,
-        return_time: returnDateTime,
-        drop_location: formData.dropLocation,
-        driver: formData.driverName,
-        car_number: formData.carName,
-        passengers: allPassenger,
-      };
-      console.log(dataSend);
-      try {
-        const result = await addMovement(token, dataSend);
-        setMessage(result.message);
-        setAlert(true);
-        if (result.message === "Movement added successfully!") {
-          setOpenConfirm(true);
-        } else {
-          setLoading(false);
-        }
-      } catch {
-        console.log("something went wrong");
-        setLoading(false);
-        setAlert(true);
-        setMessage("Something went wrong! Please try again later.");
-      }
+      if (result.message !== "Movement added successfully!") return fail(result.message);
+    } catch {
+      return fail();
     }
+    show(
+      <AfterTrip
+        said="Movement Added Successfully!"
+        bookings={selectedPassenger.flatMap(({ booking_id }) => booking_id ?? [])}
+        isNew
+        onClose={() => openPage("/admin/manage-movement", "Manage Movement")}
+      />
+    );
   };
 
   const handleChangeDriver = (event: React.SyntheticEvent | null, newValue: string | null) => {
     if (newValue) {
+      setDriverPhone("");
       setFormData((prevData) => ({
         ...prevData,
         driverName: newValue,
@@ -558,8 +503,8 @@ function AddMovement() {
   }, [search, rows]);
 
   return (
-    <div className="my-11 mx-32 max-[1420px]:mx-10 max-lg:mx-5">
-      <div className="text-3xl font-semibold mb-6"><SnowText>Add Movement</SnowText></div>
+    <div className={FRAME}>
+      <Heading />
       <form onSubmit={submitForm} className="space-y-10 w-full my-3">
         <div className="grid grid-cols-2 gap-3 w-full max-lg:grid-cols-1">
           <FormControl size="lg" className="my-1">
@@ -573,6 +518,7 @@ function AddMovement() {
               size="lg"
               placeholder="Enter Pick Up Location"
             />
+            <PlaceChips places={forGuest ? places.others : [...places.others, ...places.ours]} onPick={(place) => setFormData((data) => ({ ...data, pickUpLocation: place }))} />
             {errors.pickUpLocation && (
               <FormControl error>
                 {" "}
@@ -591,6 +537,7 @@ function AddMovement() {
               size="lg"
               placeholder="Enter Drop Location"
             />
+            <PlaceChips places={forGuest ? places.ours : [...places.ours, ...places.others]} onPick={(place) => setFormData((data) => ({ ...data, dropLocation: place }))} />
             {errors.dropLocation && (
               <FormControl error>
                 {" "}
@@ -691,13 +638,14 @@ function AddMovement() {
                 },
               }}
             >
-              <Option value="default">Default</Option>
-              {availableDrivers.map((data: string) => (
-                <Option key={data} value={data}>
-                  {data}
+              <Option value="default">Not chosen yet</Option>
+              {availableDrivers.map(({ name }) => (
+                <Option key={name} value={name}>
+                  {name}
                 </Option>
               ))}
             </Select>
+            {driver && !driver.number && <DriverNumber driver={driver.name} value={driverPhone} onChange={setDriverPhone} />}
             {errors.driverName && (
               <FormControl error>
                 {" "}
@@ -723,7 +671,7 @@ function AddMovement() {
                 },
               }}
             >
-              <Option value="default">Default</Option>
+              <Option value="default">Not chosen yet</Option>
               {availableCars.map((data: string) => (
                 <Option key={data} value={data}>
                   {data}
@@ -900,7 +848,7 @@ function AddMovement() {
           <Button onClick={handleModal} type="button" size="lg" fullWidth>
             Add Passenger
           </Button>
-          <Button type="submit" size="lg" fullWidth>
+          <Button type="submit" size="lg" fullWidth loading={loading}>
             Save Movement
           </Button>
         </div>
@@ -1113,24 +1061,6 @@ function AddMovement() {
           </DialogActions>
         </ModalDialog>
       </Modal>
-      <Modal
-        open={openConfirm}
-        onClose={() => {
-          setOpenConfirm(false);
-          router.push("/admin/manage-movement");
-        }}
-      >
-        <ModalDialog size="lg">
-          <ModalClose style={{ zIndex: "10" }} />
-          <DialogTitle className="">Movement Confirmation</DialogTitle>
-          <DialogContent className="h-fit">
-            <div className="flex flex-col h-56 items-center overflow-hidden ">
-              <CheckCircle className="h-40 scale-[500%] text-green-600" />
-              <div className="font-semibold text-2xl text-center">Movement Added Successfully!</div>
-            </div>
-          </DialogContent>
-        </ModalDialog>
-      </Modal>
       <Snackbar
         open={alert}
         autoHideDuration={5000}
@@ -1149,4 +1079,16 @@ function AddMovement() {
   );
 }
 
-export default AddMovement;
+const FRAME = "my-11 mx-32 max-[1420px]:mx-10 max-lg:mx-5";
+const Heading = () => (
+  <div className="text-3xl font-semibold mb-6"><SnowText>Add Movement</SnowText></div>
+);
+
+// The address with its guest is only known in the browser. Until then there is the title.
+export default function Page() {
+  return (
+    <Suspense fallback={<div className={FRAME}><Heading /></div>}>
+      <AddMovement />
+    </Suspense>
+  );
+}

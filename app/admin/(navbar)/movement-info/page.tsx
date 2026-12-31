@@ -16,7 +16,7 @@ import {
   Stack,
   Typography,
 } from "@mui/joy";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Car from "./Car";
 import Driver from "./Driver";
@@ -24,6 +24,7 @@ import { Add, Close, Info } from "@mui/icons-material";
 import { addCar, addDriver } from "@/app/actions/api";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { fetchCarsAndDrivers, type CarType, type DriverType } from "@/app/actions/movement";
+import { useMessagesChanged } from "@/app/components/messages/useMessagesChanged";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Modal } from "@mui/joy";
 
@@ -94,9 +95,9 @@ function Movement() {
   // const [carLoading, setCarLoading] = useState(false)
   // const [driverLoading, setDriverLoading] = useState(false)
 
-  async function load(token: string) {
+  async function load(token: string, quietly = false) {
     try {
-      setLoading(true);
+      if (!quietly) setLoading(true);
       const { cars, drivers } = await fetchCarsAndDrivers(token);
       setCars(cars);
       setDrivers(drivers);
@@ -169,6 +170,12 @@ function Movement() {
   useEffect(() => {
     if (token) load(token);
   }, [token]);
+  // A phone number was changed.
+  useMessagesChanged(
+    useCallback(() => {
+      if (token) load(token, true);
+    }, [token])
+  );
 
   return (
     <div className="flex py-5 px-5 h-screen overflow-hidden">
@@ -205,12 +212,10 @@ function Movement() {
             {drivers.map((driver) => (
               <Driver
                 key={driver.name}
+                driver={driver}
                 token={token ?? ""}
-                open={driver}
                 onDeleted={() => load(token ?? "")}
                 onError={handleDeleteError}
-                status={driver.status === 1 ? "green" : "red"}
-                name={driver.name}
               />
             ))}
           </div>

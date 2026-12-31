@@ -5,8 +5,8 @@ import { Close, Info, VolumeOff, WarningRounded } from "@mui/icons-material";
 import { Button, DialogActions, DialogContent, DialogTitle, Divider, Modal, ModalClose, ModalDialog, Snackbar } from "@mui/joy";
 import { OrderType } from "@/app/admin/(navbar)/orders/orderTotals";
 import MealQuestion from "@/app/components/meals/MealQuestion";
-import MealReminder from "@/app/components/meals/MealReminder";
 import { useMealNews } from "@/app/components/meals/MealNewsProvider";
+import Reminders from "@/app/components/Reminders";
 import { mealName } from "@/app/lib/meals";
 import { dayAndTime, dueAt, isMealOrder, isRequest, stageOf } from "@/app/lib/orders/rules";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
@@ -128,7 +128,7 @@ export default function OrderAlerts() {
       <Snackbar open={soundNeedsClick} anchorOrigin={{ vertical: "bottom", horizontal: "center" }}>
         <VolumeOff /> Click anywhere to turn on the order sound
       </Snackbar>
-      {!soundNeedsClick && <MealReminder />}
+      {!soundNeedsClick && <Reminders />}
     </>
   );
 }

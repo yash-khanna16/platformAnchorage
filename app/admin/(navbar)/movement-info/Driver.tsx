@@ -1,28 +1,32 @@
 "use client";
 import { deleteDriver } from "@/app/actions/api";
-import type { OpenTrips } from "@/app/actions/movement";
+import type { DriverType, OpenTrips } from "@/app/actions/movement";
+import { useMessages } from "@/app/components/messages/MessagesProvider";
+import { NumberWindow } from "@/app/components/messages/NumberWindow";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import TripWarning from "./TripWarning";
 import { Cancel, WarningRounded } from "@mui/icons-material";
-import { Avatar, Badge, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog, Typography } from "@mui/joy";
+import { Avatar, Badge, Button, DialogActions, DialogTitle, Divider, Modal, ModalDialog } from "@mui/joy";
 import React, { useEffect, useState } from "react";
 
 type PropsType = {
-  name: string;
-  status: string;
+  driver: DriverType;
   token: string;
-  open: OpenTrips;
   onDeleted: () => void;
   onError: () => void;
 };
 
-const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onError }) => {
+const Driver: React.FC<PropsType> = ({ driver, token, onDeleted, onError }) => {
+  const { name, status, number, phone } = driver;
+  const { show } = useMessages();
+  const changeNumber = () =>
+    show(<NumberWindow title={name} hint="Guests get it with the driver details." driver={name} number={number ?? phone ?? ""} />);
   const [del, setDel] = useState(false);
   const [loading, setLoading] = useState(false)
 
   // What the staff member is warned about. The server refuses if there are more trips by then.
-  const [warned, setWarned] = useState(open);
-  useEffect(() => setWarned(open), [open]);
+  const [warned, setWarned] = useState<OpenTrips>(driver);
+  useEffect(() => setWarned(driver), [driver]);
 
   async function handleDelete() {
     if (sayViewOnly()) return;
@@ -45,13 +49,13 @@ const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onE
   }
 
   return (
-    <div className="font-semibold  gap-y-2 relative w-[100px] flex flex-col cursor-pointer items-center  ">
+    <div className="font-semibold gap-y-2 relative w-[128px] max-md:w-[116px] flex flex-col cursor-pointer items-center">
       <Badge
         color="warning"
         size="lg"
         sx={{
           "& .MuiBadge-badge": {
-            backgroundColor: status === "green" ? "#079c34" : status === "red" ? "#f01717" : "#fa9a6e",
+            backgroundColor: status === 1 ? "#079c34" : "#f01717",
             color: "#ffffff",
             width: "20px",
             height: "20px",
@@ -70,6 +74,7 @@ const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onE
           <Cancel />
         </div>
         <Avatar
+          onClick={changeNumber}
           sx={{
             width: "80px",
             height: "80px",
@@ -77,7 +82,10 @@ const Driver: React.FC<PropsType> = ({ name, status, token, open, onDeleted, onE
           }}
         />
       </Badge>
-      <Typography textAlign="center">{name}</Typography>
+      <button type="button" aria-label={`Phone number of ${name}`} className="max-w-full max-md:min-h-[44px]" onClick={changeNumber}>
+        <span className="block break-words leading-[22px]">{name}</span>
+        {number ? <span className="block text-sm font-normal text-gray-600">{number}</span> : <span className="block text-sm text-waiting">Add number</span>}
+      </button>
       <Modal
         open={del}
         onClose={() => {

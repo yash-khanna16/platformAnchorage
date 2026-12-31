@@ -3,7 +3,7 @@ import SnowText, { SnowLedge } from "@/app/snow/SnowText";
 import StaffSnow from "@/app/snow/StaffSnow";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Language, Logout, ManageAccounts } from "@mui/icons-material";
+import { FlightLand, Language, Logout, ManageAccounts, Sms } from "@mui/icons-material";
 import Drawer from "@mui/joy/Drawer";
 import {
   addNewBooking,
@@ -30,6 +30,7 @@ import { stopAsking } from "../lib/staff/useAccess";
 import Logo from "../components/Logo";
 import OrdersBadge from "../components/orders/OrdersBadge";
 import LowRatingsBadge from "../components/feedbacks/LowRatingsBadge";
+import WaitingBadge, { WaitingDot } from "../components/messages/WaitingBadge";
 import Link from "next/link";
 import ThemeSwitch from "../theme/ThemeSwitch";
 import { useOpening } from "../components/Opening";
@@ -37,6 +38,7 @@ import { Button, DialogActions, DialogContent, DialogTitle, Modal, ModalDialog }
 
 const icons: Record<Route, React.ReactNode> = {
   "search-guests": searchIcon,
+  arrivals: <FlightLand sx={{ fontSize: 22 }} />,
   "add-booking": addNewBooking,
   "manage-rooms": calenderIcon,
   website: <Language sx={{ fontSize: 22 }} />,
@@ -51,6 +53,7 @@ const icons: Record<Route, React.ReactNode> = {
   "manage-items": manageItems,
   ordering: clockIcon,
   coupons: couponIcon,
+  messages: <Sms sx={{ fontSize: 22 }} />,
   emails: mailIcon,
   "check-logs": searchIcon,
   feedbacks: feedbackIcon,
@@ -130,6 +133,7 @@ function Navbar() {
             {icons[route]}
             <div className="flex space-x-3  items-center">
               <div>{name}</div>{" "}
+              {route === "arrivals" && <WaitingBadge />}
               {route === "orders" && <OrdersBadge />}
               {route === "feedbacks" && <LowRatingsBadge />}
             </div>
@@ -166,6 +170,7 @@ function Navbar() {
               open ? "-rotate-45" : "translate-y-2"
             } transform origin-center`}
           ></div>
+          <WaitingDot />
         </button>
       </div>
       <Drawer size="md" variant="outlined" open={open} onClose={toggleDrawer(false)}>
@@ -189,6 +194,7 @@ function Navbar() {
               >
                 {icons[route]}
                 <div>{name}</div>
+                {route === "arrivals" && <WaitingBadge />}
                 {route === "orders" && <OrdersBadge />}
                 {route === "feedbacks" && <LowRatingsBadge />}
               </div>

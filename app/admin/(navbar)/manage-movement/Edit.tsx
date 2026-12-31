@@ -25,14 +25,18 @@ import { Box, Typography, IconButton, DialogActions } from "@mui/material";
 import Input from "@mui/joy/Input";
 import Checkbox from "@mui/joy/Checkbox";
 import React, { SetStateAction, useEffect, useState } from "react";
-import { CheckCircle, Close, Info } from "@mui/icons-material";
+import { Close, Info } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
 import { Select} from "@mui/joy";
 import { Cancel, WarningRounded } from "@mui/icons-material";
 import { GridRowSelectionModel } from "@mui/x-data-grid";
 import { deleteMovementByMovementId } from "@/app/actions/api";
 import { stopIcon } from "@/assets/icons";
+import AfterTrip from "@/app/components/messages/AfterTrip";
+import DriverNumber from "@/app/components/messages/DriverNumber";
+import { useMessages } from "@/app/components/messages/MessagesProvider";
 import DeleteDialog from "@/app/components/staff/DeleteDialog";
+import { saveDriverPhone } from "@/app/lib/messages";
 import { sayViewOnly, useAccess } from "@/app/lib/staff/useAccess";
 
 type MovementType = {
@@ -155,6 +159,9 @@ type Conflict = {
   drop_location: string;
 };
 
+// Of the passengers that are guests here.
+const bookingsOf = (passengers: { booking_id?: string | null }[]) => passengers.flatMap(({ booking_id }) => booking_id ?? []);
+
 const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) => {
   const formatDateString = (dateString: string) => {
     const [day, month, year] = dateString.split("-");
@@ -173,6 +180,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     const minutes = ("0" + date.getMinutes()).slice(-2);
     return `${day}-${month}-${year} ${hours}:${minutes}`;
   };
+  const { show } = useMessages();
   const withEmail = useAccess()("bookings"); // the server leaves it out for others
   const columns = [
     "name",
@@ -220,11 +228,13 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     passengerNumber: "",
   });
   const [manualPassenger, setManualPassenger] = useState<PassengerType[]>([]);
-  const [availableDrivers, setAvailableDrivers] = useState([]);
+  const [availableDrivers, setAvailableDrivers] = useState<{ name: string; number: string | null }[]>([]);
   const [availableCars, setAvailableCars] = useState([]);
   const [newDriver, setNewDriver] = useState(formData.driver);
   const [newCar, setNewCar] = useState(formData.car_number);
-  const [toDelete, setToDelete] = useState<{ passenger_id: string; name: string } | null>(null);
+  const [driverPhone, setDriverPhone] = useState("");
+  const driver = newDriver !== formData.driver && availableDrivers.find(({ name }) => name === newDriver);
+  const [toDelete, setToDelete] = useState<{ passenger_id: string; booking_id: string | null; name: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [submitLoading, setSubmitLoading] = useState(false);
   const [alert, setAlert] = useState(false);
@@ -240,8 +250,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   const [delPassenger, setDelPassenger] = useState(false);
   const [manualDel, setManualDel] = useState(false);
   const [delMovement, setDelMovement] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState(false);
-  const [openConfirm, setOpenConfirm] = useState(false);
   const [manualDelId, setManualDelId] = useState<PassengerType>();
   const [manualErrors, setManualErrors] = useState<Partial<{ name: string; phone: string }>>({
     name: "",
@@ -293,9 +301,8 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       const drivers = await fetchAvailableDrivers(token, from, to);
       if (outdated) return;
       const carsNumber = cars.map((data: { name: string; number: string }) => data.number);
-      const driverName = drivers.map((data: { name: string; phone: string }) => data.name);
       setAvailableCars(carsNumber);
-      setAvailableDrivers(driverName);
+      setAvailableDrivers(drivers);
       setDriverCarLoading(false);
     };
 
@@ -319,6 +326,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   const handleChangeDriver = (event: React.SyntheticEvent | null, newValue: string | null) => {
     if (newValue) {
       setNewDriver(newValue);
+      setDriverPhone("");
     }
   };
 
@@ -458,6 +466,45 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
     }
   }
 
+  const say = (what: string) => {
+    setMessage(what);
+    setAlert(true);
+  };
+
+  // Saves the trip the way it stands on the page, and shows the message its guests have to get now.
+  const save = async (return_time: Date, passengers: Parameters<typeof editMovement>[1]["passengers"]) => {
+    if (sayViewOnly()) return false;
+    setSubmitLoading(true);
+    try {
+      const res = await editMovement(token, {
+        movement_id: formData.movement_id,
+        pickup_location: formData.pickup_location,
+        pickup_time: new Date(`${formData.pickup_date}T${formData.pickup_time}`),
+        return_time,
+        drop_location: formData.drop_location,
+        driver: newDriver,
+        car_number: newCar,
+        passengers,
+      });
+      setSubmitLoading(false);
+      if (res.message === "Conflicting Movements!") {
+        setErrorModal(true);
+        setConflicts(res.conflicts);
+      }
+      if (res.message !== "Movement updated successfully!") {
+        say(res.message);
+        return false;
+      }
+    } catch (error) {
+      setSubmitLoading(false);
+      say("Something went wrong, Please try again later!");
+      return false;
+    }
+    setReload(!reload);
+    show(<AfterTrip said="Movement Updated Successfully!" bookings={bookingsOf(passengers)} />);
+    return true;
+  };
+
   const submitForm = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const newErrors: Partial<ErrorType> = {};
@@ -515,42 +562,15 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
         passengerNumber: "",
       });
     }
-    if (sayViewOnly()) return;
-    setSubmitLoading(true);
-    const dataSend = {
-      movement_id: formData.movement_id,
-      pickup_location: formData.pickup_location,
-      pickup_time: pickUpDateTime,
-      return_time: returnDateTime,
-      drop_location: formData.drop_location,
-      driver: newDriver,
-      car_number: newCar,
-      passengers: allPassengerList,
-    };
-    console.log(dataSend)
-    try {
-      const res = await editMovement(token, dataSend);
-      setMessage(res.message);
-      setAlert(true);
-      setMessage(res.message);
-      console.log("res: ", res);
-      if (res.message === "Conflicting Movements!") {
-        setErrorModal(true);
-        setConflicts(res.conflicts);
-      } else {
-        setReload(!reload);
-        setOpenConfirm(true);
-        setManualPassenger([]);
-        setSelectedPassenger([]);
-      }
-      setSubmitLoading(false);
-    } catch (error) {
-      setSubmitLoading(false);
-      setAlert(true);
-      setMessage("Something went wrong, Please try again later!");
-      console.log("error: ", error);
+    if (driver && !driver.number && driverPhone.trim()) {
+      if (sayViewOnly()) return;
+      const saved = await saveDriverPhone(newDriver, driverPhone.trim());
+      if (!saved.ok) return say(saved.message ?? "Something went wrong, Please try again later!");
     }
-    console.log("Form submitted: ", dataSend);
+    if (await save(returnDateTime, allPassengerList)) {
+      setManualPassenger([]);
+      setSelectedPassenger([]);
+    }
   };
 
   const handleManually = () => {
@@ -619,40 +639,8 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
       setMessage("This trip is already over");
       setAlert(true);
     } else if (pickupDateTime < currentTime) {
-      if (sayViewOnly()) return;
-      const currentStringTime = formatDate(currentTime.toString());
-      const [newReturnDate, newReturnTime] = currentStringTime.split(" ");
-      const dataSend = {
-        movement_id: formData.movement_id,
-        pickup_location: formData.pickup_location,
-        pickup_time: new Date(pickUpTime),
-        return_time: new Date(`${formatDateString(newReturnDate)}T${newReturnTime}`),
-        drop_location: formData.drop_location,
-        driver: newDriver,
-        car_number: newCar,
-        passengers: formData.passengers,
-      };
-      try {
-        console.log("datasend: ", dataSend);
-        const res = await editMovement(token, dataSend);
-        setMessage(res.message);
-        setAlert(true);
-        setMessage(res.message);
-        console.log("res: ", res);
-        if (res.message === "Conflicting Movements!") {
-          setErrorModal(true);
-          setConflicts(res.conflicts);
-        } else {
-          setReload(!reload);
-          setOpenConfirm(true);
-        }
-        setSubmitLoading(false);
-      } catch (error) {
-        setSubmitLoading(false);
-        setAlert(true);
-        setMessage("Something went wrong, Please try again later!");
-        console.log("error: ", error);
-      }
+      const [newReturnDate, newReturnTime] = formatDate(currentTime.toString()).split(" ");
+      await save(new Date(`${formatDateString(newReturnDate)}T${newReturnTime}`), formData.passengers);
     } else {
       setMessage("Can't stop an upcoming movement");
       setAlert(true);
@@ -660,43 +648,9 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
   };
 
   const handleDelay = async (delay: number) => {
-    if (sayViewOnly()) return;
-    const returnTime = `${formData.return_date}T${formData.return_time}`;
-    let returnDateTime = new Date(returnTime);
+    const returnDateTime = new Date(`${formData.return_date}T${formData.return_time}`);
     returnDateTime.setHours(returnDateTime.getHours() + delay);
-    const pickUpTime = `${formData.pickup_date}T${formData.pickup_time}`;
-    const newReturnDateTime = formatDate(returnDateTime.toString());
-    const [newReturnDate, newReturnTime] = newReturnDateTime.split(" ");
-    const dataSend = {
-      movement_id: formData.movement_id,
-      pickup_location: formData.pickup_location,
-      pickup_time: new Date(pickUpTime),
-      return_time: new Date(`${formatDateString(newReturnDate)}T${newReturnTime}`),
-      drop_location: formData.drop_location,
-      driver: newDriver,
-      car_number: newCar,
-      passengers: formData.passengers,
-    };
-    try {
-      const res = await editMovement(token, dataSend);
-      setMessage(res.message);
-      setAlert(true);
-      setMessage(res.message);
-      console.log("res: ", res);
-      if (res.message === "Conflicting Movements!") {
-        setErrorModal(true);
-        setConflicts(res.conflicts);
-      } else {
-        setReload(!reload);
-        setOpenConfirm(true);
-      }
-      setSubmitLoading(false);
-    } catch (error) {
-      setSubmitLoading(false);
-      setMessage("Something went wrong, Please try again later!");
-      setAlert(true);
-      console.log("error: ", error);
-    }
+    await save(returnDateTime, formData.passengers);
   };
   return (
     <div className="mt-10 border p-5 rounded-md relative">
@@ -877,13 +831,14 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 },
               }}
             >
-              <Option value={formData.driver}>{formData.driver}</Option>
-              {availableDrivers.filter((data) => data !== formData.driver).map((data: string) => (
-                <Option key={data} value={data}>
-                  {data}
+              <Option value={formData.driver}>{formData.driver === "default" ? "Not chosen yet" : formData.driver}</Option>
+              {availableDrivers.filter(({ name }) => name !== formData.driver).map(({ name }) => (
+                <Option key={name} value={name}>
+                  {name}
                 </Option>
               ))}
             </Select>
+            {driver && !driver.number && <DriverNumber driver={newDriver} value={driverPhone} onChange={setDriverPhone} />}
           </FormControl>
           <FormControl
             sx={{ m: 1, minWidth: 120 }}
@@ -903,7 +858,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
                 },
               }}
             >
-              <Option value={formData.car_number}>{formData.car_number}</Option>
+              <Option value={formData.car_number}>{formData.car_number === "default" ? "Not chosen yet" : formData.car_number}</Option>
               {availableCars.filter((data) => data !== formData.car_number).map((data: string) => (
                 <Option key={data} value={data}>
                   {data}
@@ -929,18 +884,7 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </FormControl>
         )}
         {formData.passengers.map(
-          (
-            data: {
-              passenger_id: string;
-              name: string;
-              phone: string;
-              remark: string;
-              external_booking: boolean;
-              company: string;
-              rank: string;
-            },
-            index
-          ) => (
+          (data, index) => (
             <div key={index} className="relative border-2 bg-white p-5 rounded-lg my-3">
               <div
                 data-needs="delete"
@@ -1358,8 +1302,8 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           onDeleted={(message) => {
             setFormData({ ...formData, passengers: formData.passengers.filter((data) => data.passenger_id !== toDelete.passenger_id) });
             setToDelete(null);
-            setMessage(message);
-            setAlert(true);
+            say(message);
+            if (toDelete.booking_id) show(<AfterTrip bookings={[toDelete.booking_id]} />);
           }}
           onClose={() => setToDelete(null)}
         >
@@ -1413,25 +1357,6 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
         </ModalDialog>
       </Modal>
       <Modal
-        open={openConfirm}
-        onClose={() => {
-          setOpenConfirm(false);
-        }}
-      >
-        <ModalDialog size="lg">
-          <ModalClose style={{ zIndex: "10" }} />
-          <DialogTitle className="">Movement Confirmation</DialogTitle>
-          <DialogContent className="h-fit">
-            <div className="flex flex-col h-56 items-center overflow-hidden ">
-              <CheckCircle className="h-40 scale-[500%] text-green-600" />
-              <div className="font-semibold text-2xl text-center">
-                Movement Edited Successfully!
-              </div>
-            </div>
-          </DialogContent>
-        </ModalDialog>
-      </Modal>
-      <Modal
         open={errorModal}
         onClose={() => {
           setErrorModal(false);
@@ -1475,34 +1400,13 @@ const Edit: React.FC<EditMovementProps> = ({ selectedData, reload, setReload }) 
           </DialogContent>
         </ModalDialog>
       </Modal>
-      <Modal
-        open={deleteConfirm}
-        onClose={() => {
-          setDeleteConfirm(false);
-        }}
-      >
-        <ModalDialog size="lg">
-          <ModalClose style={{ zIndex: "10" }} />
-          <DialogTitle className="">Movement Confirmation</DialogTitle>
-          <DialogContent className="h-fit">
-            <div className="flex flex-col h-56 items-center overflow-hidden ">
-              <CheckCircle className="h-40 scale-[500%] text-green-600" />
-              <div className="font-semibold text-2xl text-center">
-                Movement Deleted Successfully!
-              </div>
-            </div>
-          </DialogContent>
-        </ModalDialog>
-      </Modal>
       {delMovement && (
         <DeleteDialog
           remove={(password) => deleteMovementByMovementId(token, formData.movement_id, password)}
-          onDeleted={(message) => {
+          onDeleted={() => {
             setDelMovement(false);
-            setDeleteConfirm(true);
-            setMessage(message);
-            setAlert(true);
             setReload(!reload);
+            show(<AfterTrip said="Movement Deleted Successfully!" bookings={bookingsOf(selectedData.passengers)} />);
           }}
           onClose={() => setDelMovement(false)}
         >

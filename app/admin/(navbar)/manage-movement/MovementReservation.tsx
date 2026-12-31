@@ -124,6 +124,8 @@ const MovementReservations: React.FC<ReservationsProps> = ({
                   {params.row[columnName]}
                 </Chip>
               </div>
+            ) : params.row[columnName] === "default" ? (
+              <span className="font-semibold text-waiting">Not chosen yet</span>
             ) : (
               <>{params.row[columnName]}</>
             )}

@@ -1,4 +1,5 @@
 import { addNewBooking, editBooking } from "@/app/actions/api";
+import PhoneHint from "@/app/components/messages/PhoneHint";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import {
   Button,
@@ -463,6 +464,7 @@ function EditBooking({
             placeholder="Phone Number"
           />
           {errors.phoneNumber && <FormHelperText error>{errors.phoneNumber}</FormHelperText>}
+          <PhoneHint phone={formData.phoneNumber} />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">

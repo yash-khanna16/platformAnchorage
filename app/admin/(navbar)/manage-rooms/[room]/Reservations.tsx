@@ -21,6 +21,8 @@ import {
   ModalDialog,
   Snackbar,
 } from "@mui/joy";
+import GuestWindow from "@/app/components/messages/GuestWindow";
+import { useMessages } from "@/app/components/messages/MessagesProvider";
 import DeleteDialog from "@/app/components/staff/DeleteDialog";
 import EditBooking from "./EditBooking";
 import {
@@ -32,6 +34,7 @@ import {
   Info,
   OpenInNew,
   ReceiptLong,
+  WhatsApp,
 } from "@mui/icons-material";
 import {
   deleteBooking,
@@ -42,6 +45,7 @@ import {
 } from "@/app/actions/api";
 import { useRouter } from "next/navigation";
 import { getAuthAdmin } from "@/app/actions/cookie";
+import { sayChanged } from "@/app/lib/messages";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import CheckInForm from "@/app/admin/(navbar)/manage-rooms/[room]/CheckInForm";
 import { data } from "autoprefixer";
@@ -107,6 +111,7 @@ const Reservations: React.FC<ReservationsProps> = ({
   setSelectedGuest,
 }) => {
   // const [filteredRows, setFilteredRows] = useState<RowData[]>(rowsData);
+  const { show } = useMessages();
   const [edit, setEdit] = useState(false);
   const [paginationModel, setPaginationModel] = useState<GridPaginationModel>({
     pageSize: 100,
@@ -354,7 +359,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                   {params.row[columnName]}
                 </Chip>
               ) : (
-                <>{params.row[columnName]}</>
+                <>{params.row[columnName] === "default" ? "Not chosen yet" : params.row[columnName]}</>
               )}
             </div>
           );
@@ -584,7 +589,7 @@ const Reservations: React.FC<ReservationsProps> = ({
         sortable: false,
         align: "center",
         headerAlign: "center",
-        width: 200,
+        width: 230,
         renderHeader: (params: GridColumnHeaderParams) => (
           <span
             className="text-ink font-semibold pl-3 text-center"
@@ -595,6 +600,13 @@ const Reservations: React.FC<ReservationsProps> = ({
         ),
         renderCell: (params) => (
           <div className="flex h-full items-center justify-end">
+            <IconButton
+              className="w-[30px] px-0 mr-auto"
+              aria-label={`Messages to ${params.row.name}`}
+              onClick={() => show(<GuestWindow booking_id={params.row.booking_id} />)}
+            >
+              <WhatsApp className="scale-75" />
+            </IconButton>
             {params.row.orders.length > 0 && (
               <IconButton
                 className="w-[30px] px-0"
@@ -955,6 +967,7 @@ const Reservations: React.FC<ReservationsProps> = ({
                   setMessage(message);
                   setAlert(true);
                   setReload(!reload);
+                  sayChanged();
                 }}
               />
             )}
@@ -969,6 +982,7 @@ const Reservations: React.FC<ReservationsProps> = ({
             setMessage(message);
             setAlert(true);
             setReload(!reload);
+            sayChanged();
           }}
           onClose={() => setToDelete(null)}
         >

@@ -13,6 +13,7 @@ export const TICKS = [
 // In the order of the menu. `needs` is a tick, or "staff", which only comes with full access.
 export const PAGES = [
   { route: "search-guests", name: "Search Reservations", needs: "bookings" },
+  { route: "arrivals", name: "Arrivals", needs: "bookings" },
   { route: "add-booking", name: "Add Booking", needs: "bookings" },
   { route: "manage-rooms", name: "Manage Rooms", needs: "bookings" },
   { route: "website", name: "Website", needs: "bookings" },
@@ -27,6 +28,7 @@ export const PAGES = [
   { route: "manage-items", name: "Manage Items", needs: "menu" },
   { route: "ordering", name: "Ordering", needs: "orders" },
   { route: "coupons", name: "Coupons", needs: "menu" },
+  { route: "messages", name: "Messages", needs: "menu" },
   { route: "emails", name: "Emails", needs: "menu" },
   { route: "check-logs", name: "Check Logs", needs: "bookings" },
   { route: "feedbacks", name: "Feedbacks", needs: "reports" },

@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "../Navbar";
 import { MealNewsProvider } from "@/app/components/meals/MealNewsProvider";
+import { MessagesProvider } from "@/app/components/messages/MessagesProvider";
 import { LiveOrdersProvider } from "@/app/components/orders/LiveOrdersProvider";
 import LinkTrouble from "@/app/components/orders/LinkTrouble";
 import { OpeningProvider } from "@/app/components/Opening";
@@ -14,17 +15,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <LiveOrdersProvider>
       <AccessWatcher />
       <OpeningProvider>
-        <section className="max-lg:flex max-lg:flex-col">
-          <Navbar />
-          <div className="ml-80 max-xl:ml-60 max-lg:mt-20 max-lg:ml-0">
-            <LinkTrouble />
-            {children}
-          </div>
-        </section>
-        <StaffSnow spacer />
-        <MealNewsProvider>
-          <OrderAlerts />
-        </MealNewsProvider>
+        <MessagesProvider>
+          <section className="max-lg:flex max-lg:flex-col">
+            <Navbar />
+            <div className="ml-80 max-xl:ml-60 max-lg:mt-20 max-lg:ml-0">
+              <LinkTrouble />
+              {children}
+            </div>
+          </section>
+          <StaffSnow spacer />
+          <MealNewsProvider>
+            <OrderAlerts />
+          </MealNewsProvider>
+        </MessagesProvider>
         <ViewOnlyNote />
       </OpeningProvider>
     </LiveOrdersProvider>

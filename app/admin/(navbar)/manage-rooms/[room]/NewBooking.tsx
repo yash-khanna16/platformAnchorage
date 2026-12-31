@@ -1,13 +1,16 @@
 import SnowText from "@/app/snow/SnowText";
 import { addNewBooking } from "@/app/actions/api";
+import AfterBooking from "@/app/components/messages/AfterBooking";
+import { useMessages } from "@/app/components/messages/MessagesProvider";
+import PhoneHint from "@/app/components/messages/PhoneHint";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
-import { Button, DialogContent, DialogTitle, FormControl, FormLabel, Modal, ModalClose, ModalDialog } from "@mui/joy";
+import { Button, FormControl, FormLabel } from "@mui/joy";
 import Input from "@mui/joy/Input";
 import { FormHelperText, Snackbar } from "@mui/joy";
 import { useParams, useRouter } from "next/navigation";
 import Lottie from "lottie-web";
 import React, { SetStateAction, useEffect, useRef, useState } from "react";
-import { CheckCircle, Close, Info, Warning } from "@mui/icons-material";
+import { Close, Warning } from "@mui/icons-material";
 import { getAuthAdmin } from "@/app/actions/cookie";
 
 interface FormData {
@@ -32,7 +35,7 @@ interface FormData {
 function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.Dispatch<SetStateAction<boolean>> }): JSX.Element {
   const params = useParams();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const { show } = useMessages();
   const [loading, setLoading] = useState(false);
   const tick = useRef(null);
   const [minCheckinDate, setMinCheckinDate] = useState<string>("");
@@ -207,7 +210,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
         const res = await addNewBooking(token, apiFormData);
         setLoading(false);
         if (res.message === "Booking added suceessfull") {
-          setOpen(true);
+          show(<AfterBooking booking_id={res.booking_id} name={formData.name} arrives={selectedCheckinDateTime.getTime()} onClose={() => setReload(!reload)} />);
         } else {
           setAlert(true);
           setMessage(res.message);
@@ -336,6 +339,7 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
           <FormControl error>
             <FormHelperText>{errors.phoneNumber}</FormHelperText>
           </FormControl>
+          <PhoneHint phone={formData.phoneNumber} />
         </FormControl>
 
         <FormControl size="lg" className="space-y-1">
@@ -450,76 +454,6 @@ function NewBooking({ reload, setReload }: { reload: boolean; setReload: React.D
       <Button loading={loading} type="submit" size="lg" className="w-1/2 max-xl:w-full">
         Book Now
       </Button>
-      <Modal
-        open={open}
-        onClose={() => {
-          setOpen(false);
-          setReload(!reload);
-        }}
-      >
-        <ModalDialog size="lg">
-          <ModalClose style={{zIndex:"10"}}/>
-          <DialogTitle className="">Booking Confirmation</DialogTitle>
-          <DialogContent className="h-fit">
-            <div className="flex flex-col h-56 items-center overflow-hidden ">
-              <CheckCircle className="h-40 scale-[500%] text-green-600" />
-              <div className="font-semibold text-2xl text-center">Room Booked Successfully!</div>
-            </div>
-            {/* <div>
-              <div className="font-semibold text-lg">Booking Details:</div>
-              <div className="mt-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <strong>Name:</strong> {formData.name}
-                  </div>
-                  <div className="w-fit">
-                    <strong>Email:</strong> {formData.email}
-                  </div>
-                  <div>
-                    <strong>Check-in Date:</strong> {formData.checkinDate}
-                  </div>
-                  <div>
-                    <strong>Check-in Time:</strong> {formData.checkinTime}
-                  </div>
-                  <div>
-                    <strong>Check-out Date:</strong> {formData.checkoutDate}
-                  </div>
-                  <div>
-                    <strong>Check-out Time:</strong> {formData.checkoutTime}
-                  </div>
-                  <div>
-                    <strong>Phone Number:</strong> {formData.phoneNumber}
-                  </div>
-                  <div>
-                    <strong>Company Name:</strong> {formData.companyName}
-                  </div>
-                  <div>
-                    <strong>Vessel:</strong> {formData.vessel}
-                  </div>
-                  <div>
-                    <strong>Rank:</strong> {formData.rank}
-                  </div>
-                  <div>
-                    <strong>Remarks:</strong> {formData.remarks}
-                  </div>
-                  <div>
-                    <strong>Additional Info:</strong> {formData.additionalInfo}
-                  </div>
-                  <div>
-                    <strong>Breakfast:</strong> {formData.breakfast}
-                  </div>
-                  <div>
-                    <strong>Veg Meals:</strong> {formData.veg}
-                  </div>
-                  <div>
-                    <strong>Non-Veg Meals:</strong> {formData.nonVeg}
-                  </div>
-                </div>
-              </div>
-            </div> */}
-          </DialogContent>
-        </ModalDialog>
-      </Modal>
       <Snackbar
         open={alert}
         autoHideDuration={5000}
