@@ -28,6 +28,7 @@ export type House = {
     meals?: PhotoOf & { title: string; times: [meal: string, time: string][] };
     where?: PhotoOf & { near: [place: string, distance: string][]; map: string };
     companies?: PhotoOf;
+    cars?: string; // in one sentence, where the cars go
     numbers?: [what: string, number: string][];
     rules: string[];
     software?: boolean;
@@ -37,8 +38,8 @@ export type House = {
 // A company whose people stay here. Without a logo its name is shown.
 export type Company = { name: string; logo: { file: string; width: number; height: number } | null };
 
-// A car the house offers, with GST. `pickUp`: guests can order it while they book, under this name.
-export type Ride = { icon: string; name: string; note?: string; price: number; pickUp?: string };
+// A car with its price, GST included. `pickUp`: guests can order it while they book, under this name.
+export type Ride = { price: number; note?: string; pickUp?: string };
 
 export type Start = {
   open: boolean;

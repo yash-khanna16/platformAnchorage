@@ -98,14 +98,9 @@
 .band .btn { margin-top: 22px; background: #fff; color: var(--navy); }
 .band .btn:hover { background: var(--marble); }
 
-/* Cars */
-.rides { border-top: 1px solid var(--line); }
-.rides li { display: flex; align-items: center; gap: 16px; min-height: 66px; padding: 10px 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
-.rides svg { flex: none; color: var(--brass-dark); }
-.rides small { display: block; font-size: 15px; color: var(--grey); text-wrap: balance; }
-.rides b { margin-left: auto; font-weight: 600; white-space: nowrap; }
-
-.book-car { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 16px; }
+/* A service in one sentence */
+.also p { margin-top: 10px; font-size: 17px; color: var(--grey); text-wrap: balance; }
+.also .btn { margin-top: 20px; }
 
 /* The software, for other guest houses */
 .owners { padding-top: 52px; background: var(--marble); overflow: hidden; }
@@ -342,10 +337,9 @@ img.tall { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4
   .sign dd { font-size: 40px; }
   .band { margin-top: 112px; padding: 64px 0; }
   .band .wrap { display: flex; align-items: center; justify-content: space-between; gap: 40px; }
-  .band .btn { margin: 0; padding: 0 34px; }
-  .book-car { margin-top: 22px; }
-  .rides { columns: 2; column-gap: 72px; border: 0; }
-  .rides li { min-height: 72px; break-inside: avoid; }
+  .band .btn, .also .btn { flex: none; margin: 0; padding: 0 34px; }
+  .also { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 40px 0; border: solid var(--line); border-width: 1px 0; }
+  .also p { font-size: 18px; }
   .owners { padding-top: 84px; }
   .owners .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; }
   .owners .wrap > :first-child { padding-bottom: 84px; }

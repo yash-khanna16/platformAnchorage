@@ -13,7 +13,6 @@ const { home } = texts;
 
 export function Home() {
   const { start, draft } = useSite();
-  const { cars = [] } = start;
   const { site, address } = start.house;
   const { cover, has, meals, where } = site;
   return (
@@ -114,27 +113,15 @@ export function Home() {
         </section>
       )}
 
-      {cars.length > 0 && (
+      {site.cars && (
         <section class="wrap block" id="cars">
-          <div class="headline">
-            <h2>{home.cars}</h2>
-            <span class="soft small">{home.taxes}</span>
+          <div class="also">
+            <div>
+              <h2>{home.cars}</h2>
+              <p>{site.cars}</p>
+            </div>
+            <Call class="btn line" />
           </div>
-          <ul class="rides">
-            {cars.map(({ icon, name, note, price }) => (
-              <li key={name}>
-                <Icon name={icon} />
-                <span>
-                  {name}
-                  {note && <small>{note}</small>}
-                </span>
-                <b class="num">{rupees(price)}</b>
-              </li>
-            ))}
-          </ul>
-          <p class="book-car">
-            {home.carsCall} <Call />
-          </p>
         </section>
       )}
 

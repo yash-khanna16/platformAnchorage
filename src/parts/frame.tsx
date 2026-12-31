@@ -21,7 +21,6 @@ function useLinks() {
   return {
     rooms: link(roomsLink(draft), menu.rooms),
     companies: link("/companies", menu.companies),
-    cars: start.cars?.length ? <a href="/#cars">{menu.cars}</a> : null,
     booking: link(booking && place.path !== "/booking" ? `/booking#${booking.code}.${booking.key}` : "/booking", menu.booking),
     contact: link("/contact", menu.contact),
     houseRules: link("/house-rules", menu.houseRules),
@@ -53,7 +52,6 @@ export function Top({ over }: { over?: boolean }) {
       <Brand />
       <nav class="links" aria-label={menu.pages}>
         {links.rooms}
-        {links.cars}
         {links.companies}
         {links.software}
         {links.booking}
@@ -67,7 +65,7 @@ export function Top({ over }: { over?: boolean }) {
 }
 
 export function Menu() {
-  const { rooms, cars, companies, software, booking, contact, houseRules } = useLinks();
+  const { rooms, companies, software, booking, contact, houseRules } = useLinks();
   const { where } = useSite().start.house.site;
   return (
     <Layer label={menu.open} kind="menu">
@@ -79,7 +77,7 @@ export function Menu() {
       </div>
       <nav aria-label={menu.pages}>
         <ul>
-          {[rooms, cars, companies, software, booking, contact, houseRules].map((link) => link && <li key={link.props.href}>{link}</li>)}
+          {[rooms, companies, software, booking, contact, houseRules].map((link) => link && <li key={link.props.href}>{link}</li>)}
         </ul>
       </nav>
       <div class="end">
