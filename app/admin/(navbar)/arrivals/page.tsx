@@ -27,6 +27,12 @@ function Arrivals() {
   const day = asked && /^\d{4}-\d\d-\d\d$/.test(asked) ? asked : today;
   // Stays in the address, so that the way back from Add Movement leads to the same day.
   const setDay = (day: string) => window.history.replaceState(null, "", day === today ? "/admin/arrivals" : `?day=${day}`);
+  // Who types 2027 gives the years 2, 20 and 202 first. The field keeps what is typed, the page follows real days only.
+  const [typed, setTyped] = useState<string | null>(null);
+  const type = (value: string) => {
+    setTyped(value);
+    if (value >= "2000") setDay(value);
+  };
 
   const list = useAnswer(
     useCallback(async () => {
@@ -55,7 +61,7 @@ function Arrivals() {
     <div className={FRAME}>
       <div className="flex items-center justify-between gap-3">
         <Heading />
-        <Input type="date" size="lg" className="w-[170px] max-md:w-[158px]" value={day} slotProps={{ input: { "aria-label": "Day" } }} onChange={(event) => event.target.value && setDay(event.target.value)} />
+        <Input type="date" size="lg" className="w-[170px] max-md:w-[158px]" value={typed ?? day} slotProps={{ input: { "aria-label": "Day" } }} onChange={(event) => type(event.target.value)} onBlur={() => setTyped(null)} />
       </div>
       <PageContext.Provider value={page}>
         {shown ? (
