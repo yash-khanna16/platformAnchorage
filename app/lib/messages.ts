@@ -87,6 +87,7 @@ export type Guest = {
   back: string | null;
   arrived_at: string | null;
   trip: Trip | null;
+  ordered?: string | null; // on the website: from where the guest wants to be fetched. Until the trip is entered
   has_email: boolean;
   to: To;
   next: (Plan & { kind: string; name: string; tap: boolean }) | null; // tap: somebody has to

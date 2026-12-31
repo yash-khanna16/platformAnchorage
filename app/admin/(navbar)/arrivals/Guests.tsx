@@ -64,7 +64,7 @@ export function Coming({ guests }: { guests: Guest[] }) {
         </thead>
         <tbody>
           {all.map(({ guest, needsDriver }) => {
-            const { booking_id, name, company, room, arrives, trip, arrived_at } = guest;
+            const { booking_id, name, company, room, arrives, trip, ordered, arrived_at } = guest;
             return (
               <tr key={booking_id}>
                 <td>
@@ -78,6 +78,10 @@ export function Coming({ guests }: { guests: Guest[] }) {
                   {trip ? (
                     <Two line={pickUpAt(trip, arrives)} className={trip.driver ? "" : "text-waiting"}>
                       {trip.driver ? [trip.driver, trip.car].filter(Boolean).join(", ") : "No driver yet"}
+                    </Two>
+                  ) : ordered ? (
+                    <Two line={`${ordered} pick-up ordered`} className="text-waiting">
+                      No car entered
                     </Two>
                   ) : (
                     <span className="block text-sm text-gray-600">No car entered</span>
@@ -100,12 +104,12 @@ export function Coming({ guests }: { guests: Guest[] }) {
       </Box>
       <Cards>
         {all.map(({ guest, needsDriver }) => {
-          const { booking_id, room, arrives, trip, arrived_at, front } = guest;
+          const { booking_id, room, arrives, trip, ordered, arrived_at, front } = guest;
           return (
             <Card
               key={booking_id}
               guest={guest}
-              about={trip && `${trip.driver ?? "No driver yet"}, ${pickUpAt(trip, arrives)}`}
+              about={trip ? `${trip.driver ?? "No driver yet"}, ${pickUpAt(trip, arrives)}` : ordered && `${ordered} pick-up ordered`}
               right={clock(arrives)}
               below={[otherDay(guest), `Room ${room}`].filter(Boolean).join(", ")}
             >

@@ -212,7 +212,8 @@ const MyDocument = ({ data }: { data: any }) => {
                     </Text>
                   </View>
                 </View>
-                <View style={{ display: "flex", flexDirection: "row", height: "100%" }}>
+                {/* The rest of the page. With a height of its own it would squeeze the rows above into each other. */}
+                <View style={{ display: "flex", flexDirection: "row", flex: 1 }}>
                   <View style={{ height: "100%", borderRight: 1, flex: "0 0 40%" }}>
                     <View style={{ display: "flex", flexDirection: "column" }}>
                       <View style={{ width: "100%", borderRight: "0px solid black", display: "flex", flexDirection: "row" }}>
@@ -221,7 +222,6 @@ const MyDocument = ({ data }: { data: any }) => {
                             width: "30%",
                             borderRight: 1,
                             borderBottom: 1,
-                            height: 65,
                             padding: 5,
                             display: "flex",
                             flexDirection: "row",
@@ -401,7 +401,7 @@ const MyDocument = ({ data }: { data: any }) => {
                                       <Text>Car Number</Text>
                                     </View>
                                     <View style={{ width: "100%", padding: 5 }}>
-                                      <Text>{data.car_number}</Text>
+                                      <Text>{data.car_number === "default" ? "" : data.car_number}</Text>
                                     </View>
                                     <View style={{ width: "100%", padding: 5 }}></View>
                                   </View>
@@ -548,7 +548,7 @@ const MyDocument = ({ data }: { data: any }) => {
                 marginTop: 20,
                 border: 1,
                 borderBottom: 0,
-                height: "13%",
+                minHeight: "13%",
               }}
             >
               <View style={styles.row}>
