@@ -1,13 +1,4 @@
-light-1-summer guest.html?s=summer
-light-2-summer-mid guest.html?s=summer&y=150
-light-3-monsoon guest.html?s=monsoon
-light-4-rooms-summer rooms.html?s=summer
-light-5-rooms-end rooms.html?s=monsoon&y=end
-light-6-snow rooms.html?s=snow&y=300
-dark-1-summer guest.html?s=summer
-dark-2-monsoon rooms.html?s=monsoon
-dark-3-autumn guest.html?s=autumn
-dark-4-rooms-summer rooms.html?s=summer&y=end
+light-5-rooms-end rooms.html?s=summer&y=end
+light-7-monsoon-end rooms.html?s=monsoon&y=end
+move-0-control rooms.html?s=none&auto=1
 move-1-summer rooms.html?s=summer&auto=1
-move-2-monsoon rooms.html?s=monsoon&auto=1
-move-3-guest guest.html?s=summer&auto=1

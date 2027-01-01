@@ -4,7 +4,7 @@ permissions: { contents: write }
 jobs:
   look:
     if: "!contains(github.event.head_commit.message, 'pictures')"
-    strategy: { fail-fast: false, matrix: { os: [light, dark, move] } }
+    strategy: { fail-fast: false, matrix: { os: [light, move] } }
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
@@ -13,4 +13,4 @@ jobs:
       - if: always()
         run: |
           git config user.name simulator; git config user.email simulator@users.noreply.github.com
-          mkdir -p out; git checkout -q --orphan pics-${{ matrix.os }}; git rm -rq --cached .; git add -f out; git commit -qm "pictures"; git push -qf origin HEAD:refs/heads/test/iphone-weather-${{ matrix.os }}
+          mkdir -p out; git checkout -q --orphan pics-${{ matrix.os }}; git rm -rq --cached .; git add -f out; git commit -qm "pictures"; git push -qf origin HEAD:refs/heads/test/iphone-weather2-${{ matrix.os }}
