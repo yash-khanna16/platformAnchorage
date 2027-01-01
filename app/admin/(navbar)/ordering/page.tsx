@@ -3,9 +3,10 @@ import SnowText from "@/app/snow/SnowText";
 import { OrderingHours } from "@/app/actions/api";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 import { Alert, Button, Input, Link, Option, Select, Snackbar, Switch } from "@mui/joy";
-import { snowSwitched } from "@/app/snow/StaffSnow";
+import { weatherSwitched } from "@/app/weather/StaffWeather";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { clock, Fields, keeper, KITCHEN, View } from "./keepSettings";
+import WeatherPick from "./WeatherPick";
 
 const DAYS = [
   { value: "every day", name: "Every day" },
@@ -39,9 +40,8 @@ export default function Ordering() {
     setIsBusy(true);
     setProblem("");
     try {
-      await keeper.flip(change);
-      setMessage(done);
-      if ("snow" in change) snowSwitched();
+      setMessage((await keeper.flip(change)) ? done : "Somebody else just changed this.");
+      if ("snow" in change || "weather" in change) weatherSwitched();
     } catch (error) {
       setProblem(`Not saved. ${(error as Error).message}`);
     }
@@ -111,16 +111,24 @@ export default function Ordering() {
           </Box>
           {form.snow !== undefined && (
             <Box
-              title="Falling snow"
+              title={form.weather ? "Weather" : "Falling snow"}
               side={
                 <Switch
                   checked={form.snow}
                   disabled={isBusy}
-                  onChange={({ target }) => saveSwitch({ snow: target.checked }, target.checked ? "It's snowing" : "The snow is off")}
-                  slotProps={{ input: { "aria-label": "Falling snow" } }}
+                  onChange={({ target }) => saveSwitch({ snow: target.checked }, target.checked ? "The weather is on" : "The weather is off")}
+                  slotProps={{ input: { "aria-label": "Weather" } }}
                 />
               }
-            />
+            >
+              {form.snow && form.weather && (
+                <WeatherPick
+                  value={form.weather}
+                  isBusy={isBusy}
+                  onPick={(weather, name) => saveSwitch({ weather }, weather === "month" ? "The weather follows the month" : `${name} is on`)}
+                />
+              )}
+            </Box>
           )}
         </div>
       )}

@@ -1,6 +1,6 @@
 "use client";
 import SnowText, { SnowLedge } from "@/app/snow/SnowText";
-import StaffSnow from "@/app/snow/StaffSnow";
+import StaffWeather from "@/app/weather/StaffWeather";
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { FlightLand, Language, Logout, ManageAccounts, Sms } from "@mui/icons-material";
@@ -206,7 +206,7 @@ function Navbar() {
             </div>
           </div>
         </div>
-        {open && <StaffSnow menu />}
+        {open && <StaffWeather menu />}
       </Drawer>
       <SnowLedge className="lg:!hidden" />
       <Modal open={askLogout} onClose={() => !leaving && setAskLogout(false)}>

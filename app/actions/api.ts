@@ -3,6 +3,7 @@
 import loadConfig from "@/config/config";
 import fetch, { isLeaving } from "@/app/lib/staff/fetchAsStaff"; // not the plain one: it takes care of the login
 import { passwordHeaders } from "@/app/lib/staff/session";
+import type { Season } from "@/app/weather/seasons";
 import { signIn } from "./staff";
 
 // For login pages that were open when the staff logins went live, see setAuthAdmin in cookie.ts. Such
@@ -1601,7 +1602,8 @@ export type OrderingSettings = {
   kitchen: OrderingHours;
   buffets: (OrderingHours & { name: string; days: string })[];
   during_buffets: boolean;
-  snow?: boolean; // missing on a server from before 30 December 2026
+  snow?: boolean; // the switch for all weather. Missing on a server from before 30 December 2026
+  weather?: "month" | Season; // which one, or by the month. Missing on a server from before 2 January 2027
 };
 
 // These two are only for Ordering pages that were open before 30 December 2026. The page itself uses

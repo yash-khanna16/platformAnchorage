@@ -1,4 +1,4 @@
-import StaffSnow from "@/app/snow/StaffSnow";
+import StaffWeather from "@/app/weather/StaffWeather";
 import { readBrand } from "@/app/lib/brand";
 import SignIn from "./SignIn";
 // For login pages that were open when the staff logins went live: they still use loginAdmin and
@@ -10,7 +10,7 @@ export default async function Page({ searchParams }: { searchParams: { out?: str
   return (
     <>
       <SignIn signedOut={searchParams.out !== undefined} brand={await readBrand()} />
-      <StaffSnow />
+      <StaffWeather />
     </>
   );
 }

@@ -11,7 +11,7 @@ import { OrderingHours, OrderingSettings } from "@/app/actions/api";
 import { sayViewOnly } from "@/app/lib/staff/useAccess";
 
 export type Fields = Partial<OrderingHours & { days: string }>;
-type Switches = Partial<Pick<OrderingSettings, "open" | "during_buffets" | "snow">>;
+type Switches = Partial<Pick<OrderingSettings, "open" | "during_buffets" | "snow" | "weather">>;
 type Edit = { was: Fields; now: Fields };
 // problem: these times can't go out. failed: they didn't get through. told: nothing is left to save.
 export type Note = { kind: "saving" | "slow" | "saved" | "back" | "problem" | "failed" | "told"; text?: string };
@@ -227,13 +227,15 @@ function keepSettings() {
         }
       });
     },
-    // A switch says what is true, so it only moves once it is saved.
-    async flip(switches: Switches) {
-      await next(async () => {
+    // A switch says what is true, so it only moves once it is saved. False: somebody else was faster, and theirs stays.
+    flip(switches: Switches) {
+      return next(async () => {
         const was = Object.fromEntries(Object.keys(switches).map((name) => [name, saved?.[name as keyof Switches]]));
         try {
-          saved = (await change("switches", { was, now: switches })).settings;
+          const { settings, clash } = await change("switches", { was, now: switches });
+          saved = settings;
           show();
+          return !clash;
         } catch (error) {
           load(); // it may have arrived all the same
           throw error;

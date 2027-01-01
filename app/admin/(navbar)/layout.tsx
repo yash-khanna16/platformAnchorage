@@ -8,7 +8,7 @@ import { OpeningProvider } from "@/app/components/Opening";
 import OrderAlerts from "@/app/components/orders/OrderAlerts";
 import AccessWatcher from "@/app/components/staff/AccessWatcher";
 import ViewOnlyNote from "@/app/components/staff/ViewOnlyNote";
-import StaffSnow from "@/app/snow/StaffSnow";
+import StaffWeather from "@/app/weather/StaffWeather";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {children}
             </div>
           </section>
-          <StaffSnow spacer />
+          <StaffWeather spacer />
           <MealNewsProvider>
             <OrderAlerts />
           </MealNewsProvider>
