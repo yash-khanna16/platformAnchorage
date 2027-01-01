@@ -108,7 +108,7 @@
 .owners .btn { margin-top: 22px; }
 .screens { position: relative; height: 270px; margin-top: 36px; }
 .screens img { position: absolute; left: 0; top: 0; width: 520px; max-width: none; height: auto; border-radius: 6px 6px 0 0; box-shadow: 0 0 0 1px var(--line), 0 18px 44px -14px rgba(17, 29, 94, .35); }
-.screens .small-one { left: auto; right: 0; top: 44px; width: 136px; border-radius: 16px; box-shadow: 0 0 0 4px #0A1238, 0 20px 40px -10px rgba(17, 29, 94, .5); }
+.screens .small-one { left: auto; right: 0; top: 44px; width: 136px; border-radius: 16px; background: #161B21; box-shadow: 0 0 0 4px #0A1238, 0 20px 40px -10px rgba(17, 29, 94, .5); }
 .owners + .foot, main:has(> .owners:last-child) + .foot { border: 0; }
 
 /* Foot */
